@@ -383,13 +383,12 @@ constant-cross-product constraint.
 
 Grouped PSF regressions divide the core budget between independent
 samples and native threads. The scheduler estimates how many regressions
-fit in available memory, including Windows commit headroom. After those
-workers exit, a single process shares the original ion counts and fitted
-means. OpenMP updates elution profiles across samples. It fits each
-ion’s shared spectrum and sample-specific background coefficients
-independently, keeping a fixed component order within each ion. The
-general identity-link solver can stream original-channel blocks from
-disk.
+fit in available memory, including Windows commit headroom. The coupled
+fit stores the original counts and fitted means on disk. OpenMP workers
+update sample-specific profiles in local scan windows and update shared
+spectra in blocks of ion channels. Candidate rank changes are evaluated
+on the original ions. Gaussian, negative-binomial and Gamma models also
+read original-ion blocks from disk, using their own likelihoods.
 
 ### Automatic rank recovery on full chromatograms
 
@@ -408,7 +407,7 @@ shift of up to 2.93 seconds between the first and last injections and
 approximately 2% variation in scan spacing.
 
 GCMSprime, using simultaneous logconNMF, **recovered the true rank of
-1,000 exactly** in **35.95 seconds per sample**. It recovered **8,000 of
+1,000 exactly** in **29.03 seconds per sample**. It recovered **8,000 of
 8,000** compound occurrences and made **no false-positive calls**. The
 recovered peaks included **80 of the 80 acid occurrences**. MSHub
 returned **1,414 deconvolved components**, 41.4% above the true rank.
@@ -448,14 +447,14 @@ al.](https://doi.org/10.1007/s11227-020-03181-6) · [Fu et
 al.](https://doi.org/10.3390/e21070632) · [Evidence for automatic rank
 recovery](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#evidence-for-automatic-rank-recovery)
 
-Fitting the 88 million observations took **35.95 seconds per sample** on
+Fitting the 88 million observations took **29.03 seconds per sample** on
 a 64 GB laptop with 16 logical processors. The sampled peak working set
-was **6.8 GiB**. [Measured
+was **6.77 GiB**. [Measured
 scalability](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#measured-scalability)
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
 |----|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 35.95 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
+| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 |
 | mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 |

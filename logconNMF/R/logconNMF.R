@@ -75,17 +75,15 @@
 #'   `alignment_window=NULL` derive matching windows from the narrow-peak
 #'   widths. `ridge=TRUE` checks the profile ridge across samples. The
 #'   remaining defaults are `censor=0.5`, `correlation="none"`,
-#'   `workers=NULL` and `cache=TRUE`. `initial` passes controls to
+#'   `workers=NULL` and `cache=FALSE`. `initial` passes controls to
 #'   the independent initial fits and defaults to
 #'   `list(initial_relaxed=FALSE)`; single-sample fits default to a relaxed
 #'   grouped-support initialization. `workers` limits concurrent samples
 #'   within `ncores`. Conditional grouped regressions use a memory-aware worker cap.
-#'   For the general solver the cache retains aggregated observations and at most
-#'   one original count matrix up to 64 MiB plus its likelihood normalizers per
-#'   worker. `cache=FALSE` disables persistent input caches and temporary
-#'   whole-sample profile caches, retaining local-window disk reads.
-#'   For memory-limited series, `workers=1L, cache=FALSE` avoids concurrent
-#'   sample workspaces and retained observation caches. Set
+#'   Both batch solvers store original observations on disk. The general solver
+#'   can optionally cache aggregated observations with `cache=TRUE`. Supplying
+#'   `cache=FALSE` explicitly selects general likelihood updates for count data.
+#'   `workers=1L` processes one initialization at a time. Set
 #'   `initial=list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
 #'   to request iterative component selection for every sample. The solver's
 #'   `max.memory` budget covers Gram/factor workspace, not total process RAM.
@@ -189,16 +187,20 @@
 #' NB2 `theta` allows bounded, likelihood-improving shape updates.
 #'
 #' The common channel map is learned from samples aggregated on common time
-#' bins. The conditional solver holds original counts and means in memory for
-#' joint updates and releases the initial PSF workers before this stage.
-#' the general solver retains only the aggregated observations in its shared
-#' cache. Spectral, background and score passes stream original-channel blocks.
-#' Poisson/quasipoisson workers may additionally retain one original sample
-#' up to 64 MiB and an equally sized log-factorial cache. Larger samples use
-#' local reads. These bounded caches are released with the runtime, including
-#' error exits; they do not grow with the number of samples. Absolute likelihoods
-#' retain their normalizers and local acceptance checks retain all original ions.
-#' Other profile passes load one assigned sample per active worker.
+#' bins. For conditional Poisson and quasi-Poisson updates, each injection's
+#' counts, background and fitted means occupy temporary tiled files. Profiles
+#' store their active scan intervals. Registration loads one candidate spectrum
+#' table alongside the reference, and rank search reads local original-ion
+#' windows. Spectral coefficients are shared across samples and updated in ion
+#' blocks. `options(logconNMF.scratch=...)` selects the scratch parent directory.
+#' Two optional workspace budgets, `logconNMF.profile_MiB` (1536) and
+#' `logconNMF.stripe_MiB` (768), control sweep blocking. A single sample
+#' or ion column sets the minimum block size. Process memory also includes
+#' initialization workers, shared factors and export objects.
+#' The general identity-link solver retains its family-specific likelihood and
+#' streams original-channel blocks in multisample models. A general-family fit
+#' called with a single matrix uses that matrix in memory. An individual PSF
+#' initialisation can load one sample per active worker. Absolute likelihoods retain their normalizers.
 #' Keep the store with the saved fitted object for reconstruction and plots.
 #'
 #' @section Extract one sample:
@@ -314,8 +316,7 @@ logconNMF <- function(y, X = NULL, family = poisson("identity"), lambda = "gic",
     })
     if (!is.null(correlation)) control$correlation <- correlation
     if (is.null(path)) path <- tempfile("logconNMF_")
-    conditional <- !isFALSE(control$cache) &&
-      !any(c("rounds", "initial_cycles", "ridge", "q") %in% names(control)) &&
+    conditional <- !isFALSE(control$cache) && !any(c("rounds", "initial_cycles", "ridge", "q") %in% names(control)) &&
       conditional_route(family, dispersion, theta, samples)
     if (!is.null(truth.profiles)) {
       if (!conditional) stop("truth.profiles requires the conditional count solver.",call.=FALSE)

@@ -1,5 +1,13 @@
 # Changelog
 
+## logconNMF 0.1.0.9016
+
+- The conditional count solver now stores original observations,
+  backgrounds and fitted means on disk throughout shared dictionary
+  construction, factor updates and local rank search. Sample-list fits
+  for Gaussian, negative-binomial and Gamma families read original-ion
+  blocks from disk by default.
+
 ## logconNMF 0.1.0.9015
 
 - When true profiles are supplied, the reference fit now completes at

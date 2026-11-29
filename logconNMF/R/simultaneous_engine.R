@@ -192,7 +192,9 @@ sinmf_refresh_proposals <- function(state,method,occ,spectra,proposals,changed,g
 
 sinmf_compact <- function(state) {
   occ<-sinmf_occurrences(state);roots<-sort(unique(state$map))
-  center<-vapply(roots,function(g)stats::weighted.mean(occ$anchor[occ$root==g],sqrt(occ$area[occ$root==g])),0)
+  by_root <- split(seq_len(nrow(occ)), factor(occ$root, levels=roots))
+  center <- vapply(by_root, function(i) stats::weighted.mean(occ$anchor[i], sqrt(occ$area[i])),
+    numeric(1L), USE.NAMES=FALSE)
   roots<-roots[order(center)];state$root_lookup<-data.frame(compound=seq_along(roots),source_root=roots)
   state$P<-state$P[roots,,drop=FALSE];state$scale<-state$scale[roots]
   state$map<-match(state$map,roots)

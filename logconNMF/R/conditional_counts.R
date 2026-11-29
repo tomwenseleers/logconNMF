@@ -1,6 +1,6 @@
 #' @rdname logconNMF
 #' @export
-conditionalSolverAvailable <- function() is.loaded("_logconNMF_cc_profile_sweep", PACKAGE="logconNMF")
+conditionalSolverAvailable <- function() is.loaded("_logconNMF_span_profile_sweep", PACKAGE="logconNMF")
 
 conditional_route <- function(family, dispersion, theta, samples) {
   unit <- function(x, v) is.null(x) || (!is.character(x) && all(is.finite(x)) && all(x == v))

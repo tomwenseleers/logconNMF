@@ -153,70 +153,71 @@ cc_polish_pair <- function(z, ids) {
   cc_commit_block(z, bs, ids, best)
   best$cost
 }
-cc_split_spectra <- function(z) {
-  p <- z$p
-  op <- numeric(nrow(p))
-  change <- 0
-  for (k in seq_len(nrow(p))) if (any(p[k, ] > 0)) {
-    part <- cc_partition(cc_blocks(z, k), p[k, ])
-    if (!is.null(part))
-      op[k] <- part$gain - z$price * (sum(p[k, ] > 0) - 1)
-  }
-  for (k in order(-op)) {
-    if (op[k] <= 0)
-      break
-    p <- z$p[k, ]
-    bs <- cc_blocks(z, k)
-    part <- cc_partition(bs, p)
-    if (is.null(part) || part$gain <= z$price * (sum(p > 0) - 1) || !cc_replicated(bs, p, part$mask,
-      z$price))
-      next
-    offer <- cc_split_offer(bs, p, part$mask, z$price)
-    if (is.null(offer))
-      next
-    groups <- offer$groups
-    change <- change + offer$cost
-    oldrank <- nrow(z$p)
-    j <- oldrank + 1L
-    ids <- c(k, j)
-    z$p <- rbind(z$p, groups[[2]]$p)
-    z$p[k, ] <- groups[[1]]$p
-    z$bands <- rbind(z$bands, z$bands[k, ])
-    for (x in z$data) x$h <- cbind(x$h, numeric(length(x$t)))
-    for (l in 1:2) {
-      s <- groups[[l]]
-      for (i in seq_along(s$at)) {
-        b <- bs[[s$at[i]]]
-        x <- z$data[[b$si]]
-        v <- s$values[[i]]
-        cc_set_h(x, b$r, k, numeric(length(b$r)))
-        cc_set_h(x, b$r, ids[l], v$v)
-        cc_set_mu(x, b$r, seq_along(p), v$m)
-      }
+cc_split_spectra <- function (z)
+{
+    p <- z$p
+    op <- numeric(nrow(p))
+    change <- 0
+    for (k in seq_len(nrow(p))) if (any(p[k, ] > 0)) {
+        part <- cc_partition(cc_blocks(z, k), p[k, ])
+        if (!is.null(part))
+            op[k] <- part$gain - z$price * (sum(p[k, ] > 0) - 1)
     }
-    ion <- which(colSums(z$p[ids, , drop = FALSE]) > 0)
-    ps <- z$p[ids, ion, drop = FALSE]
-    coexisting <- FALSE
-    for (b in bs) {
-      x <- z$data[[b$si]]
-      prior <- x$h[b$r, ids, drop = FALSE]
-      old <- x$mu[b$r, ion, drop = FALSE]
-      b$y <- b$y[, ion, drop = FALSE]
-      b$off <- b$off[, ion, drop = FALSE]
-      v <- cc_scan_unmix(b$y, b$off, ps, prior, matrix(TRUE, nrow(prior), 2L), b$phi)
-      for (l in 1:2) v[, l] <- cc_area_shape(b$t, v[, l])
-      f <- cc_coordinate_profiles(b, v, ps, b$off + v %*% ps, z$price)
-      gain <- cc_diff(b$y, f$m, old, b$phi) + z$price * sum(cc_faces(b$t, f$v) - cc_faces(b$t,
-        prior))
-      if (gain < -1e-05) {
-        cc_set_mu(x, b$r, ion, f$m)
-        cc_set_h(x, b$r, ids, f$v)
-        coexisting <- TRUE
-        change <- change + gain
-      }
+    for (k in order(-op)) {
+        if (op[k] <= 0)
+            break
+        p <- z$p[k, ]
+        bs <- cc_blocks(z, k)
+        part <- cc_partition(bs, p)
+        if (is.null(part) || part$gain <= z$price * (sum(p > 0) - 1) || !cc_replicated(bs, p, part$mask,
+            z$price))
+            next
+        offer <- cc_split_offer(bs, p, part$mask, z$price)
+        if (is.null(offer))
+            next
+        groups <- offer$groups
+        change <- change + offer$cost
+        oldrank <- nrow(z$p)
+        j <- oldrank + 1L
+        ids <- c(k, j)
+        z$p <- rbind(z$p, groups[[2]]$p)
+        z$p[k, ] <- groups[[1]]$p
+        z$bands <- rbind(z$bands, z$bands[k, ])
+        for (x in z$data) x$h <- append_split_shape(x$h)
+        for (l in 1:2) {
+            s <- groups[[l]]
+            for (i in seq_along(s$at)) {
+                b <- bs[[s$at[i]]]
+                x <- z$data[[b$si]]
+                v <- s$values[[i]]
+                cc_set_h(x, b$r, k, numeric(length(b$r)))
+                cc_set_h(x, b$r, ids[l], v$v)
+                cc_set_mu(x, b$r, seq_along(p), v$m)
+            }
+        }
+        ion <- which(colSums(z$p[ids, , drop = FALSE]) > 0)
+        ps <- z$p[ids, ion, drop = FALSE]
+        coexisting <- FALSE
+        for (b in bs) {
+            x <- z$data[[b$si]]
+            prior <- x$h[b$r, ids, drop = FALSE]
+            old <- x$mu[b$r, ion, drop = FALSE]
+            b$y <- b$y[, ion, drop = FALSE]
+            b$off <- b$off[, ion, drop = FALSE]
+            v <- cc_scan_unmix(b$y, b$off, ps, prior, matrix(TRUE, nrow(prior), 2L), b$phi)
+            for (l in 1:2) v[, l] <- cc_area_shape(b$t, v[, l])
+            f <- cc_coordinate_profiles(b, v, ps, b$off + v %*% ps, z$price)
+            gain <- cc_diff(b$y, f$m, old, b$phi) + z$price * sum(cc_faces(b$t, f$v) - cc_faces(b$t,
+                prior))
+            if (gain < -1e-05) {
+                cc_set_mu(x, b$r, ion, f$m)
+                cc_set_h(x, b$r, ids, f$v)
+                coexisting <- TRUE
+                change <- change + gain
+            }
+        }
+        if (coexisting)
+            change <- change + cc_polish_pair(z, ids)
     }
-    if (coexisting)
-      change <- change + cc_polish_pair(z, ids)
-  }
-  change
+    change
 }

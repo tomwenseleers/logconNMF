@@ -118,7 +118,6 @@ if (requireNamespace("gsignal", quietly = TRUE)) {
   lines((1:n) - 1, a, type = "h", col = 4)                   # spike locations
   all.equal(y_same, y_ref_same, tol = 1e-12)                 # matches conv
 }
-#> Warning: package 'Matrix' was built under R version 4.5.3
 #> Warning: package 'gsignal' was built under R version 4.5.1
 #>
 #> Attaching package: 'gsignal'

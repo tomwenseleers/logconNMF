@@ -160,17 +160,15 @@ The default \code{rt_tolerance=NULL} and
 \code{alignment_window=NULL} derive matching windows from the narrow-peak
 widths. \code{ridge=TRUE} checks the profile ridge across samples. The
 remaining defaults are \code{censor=0.5}, \code{correlation="none"},
-\code{workers=NULL} and \code{cache=TRUE}. \code{initial} passes controls to
+\code{workers=NULL} and \code{cache=FALSE}. \code{initial} passes controls to
 the independent initial fits and defaults to
 \code{list(initial_relaxed=FALSE)}; single-sample fits default to a relaxed
 grouped-support initialization. \code{workers} limits concurrent samples
 within \code{ncores}. Conditional grouped regressions use a memory-aware worker cap.
-For the general solver the cache retains aggregated observations and at most
-one original count matrix up to 64 MiB plus its likelihood normalizers per
-worker. \code{cache=FALSE} disables persistent input caches and temporary
-whole-sample profile caches, retaining local-window disk reads.
-For memory-limited series, \verb{workers=1L, cache=FALSE} avoids concurrent
-sample workspaces and retained observation caches. Set
+Both batch solvers store original observations on disk. The general solver
+can optionally cache aggregated observations with \code{cache=TRUE}. Supplying
+\code{cache=FALSE} explicitly selects general likelihood updates for count data.
+\code{workers=1L} processes one initialization at a time. Set
 \code{initial=list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
 to request iterative component selection for every sample. The solver's
 \code{max.memory} budget covers Gram/factor workspace, not total process RAM.}
@@ -325,16 +323,20 @@ areas. Noise scales are held fixed when comparing groupings. A negative
 NB2 \code{theta} allows bounded, likelihood-improving shape updates.
 
 The common channel map is learned from samples aggregated on common time
-bins. The conditional solver holds original counts and means in memory for
-joint updates and releases the initial PSF workers before this stage.
-the general solver retains only the aggregated observations in its shared
-cache. Spectral, background and score passes stream original-channel blocks.
-Poisson/quasipoisson workers may additionally retain one original sample
-up to 64 MiB and an equally sized log-factorial cache. Larger samples use
-local reads. These bounded caches are released with the runtime, including
-error exits; they do not grow with the number of samples. Absolute likelihoods
-retain their normalizers and local acceptance checks retain all original ions.
-Other profile passes load one assigned sample per active worker.
+bins. For conditional Poisson and quasi-Poisson updates, each injection's
+counts, background and fitted means occupy temporary tiled files. Profiles
+store their active scan intervals. Registration loads one candidate spectrum
+table alongside the reference, and rank search reads local original-ion
+windows. Spectral coefficients are shared across samples and updated in ion
+blocks. \code{options(logconNMF.scratch=...)} selects the scratch parent directory.
+Two optional workspace budgets, \code{logconNMF.profile_MiB} (1536) and
+\code{logconNMF.stripe_MiB} (768), control sweep blocking. A single sample
+or ion column sets the minimum block size. Process memory also includes
+initialization workers, shared factors and export objects.
+The general identity-link solver retains its family-specific likelihood and
+streams original-channel blocks in multisample models. A general-family fit
+called with a single matrix uses that matrix in memory. An individual PSF
+initialisation can load one sample per active worker. Absolute likelihoods retain their normalizers.
 Keep the store with the saved fitted object for reconstruction and plots.
 }
 

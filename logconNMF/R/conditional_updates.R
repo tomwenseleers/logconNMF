@@ -1,4 +1,4 @@
-cc_mass <- function(data) do.call(rbind, lapply(data, function(x) colSums(x$h)))
+cc_mass <- function(data) do.call(rbind, lapply(data, function(x) cc_column_mass(x$h)))
 cc_dimension <- function(data, p, D, price) {
   M <- cc_mass(data)
   live <- colSums(M) > 0
@@ -7,7 +7,7 @@ cc_dimension <- function(data, p, D, price) {
   data.frame(D = D, objective = D + price * (spectral + shape), rank = sum(live), calls = sum(M > 0),
     spectral_df = spectral, shape_df = shape)
 }
-cc_D <- function(data) sum(vapply(data, function(x) cc_deviance(x$y, x$mu, x$phi), 0))
+cc_D <- function(data) sum(disk_deviances(data,sample_threads(data)))
 cc_history <- function(context, label, cycle, block, D) {
   if (!context$trace)
     return()
@@ -17,8 +17,8 @@ cc_history <- function(context, label, cycle, block, D) {
   context$history[[length(context$history) + 1L]] <- cbind(data.frame(stage = label, cycle = cycle,
     block = block, channels = ncol(context$p)), fit)
 }
-cc_set_h <- function(x, rows, cols, v) cc_write_block(x$h, rows, cols, as.matrix(v))
-cc_set_mu <- function(x, rows, cols, m) cc_write_block(x$mu, rows, cols, m)
+cc_set_h <- function(x,rows,cols,v)span_write(x$h$ptr,rows,cols,matrix(v,length(rows),length(cols)))
+cc_set_mu <- function(x,rows,cols,m)disk_write(x$mu$ptr,rows,cols,as.matrix(m))
 cc_optimize <- function(z, limit, label, active = FALSE, selective = FALSE, minimum_sweeps = 1L) {
   d <- z$data
   p <- z$p
@@ -67,10 +67,9 @@ cc_optimize <- function(z, limit, label, active = FALSE, selective = FALSE, mini
   }
   invisible(c(visited = visited, possible = as.double(completed)*length(ids), sweeps = completed))
 }
-cc_blocks <- function(z, ids, ions = seq_len(ncol(z$p)), floor_bg = TRUE) {
-  blocks <- lapply(seq_along(z$data), function(i)
-    cc_local_window(z$data[[i]], z$p, ids, ions, i, floor_bg))
-  Filter(Negate(is.null), blocks)
+cc_blocks<-function(z,ids,ions=seq_len(ncol(z$p)),floor_bg=TRUE){
+  samples<-span_participating(z$data,ids)
+  lapply(samples,function(i)cc_local_window(z$data[[i]],z$p,ids,ions,i,floor_bg))
 }
 cc_local_spectra <- function(bs, vs, ps, ms, price) {
   mass <- Reduce("+", lapply(vs, colSums))
@@ -129,63 +128,72 @@ cc_commit_block <- function(z, bs, ids, fit, ions = seq_len(ncol(z$p))) {
     cc_set_mu(x, b$r, ions, fit$m[[i]])
   }
 }
-cc_contract <- function(z) {
-  p <- z$p
-  band <- z$bands
-  mass <- colSums(cc_mass(z$data))
-  live <- rowSums(p) > 0
-  gain <- 0
-  width <- cc_margin(z$data)
-  for (k in order(-mass)) {
-    if (!live[k])
-      next
-    c <- which(live & seq_along(live) != k & mass <= mass[k] & band[, 1] <= band[k, 2] + width &
-      band[, 2] >= band[k, 1] - width)
-    if (!length(c))
-      next
-    cos <- drop(cc_unit(p[c, , drop = FALSE]) %*% p[k, ])
-    for (j in c[utils::head(order(-cos), 2L)]) {
-      ids <- c(k, j)
-      ion <- which(colSums(p[ids, , drop = FALSE]) > 0)
-      bs <- cc_blocks(z, ids, ion, FALSE)
-      if (!length(bs))
-        next
-      weights <- Reduce("+", lapply(bs, function(b) colSums(b$h)/b$phi))
-      q <- matrix(drop(weights %*% p[ids, ion, drop = FALSE])/sum(weights), 1L)
-      vs <- lapply(bs, function(b) matrix(cc_area_shape(b$t, rowSums(b$h)), ncol = 1L))
-      ok <- TRUE
-      for (it in 1:2) {
-        ms <- vector("list", length(bs))
-        for (i in seq_along(bs)) {
-          b <- bs[[i]]
-          vs[[i]][, 1] <- cc_local_profile(b$t, b$y, b$off, q[1, ], vs[[i]][, 1], b$phi, z$price)
-          ms[[i]] <- b$off + vs[[i]] %*% q
-        }
-        fit <- cc_local_spectra(bs, vs, q, ms, z$price)
-        vs <- fit$v
-        q <- fit$p
-        ms <- fit$m
-        if (!any(q > 0)) {
-          ok <- FALSE
-          break
-        }
-      }
-      if (!ok)
-        next
-      delta <- cc_trial_cost(bs, vs, q, ms, p[ids, ion, drop = FALSE], z$price)
-      if (delta$cost >= -1e-06)
-        next
-      fit$p <- rbind(q, 0 * q)
-      fit$v <- lapply(vs, function(x) cbind(x, 0 * x))
-      cc_commit_block(z, bs, ids, fit, ion)
-      band[k, ] <- c(min(band[ids, 1]), max(band[ids, 2]))
-      live[j] <- FALSE
-      mass[k] <- mass[k] + mass[j]
-      gain <- gain - delta$d
+cc_contract <- function (z)
+{
+    p <- z$p
+    {
+        band <- z$bands
+        band_index <- index_bands(band)
     }
-  }
-  z$bands <- band
-  gain
+    mass <- colSums(cc_mass(z$data))
+    live <- rowSums(p) > 0
+    gain <- 0
+    width <- cc_margin(z$data)
+    for (k in order(-mass)) {
+        if (!live[k])
+            next
+        c <- {
+            near <- query_bands(band_index, band[k, 1] - width, band[k, 2] + width)
+            near[live[near] & near != k & mass[near] <= mass[k]]
+        }
+        if (!length(c))
+            next
+        cos <- drop(cc_unit(p[c, , drop = FALSE]) %*% p[k, ])
+        for (j in c[utils::head(order(-cos), 2L)]) {
+            ids <- c(k, j)
+            ion <- which(colSums(p[ids, , drop = FALSE]) > 0)
+            bs <- cc_blocks(z, ids, ion, FALSE)
+            if (!length(bs) || impossible_one_component(bs, p[ids, ion, drop = FALSE], z$price))
+                next
+            weights <- Reduce("+", lapply(bs, function(b) colSums(b$h)/b$phi))
+            q <- matrix(drop(weights %*% p[ids, ion, drop = FALSE])/sum(weights), 1L)
+            vs <- lapply(bs, function(b) matrix(cc_area_shape(b$t, rowSums(b$h)), ncol = 1L))
+            ok <- TRUE
+            for (it in 1:2) {
+                ms <- vector("list", length(bs))
+                for (i in seq_along(bs)) {
+                  b <- bs[[i]]
+                  vs[[i]][, 1] <- cc_local_profile(b$t, b$y, b$off, q[1, ], vs[[i]][, 1], b$phi, z$price)
+                  ms[[i]] <- b$off + vs[[i]] %*% q
+                }
+                fit <- cc_local_spectra(bs, vs, q, ms, z$price)
+                vs <- fit$v
+                q <- fit$p
+                ms <- fit$m
+                if (!any(q > 0)) {
+                  ok <- FALSE
+                  break
+                }
+            }
+            if (!ok)
+                next
+            delta <- cc_trial_cost(bs, vs, q, ms, p[ids, ion, drop = FALSE], z$price)
+            if (delta$cost >= -1e-06)
+                next
+            fit$p <- rbind(q, 0 * q)
+            fit$v <- lapply(vs, function(x) cbind(x, 0 * x))
+            cc_commit_block(z, bs, ids, fit, ion)
+            {
+                band[k, ] <- c(min(band[ids, 1]), max(band[ids, 2]))
+                update_bands(band_index, k, band[k, 1], band[k, 2])
+            }
+            live[j] <- FALSE
+            mass[k] <- mass[k] + mass[j]
+            gain <- gain - delta$d
+        }
+    }
+    z$bands <- band
+    gain
 }
 cc_trial_cost <- function(bs, vs, p, ms, oldp, price) {
   live <- Reduce("+", lapply(vs, colSums)) > 0
@@ -203,11 +211,10 @@ cc_margin <- function(data) {
   if (length(widths))
     median(widths) else 0
 }
-cc_trim <- function(z) {
-  keep <- which(colSums(cc_mass(z$data)) > 0 & rowSums(z$p) > 0)
-  if (length(keep) != nrow(z$p)) {
-    z$p <- z$p[keep, , drop = FALSE]
-    z$bands <- z$bands[keep, , drop = FALSE]
-    for (x in z$data) x$h <- x$h[, keep, drop = FALSE]
+cc_trim <- function(z){
+  keep <- which(colSums(cc_mass(z$data))>0 & rowSums(z$p)>0)
+  if(length(keep)!=nrow(z$p)){
+    z$p <- z$p[keep,,drop=FALSE];z$bands <- z$bands[keep,,drop=FALSE]
+    for(x in z$data)x$h <- select_h(x$h,keep)
   }
 }

@@ -96,41 +96,39 @@ cc_feasible_reference <- function(H, time) {
 
 # Ion coefficients and background are estimated from observed counts. An
 # arbitrary positive rescaling of one input column therefore carries no signal.
-cc_reference_sample <- function(part, ref, group, price, threads) {
-  h <- cc_feasible_reference(ref$H,part$time)
-  y <- if (is.character(part$observed))
-    sinmf_read_matrix_file(part$observed,nrow(h),length(group)) else as.matrix(part$observed)
-  B <- methods::as(unclass(as.matrix(part$background)), "dgCMatrix")
-  coef <- cc_weighted_nnls(cbind(h,B),y,part$spec$dispersion)
-  part$H <- h
-  part$S <- coef[seq_len(ncol(h)),,drop=FALSE]
-  part$alpha <- coef[ncol(h)+seq_len(ncol(B)),,drop=FALSE]
-  part$observed <- y
-  part$windows <- conditional_windows(h)
-  part$grouped_dictionary <- FALSE
-  x <- cc_sample(part,group,price,threads)
-  x$id <- ref$id
-  x$norms <- rowSums(x$initial_p)
+cc_reference_sample<-function(part,ref,group,price,threads,directory=tempdir()){
+  x<-cc_prepare_reference(materialize_part(part),ref,group,price,threads)
+  x$threads<-threads
+  x$directory <- directory
+  x$init<-save_init_shape(x$init,directory)
+  if(nrow(x$initial_p))x$initial_p<-new_disk(x$initial_p,tile=1L,directory=directory)
+  x$y<-new_disk(x$y,directory=directory)
+  background<-x$bg
+  rm(list=intersect(c("bg","mu"),ls(x,all.names=TRUE)),envir=x)
+  bind_matrix(x,"bg",background)
+  bind_matrix(x,"mu",background)
   x
 }
 
-cc_reference_dictionary <- function(data) {
-  labels <- sort(unique(unlist(lapply(data,function(x)x$id),use.names=FALSE)))
-  K <- length(labels)
-  p <- matrix(0,K,ncol(data[[1L]]$y))
-  bands <- cbind(rep(Inf,K),rep(-Inf,K))
-  for (x in data) {
-    k <- match(x$id,labels)
-    x$h <- matrix(0,length(x$t),K)
-    if (!length(k)) next
-    x$h[,k] <- as.matrix(x$init %*% Matrix::Diagonal(x=x$norms))
-    p[k,] <- p[k,,drop=FALSE] + x$initial_p
-    bands[k,1] <- pmin(bands[k,1],x$warp[x$grid[,1]])
-    bands[k,2] <- pmax(bands[k,2],x$warp[x$grid[,2]])
+cc_reference_dictionary<-function(data){
+  labels<-sort(unique(unlist(lapply(data,function(x)x$id),use.names=FALSE)))
+  K<-length(labels)
+  p<-matrix(0,K,ncol(data[[1L]]$y))
+  bands<-cbind(rep(Inf,K),rep(-Inf,K))
+  for(x in data){
+    k<-match(x$id,labels)
+    init<-read_init_shape(x$init)
+    if(!length(k)){x$h<-profiles(length(x$t),K);next}
+    mapping<-Matrix::sparseMatrix(i=seq_along(k),j=k,x=x$norms,dims=c(length(k),K))
+    x$h<-profiles_from(init%*%mapping)
+    p[k,]<-p[k,,drop=FALSE]+as.matrix(x$initial_p)
+    x$initial_p<-x$norms<-NULL
+    bands[k,1L]<-pmin(bands[k,1L],x$warp[x$grid[,1L]])
+    bands[k,2L]<-pmax(bands[k,2L],x$warp[x$grid[,2L]])
   }
-  live <- which(rowSums(p)>0)
-  if (length(live)!=K) for (x in data) x$h <- x$h[,live,drop=FALSE]
-  p <- p[live,,drop=FALSE]
+  live<-which(rowSums(p)>0)
+  if(length(live)!=K)for(x in data)x$h<-select_h(x$h,live)
+  p<-p[live,,drop=FALSE]
   list(p=p/pmax(rowSums(p),.Machine$double.xmin),bands=bands[live,,drop=FALSE])
 }
 

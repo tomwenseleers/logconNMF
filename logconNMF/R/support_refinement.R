@@ -39,14 +39,12 @@ nmf_profile_change <- function(old, new) {
     pmax(Matrix::colSums(old), Matrix::colSums(new), 1e-12))
 }
 
-cc_refinement_snapshot <- function(z) {
-  list(p = z$p + 0, h = lapply(z$data, function(x) as(x$h, "dgCMatrix")))
-}
+cc_refinement_snapshot <- function(z)list(p=z$p+0,h=lapply(z$data,function(x)as_sparse(x$h)))
 
 cc_refinement_change <- function(before, z) {
   change <- rowSums(abs(before$p - z$p))
   for (s in seq_along(z$data))
-    change <- pmax(change, nmf_profile_change(before$h[[s]], as(z$data[[s]]$h, "dgCMatrix")))
+    change <- pmax(change, nmf_profile_change(before$h[[s]], as_sparse(z$data[[s]]$h)))
   change
 }
 
@@ -57,23 +55,17 @@ cc_checkpoint <- function(z) {
   snap
 }
 
-cc_restore <- function(z, snap) {
-  z$p <- snap$p + 0
-  z$bands <- snap$bands + 0
-  for (s in seq_along(z$data)) {
-    x <- z$data[[s]]
-    x$h <- as.matrix(snap$h[[s]])
-    x$alpha <- snap$alpha[[s]] + 0
-    x$bg <- pmax(x$z %*% x$alpha + 1e-8, 1e-8)
-    if (!is.null(x$fixed)) x$bg <- x$bg + x$fixed
-    cc_means(x, z$p)
+cc_restore <- function(z,snap){
+  z$p <- snap$p+0;z$bands <- snap$bands+0
+  for(i in seq_along(z$data)){
+    x <- z$data[[i]];x$h <- profiles_from(snap$h[[i]]);x$alpha <- snap$alpha[[i]]+0
+    bg <- pmax(x$z %*% x$alpha+1e-8,1e-8)
+    if(!is.null(x$fixed))bg<-bg+as.matrix(x$fixed)
+    x$bg<-bg;cc_means(x,z$p)
   }
 }
 
-cc_factor_order <- function(z, ids) {
-  if (length(ids) < 2L) return(ids)
-  ids[order(-cc_total_mass(z$data, ids, z$threads))]
-}
+cc_factor_order <- function(z,ids) if(length(ids)<2L)ids else ids[order(-span_total_mass(z$data,ids,z$threads))]
 
 cc_end_step <- function(z, ids, i, birth = FALSE, record = FALSE) {
   full <- length(ids) == nrow(z$p)

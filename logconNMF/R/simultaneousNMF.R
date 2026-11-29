@@ -10,7 +10,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   ncores<-sinmf_core_count(ncores)
   defaults<-list(cycles=10L,initial_cycles=5L,rounds=3L,q=64L,rt_tolerance=NULL,
     alignment_window=NULL,ridge=TRUE,censor=.5,correlation="none",
-    initial=list(initial_relaxed=FALSE),workers=NULL,cache=TRUE)
+    initial=list(initial_relaxed=FALSE),workers=NULL,cache=FALSE)
   if(!is.list(control)||length(control)&&(is.null(names(control))||anyDuplicated(names(control))||
       length(setdiff(names(control),names(defaults)))))stop("Use named simultaneous controls.")
   ctl<-utils::modifyList(defaults,control)
@@ -30,6 +30,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   if(dir.exists(path))stop("Use a new, empty store path.")
   dir.create(path,recursive=TRUE);path<-normalizePath(path,winslash="/",mustWork=TRUE)
   if(!is.logical(ctl$cache)||length(ctl$cache)!=1L||is.na(ctl$cache))stop("cache must be TRUE or FALSE.")
+  if (conditional) ctl$cache <- FALSE
   runtime<-sinmf_runtime(ncores,length(samples),ctl$workers,cache=ctl$cache)
   closed <- FALSE
   on.exit(if(!closed) sinmf_close_runtime(runtime),add=TRUE)
@@ -110,7 +111,13 @@ sinmf_prepare <- function(samples,path,family,dispersion,theta,precluster,ncores
 }
 
 sinmf_prepare_sample <- function(task) {
-    x<-task$x;s<-task$s;path<-task$path;family<-task$family
+    x<-task$x
+    if (!is.null(x$design_file)) {
+      design <- readRDS(x$design_file)
+      x$X <- design$X
+      x$background <- design$background
+    }
+    s<-task$s;path<-task$path;family<-task$family
     dispersion<-task$dispersion;theta<-task$theta;ctl<-task$ctl;precluster<-task$groups
     ncores<-task$threads;verbose<-task$verbose
     if(!is.list(x)||is.null(x$y)||is.null(x$time))stop("Each sample needs y and time.")
@@ -200,22 +207,21 @@ sinmf_prepare_sample <- function(task) {
 sinmf_initialize <- function(store,method,align,ncores,lambda,ctl,key="initial") {
   meta<-lapply(store$manifest$directory,function(d)readRDS(file.path(d,"metadata.rds")))
   if (key != "initial") meta <- lapply(meta,function(m) {m$initial <- m[[key]]; m})
-  # Retain spectra and anchor summaries globally; load profile matrices singly.
-  fits<-lapply(meta,function(m) {
-    f<-readRDS(m$initial)
-    list(S=if(is.null(store$channel_groups))f$S else aggregateChannels(f$S,store$channel_groups,m$mass),spec=f$spec,geometry=sinmf_profile_anchors(f$H,f$S,m$time,m$small_width))
+  fits <- lapply(meta,function(m) {
+    f <- readRDS(m$initial)
+    list(start_file=m$initial, n=nrow(f$S), spec=f$spec,
+         anchors=sinmf_profile_anchors(f$H,f$S,m$time,m$small_width))
   })
   if(is.null(ctl$rt_tolerance))ctl$rt_tolerance<-max(vapply(meta,`[[`,0,"small_width"))
   if(is.null(ctl$alignment_window))ctl$alignment_window<-5*ctl$rt_tolerance
   for(key in c("rt_tolerance","alignment_window"))if(length(ctl[[key]])!=1L||!is.finite(ctl[[key]])||ctl[[key]]<=0)stop("Invalid ",key)
-  alignment<-if(align)sinmf_estimate_alignment(fits,meta,method,lapply(meta,`[[`,"small_width"),ctl$alignment_window,
-    geometry=lapply(fits,`[[`,"geometry"))else
-    list(maps=lapply(meta,function(x)list(evaluate=identity,method="identity")),reference=1L,method="none")
+  alignment <- sinmf_store_alignment(fits,meta,store$channel_groups,meta[[1L]]$mass,
+                                     method,align,ctl$alignment_window)
   N<-sum(store$manifest$n);m<-store$manifest$m[1L]
   factor<-max(vapply(fits,function(f)if(is.null(f$spec$information_factor))1 else f$spec$information_factor,0))
   scalar<-if(is.character(lambda))presetLambda(lambda,p=N,n=N)else lambda
   if(length(scalar)!=1L||!is.finite(scalar)||scalar<0)stop("Invalid lambda.")
-  total<-sum(vapply(fits,function(f)nrow(f$S),0L))
+  total<-sum(vapply(fits,`[[`,0L,"n"))
   state<-list(store=store,paths=character(length(meta)),P=matrix(0,total,m),map=seq_len(total),
     scale=rep(1,total),serial=0L,lambda=scalar*factor,L=0L,nuisance_df=0L,alignment=alignment,
     history=data.frame(),control=ctl,mass=meta[[1]]$mass,channel_groups=store$channel_groups,n=N,p=N,quasi=FALSE,information_factor=factor)

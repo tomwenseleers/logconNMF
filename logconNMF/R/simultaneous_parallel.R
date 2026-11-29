@@ -57,7 +57,8 @@ sinmf_tasks <- function(state,samples,operation,roots=NULL,...) {
       threads=if(is.null(state$runtime))f$ncores else state$runtime$budget$threads,
       groups=state$channel_groups,
       aggregate=if(operation!="profile"||is.null(state$channel_groups)||!f$kind%in%1:2||length(f$phi)!=1L||
-        !is.null(dim(f$weights)))NULL else sinmf_sample_data(state$store,s,aggregate=TRUE),
+        !is.null(dim(f$weights))) NULL else if(is.null(state$store$cache))
+          file.path(state$store$manifest$directory[s],"aggregate.bin") else state$store$cache[[s]],
       extra=list(...))
   })
 }
@@ -74,32 +75,46 @@ sinmf_sample_operation <- function(task) {
     return(sinmf_stream_operation(task,f,meta,tiny,old_threads,gid))
   if(task$operation=="profile"&&!is.null(task$aggregate))
     return(sinmf_aggregate_profile(task,f,meta,tiny,old_threads,gid))
-  Y<-sinmf_read_matrix_file(file.path(task$directory,"observed.bin"),meta$n,meta$m)
-  mu<-sinmf_mean(f,tiny)
   if(task$operation=="profile") {
     block<-task$selected
     for(k in block[order(f$area[block]*task$scale[block],decreasing=TRUE)]) {
       at<-which(f$H[,k]>0);if(length(at)<3L)next
       h<-as.numeric(f$H[at,k]);sp<-task$P[k,]*f$area[k]*task$scale[k]
       W<-sinmf_observation_block(f$weights,at)
-      z<-slcn_log_profile(Y[at,,drop=FALSE],mu[at,,drop=FALSE],h,sp,
+      Y <- sinmf_read_matrix_file(file.path(task$directory,"observed.bin"),meta$n,meta$m,rows=at)
+      mu <- sinmf_block_mean(f,task$P,task$scale,seq_len(meta$m),at)
+      z<-slcn_log_profile(Y,mu,h,sp,
         f$kind,f$phi,f$theta,as.numeric(W),length(at),censor=f$censor,
         maxit=as.integer(task$extra$steps),q=as.integer(task$extra$q),nthreads=f$ncores,mode=2L,
         time=f$aligned_time[at],exposure=f$exposure[at])
       hnew<-z$profile;scale<-sum(hnew*f$quadrature[at]);if(!is.finite(scale)||scale<=0)next
-      nextmu<-mu[at,,drop=FALSE]+(f$exposure[at]*(hnew-h))%o%sp
-      delta<-slcn_loglik(Y[at,,drop=FALSE],nextmu,f$kind,f$phi,f$theta,as.numeric(W),f$ncores,f$censor)-
-        slcn_loglik(Y[at,,drop=FALSE],mu[at,,drop=FALSE],f$kind,f$phi,f$theta,as.numeric(W),f$ncores,f$censor)
-      if(is.finite(delta)&&delta>= -1e-7){f$H[at,k]<-hnew/scale;f$area[k]<-f$area[k]*scale;mu[at,]<-nextmu}
+      nextmu<-mu+(f$exposure[at]*(hnew-h))%o%sp
+      delta<-slcn_loglik(Y,nextmu,f$kind,f$phi,f$theta,as.numeric(W),f$ncores,f$censor)-
+        slcn_loglik(Y,mu,f$kind,f$phi,f$theta,as.numeric(W),f$ncores,f$censor)
+      if(is.finite(delta)&&delta>= -1e-7){f$H[at,k]<-hnew/scale;f$area[k]<-f$area[k]*scale}
     }
   } else if(task$operation=="noise"&&f$kind==3L&&isTRUE(f$spec$theta_update)) {
+    # Gradient, curvature and log likelihood are additive over ion blocks.
+    # The step and line search use the same scalar NB2 shape for every block.
+    blocks <- split(seq_len(meta$m),ceiling(seq_len(meta$m)/32L))
+    evaluate <- function(derivatives=FALSE) {
+      total <- if (derivatives) numeric(2L) else 0
+      for (js in blocks) {
+        Y <- sinmf_read_matrix_file(file.path(task$directory,"observed.bin"),meta$n,meta$m,channels=js)
+        mu <- sinmf_block_mean(f,task$P,task$scale,js)
+        w <- as.numeric(sinmf_slice_observation(f$weights,js))
+        total <- total + if (derivatives) slcn_nb_score(Y,mu,f$theta,w,f$ncores) else
+          slcn_loglik(Y,mu,f$kind,sinmf_slice_noise(f$phi,js),f$theta,w,f$ncores,f$censor)
+      }
+      total
+    }
     for(iteration in 1:3) {
-      score<-slcn_nb_score(Y,mu,f$theta,as.numeric(f$weights),f$ncores)
+      score<-evaluate(TRUE)
       move<-if(is.finite(score[2L])&&score[2L]<0)-score[1L]/score[2L]else sign(score[1L])
-      move<-max(-1,min(1,move));theta0<-f$theta;reference<-sinmf_loglik(f,Y,mu)
+      move<-max(-1,min(1,move));theta0<-f$theta;reference<-evaluate()
       for(half in 0:12) {
         f$theta<-max(1e-6,min(1e8,theta0*exp(move/2^half)))
-        if(sinmf_loglik(f,Y,mu)>=reference)break
+        if(evaluate()>=reference)break
         f$theta<-theta0
       }
       if(abs(log(f$theta/theta0))<1e-4)break
@@ -170,6 +185,7 @@ sinmf_original_cache <- function(directory,n,m) {
 
 # Sum-Poisson proposals are inexpensive; acceptance uses all original ions.
 sinmf_aggregate_profile <- function(task,f,meta,tiny,old_threads,gid) {
+  if (is.character(task$aggregate)) task$aggregate <- sinmf_read_matrix_file(task$aggregate,meta$n,task$groups$k)
   Y<-task$aggregate;groups<-task$groups
   P<-aggregateChannels(task$P,groups,meta$mass)
   alpha<-aggregateChannels(f$alpha,groups,meta$mass)

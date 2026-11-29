@@ -15,7 +15,7 @@ occurrence."><meta property="og:image" content="https://tomwenseleers.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9015</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -239,17 +239,15 @@ The default <code>rt_tolerance=NULL</code> and
 <code>alignment_window=NULL</code> derive matching windows from the narrow-peak
 widths. <code>ridge=TRUE</code> checks the profile ridge across samples. The
 remaining defaults are <code>censor=0.5</code>, <code>correlation="none"</code>,
-<code>workers=NULL</code> and <code>cache=TRUE</code>. <code>initial</code> passes controls to
+<code>workers=NULL</code> and <code>cache=FALSE</code>. <code>initial</code> passes controls to
 the independent initial fits and defaults to
 <code>list(initial_relaxed=FALSE)</code>; single-sample fits default to a relaxed
 grouped-support initialization. <code>workers</code> limits concurrent samples
 within <code>ncores</code>. Conditional grouped regressions use a memory-aware worker cap.
-For the general solver the cache retains aggregated observations and at most
-one original count matrix up to 64 MiB plus its likelihood normalizers per
-worker. <code>cache=FALSE</code> disables persistent input caches and temporary
-whole-sample profile caches, retaining local-window disk reads.
-For memory-limited series, <code>workers=1L, cache=FALSE</code> avoids concurrent
-sample workspaces and retained observation caches. Set
+Both batch solvers store original observations on disk. The general solver
+can optionally cache aggregated observations with <code>cache=TRUE</code>. Supplying
+<code>cache=FALSE</code> explicitly selects general likelihood updates for count data.
+<code>workers=1L</code> processes one initialization at a time. Set
 <code>initial=list(initial_solver=list(solver="eigen", method=3L, precond=1L))</code>
 to request iterative component selection for every sample. The solver's
 <code>max.memory</code> budget covers Gram/factor workspace, not total process RAM.</p></dd>
@@ -425,16 +423,20 @@ full original-channel likelihood. Undetected occurrences have <code>NA</code>
 areas. Noise scales are held fixed when comparing groupings. A negative
 NB2 <code>theta</code> allows bounded, likelihood-improving shape updates.</p>
 <p>The common channel map is learned from samples aggregated on common time
-bins. The conditional solver holds original counts and means in memory for
-joint updates and releases the initial PSF workers before this stage.
-the general solver retains only the aggregated observations in its shared
-cache. Spectral, background and score passes stream original-channel blocks.
-Poisson/quasipoisson workers may additionally retain one original sample
-up to 64 MiB and an equally sized log-factorial cache. Larger samples use
-local reads. These bounded caches are released with the runtime, including
-error exits; they do not grow with the number of samples. Absolute likelihoods
-retain their normalizers and local acceptance checks retain all original ions.
-Other profile passes load one assigned sample per active worker.
+bins. For conditional Poisson and quasi-Poisson updates, each injection's
+counts, background and fitted means occupy temporary tiled files. Profiles
+store their active scan intervals. Registration loads one candidate spectrum
+table alongside the reference, and rank search reads local original-ion
+windows. Spectral coefficients are shared across samples and updated in ion
+blocks. <code>options(logconNMF.scratch=...)</code> selects the scratch parent directory.
+Two optional workspace budgets, <code>logconNMF.profile_MiB</code> (1536) and
+<code>logconNMF.stripe_MiB</code> (768), control sweep blocking. A single sample
+or ion column sets the minimum block size. Process memory also includes
+initialization workers, shared factors and export objects.
+The general identity-link solver retains its family-specific likelihood and
+streams original-channel blocks in multisample models. A general-family fit
+called with a single matrix uses that matrix in memory. An individual PSF
+initialisation can load one sample per active worker. Absolute likelihoods retain their normalizers.
 Keep the store with the saved fitted object for reconstruction and plots.</p>
     </div>
     <div class="section level2">

@@ -32,7 +32,7 @@ shift of up to 2.93 seconds between the first and last injections and
 approximately 2% variation in scan spacing.
 
 GCMSprime, using simultaneous logconNMF, **recovered the true rank of
-1,000 exactly** in **35.95 seconds per sample**. It recovered **8,000 of
+1,000 exactly** in **29.03 seconds per sample**. It recovered **8,000 of
 8,000** compound occurrences and made **no false-positive calls**. The
 recovered peaks included **80 of the 80 acid occurrences**. MSHub
 returned **1,414 deconvolved components**, 41.4% above the true rank.
@@ -41,7 +41,7 @@ Their outputs do not define a common factorisation rank.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
 |----|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 35.95 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
+| GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 |
 | mzmine GC-EI | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 |
@@ -114,10 +114,10 @@ verified their identities across all 8,000 occurrences.
 ### Measured scalability
 
 The 16 full chromatograms each contained 10,000 scans and 550 ion
-channels. The joint analysis took **35.95 seconds per sample** on a 64
+channels. The joint analysis took **29.03 seconds per sample** on a 64
 GB laptop with eight physical cores and 16 logical processors. Its
-sampled peak working set was **6.8 GiB**. Initial PSF regressions ran in
-parallel across samples. The joint fit restricted profile updates to
+sampled peak working set was **6.77 GiB**. Initial PSF regressions ran
+in parallel across samples. The joint fit restricted profile updates to
 local retention windows, shared each compound’s spectrum across samples
 and used OpenMP across samples or ions. [Benchmark
 timings](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/benchmark.csv)
@@ -136,7 +136,7 @@ the expected number of compounds nor their spectra. The other programs
 used their local GC–EI workflows. The settings and software versions
 accompany the results.
 
-Each program ran once, in sequence, on the same 64 GB Windows laptop
+Each program was timed in isolation on the same 64 GB Windows laptop
 with eight physical cores and 16 logical processors. Seconds per sample
 means wall time divided by 16 for the whole batch. The comparison
 includes any required input conversion or staging and the program’s
@@ -145,9 +145,8 @@ independent PSF standard, the coupled fit and native results export.
 Simulation, common-format result extraction and accuracy scoring are
 outside the timed comparison. One run per program gives a descriptive
 timing for these files and this machine. The observed peak summed
-working set of the GCMSprime process tree was 6.8 GiB, sampled every
-three seconds. The final original-ion GIC was 32,610,830. [Stage times
-per
+working set of the GCMSprime process tree was 6.77 GiB, sampled every
+0.5 seconds. The final original-ion GIC was 32,610,830. [Stage times per
 sample](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv).
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute

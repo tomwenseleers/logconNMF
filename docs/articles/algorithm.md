@@ -284,9 +284,17 @@ results](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
 
 Solver selection is automatic. Identity-link Poisson and quasi-Poisson
 data with unit weights and exposure and zero observation offset use the
-conditional count solver. Its C++ kernels update profiles and ion
-columns with OpenMP. Other noise families, non-unit weights or
-exposures, nonzero offsets, and joint fits requesting
+conditional count solver. Observations, backgrounds and fitted means are
+stored in tiled scratch files. Initial sample dictionaries are written
+one sample at a time. Alignment reads reference and sample summaries,
+and the shared dictionary compares candidates in local retention
+windows. Profiles are represented by their intervals of positive
+support. Each profile sweep reads the affected tiles or processes a
+bounded batch of samples. Each spectral sweep pools information over all
+samples for a block of ions. Rank search uses the same original-channel
+loss and support penalties on local windows. The shared spectra and
+compact profile supports reside in RAM. Other noise families, non-unit
+weights or exposures, nonzero offsets, and joint fits requesting
 `control = list(cache = FALSE)` use the general solver. Its profile
 update uses a local weighted least-squares approximation in log height
 and checks each proposed step against the original likelihood.
@@ -1572,26 +1580,21 @@ exactly zero. These changes reduce repeated file reads and work on
 unrelated time points without changing spectral distances, compatibility
 thresholds or original-channel acceptance criteria.
 
-Eligible Poisson/quasipoisson workers retain at most one original matrix
-of 64 MiB plus an equally sized matrix of \log\Gamma(y+1) normalizers.
-The cache belongs to the active runtime, is replaced when the assigned
-sample changes, and is released on success or error. Larger samples
-retain local strided reads. Sixteen workers therefore add at most 2 GiB
-of persistent original-data buffers, independent of the total batch
-size. `control=list(cache=FALSE)` disables persistent input caches.
-Reuse depends on sample affinity; a one-entry cache may be replaced
-between passes when there are more samples than workers.
+The general solver reads original-ion blocks from the sample store. It
+reads aggregated observations as needed by default. Passing
+`control=list(cache=TRUE)` to the general solver allows aggregation and
+worker caches when repeated reads would otherwise dominate the fit.
 
 For a count observation the working negative log-likelihood is
 L(y,\mu)=\\\mu-y\log\mu+\log\Gamma(y+1)\\/\phi, with \phi=1 for Poisson
 noise. Gradients and Fisher information use (1-y/\mu)/\phi and
 1/(\phi\mu), without evaluating the data-only normalizer. Absolute
-likelihoods retain that constant through the cache; local likelihood
-differences use the same stable difference kernel. A spectrum gradient
-pass also supplies the baseline likelihood for its acceptance check.
-Scaled spectra are reused within each local profile pass. These
-execution details leave the original-channel objective and acceptance
-thresholds intact.
+likelihoods include that constant and local likelihood differences use
+the same stable difference kernel. A spectrum gradient pass also
+supplies the baseline likelihood for its acceptance check. Scaled
+spectra are reused within each local profile pass. These execution
+details leave the original-channel objective and acceptance thresholds
+intact.
 
 Within coupled refinement, conditional Poisson backgrounds first check
 the existing scaled KKT residual. Initialization and standalone
@@ -1604,13 +1607,18 @@ starts retain the same constrained updates and convergence tolerance.
 Noise-update passes are omitted when no sample has an iteratively
 estimated NB2 shape.
 
-The resident observation cache uses 8q\sum_s n_s bytes. For 1,000
-samples with 10,000 scans and 32 groups, this is 2.56 GB, plus factors
-and active-worker buffers. Original observations and factor checkpoints
-are disk backed. Sparse sample-specific PSFs are modest in size: a
-measured 14,946-by-14,946 design with 1,464,433 stored nonzero values
-occupied 16.82 MiB. Sparse PSF workspace checks count unique structural
-Gram entries and symbolic Cholesky fill; repeated overlaps are not
-counted as distinct entries. Unpenalized spline columns are separated
-before the Woodbury workspace check. The memory budget still applies to
-designs with genuinely large Gram matrices or factor fill.
+For a multisample count fit, `options(logconNMF.scratch = path)` selects
+an existing writable directory for the temporary working files. The fit
+removes its scratch directory when it returns or raises an R error. Keep
+the sample store if you need to reload fitted profiles or export the
+results. The profile and spectrum workspaces default to 1,536 and 768
+MiB, respectively. `logconNMF.profile_MiB` and `logconNMF.stripe_MiB`
+tune those budgets. A single sample or ion column sets the smallest
+block for its sweep. Peak process memory also includes initialisation
+workers, shared spectra, profiles and R allocations.
+
+Sparse PSF workspace checks count unique structural Gram entries and
+symbolic Cholesky fill; repeated overlaps are not counted as distinct
+entries. Unpenalized spline columns are separated before the Woodbury
+workspace check. The memory budget still applies to designs with
+genuinely large Gram matrices or factor fill.

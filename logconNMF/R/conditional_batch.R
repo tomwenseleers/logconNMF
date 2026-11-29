@@ -17,17 +17,6 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
                               refinement=nmf_refinement_control(list())) {
   dirs <- store$manifest$directory
   meta <- lapply(dirs, function(d) readRDS(file.path(d, "metadata.rds")))
-  read_parts <- function(key) lapply(seq_along(meta), function(i) {
-    x <- meta[[i]]
-    a <- readRDS(x[[key]])
-    a$time <- x$time
-    a$observed <- file.path(dirs[i], "observed.bin")
-    landmarks <- sinmf_landmarks(a$H, x$time)
-    w <- a$windows <- landmarks$windows
-    width <- pmax(stats::median(diff(x$time)), x$time[w[, 2L]] - x$time[w[, 1L]])
-    a$anchors <- sinmf_profile_anchors(a$H, a$S, x$time, width, landmarks)
-    a
-  })
   if (is.null(ctl$alignment_window)) {
     width <- if (is.null(ctl$rt_tolerance)) max(vapply(meta, "[[", 0, "small_width")) else ctl$rt_tolerance
     ctl$alignment_window <- 5 * width
@@ -38,19 +27,8 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
   # contain grouped spectra. Registration uses the same coordinates for all.
   axis <- meta[[1L]]$mass
   group <- if (is.null(store$channel_groups)) seq_along(axis) else sinmf_channel_index(store$channel_groups, axis)
-  registered <- function(key) {
-    parts <- read_parts(key)
-    anchors <- lapply(parts, function(a) {
-      p <- a$S
-      if (!is.null(store$channel_groups) && ncol(p) == length(axis)) p <- aggregateChannels(p, store$channel_groups, axis)
-      list(S = p)
-    })
-    alignment <- if (align) sinmf_estimate_alignment(anchors, meta, method, lapply(meta, "[[", "small_width"),
-      ctl$alignment_window, geometry = lapply(parts, "[[", "anchors")) else list(maps = lapply(meta, function(x)
-        list(evaluate = identity, method = "identity")), reference = 1L, method = "none")
-    for (i in seq_along(parts)) parts[[i]]$aligned <- alignment$maps[[i]]$evaluate(meta[[i]]$time)
-    list(parts = parts, alignment = alignment)
-  }
+  registered <- function(key)
+    stream_registered(meta,dirs,key,store$channel_groups,axis,method,align,ctl$alignment_window)
   primary <- registered("initial")
   parts <- primary$parts
   alignment <- primary$alignment
@@ -84,7 +62,7 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
     if (length(area)) density <- density %*% Matrix::Diagonal(x = 1/area)
     sample <- list(H = as(density, "dgCMatrix"), area = area, gid = live, shape_df = f$shape_df[live],
       aligned_time = parts[[i]]$aligned, exposure = exposure, quadrature = quadrature, raw_exposure = 1,
-      background = parts[[i]]$background, alpha = f$alpha, offset = 1e-8, kind = spec$kind,
+      background = readRDS(parts[[i]]$start_file)$background, alpha = f$alpha, offset = 1e-8, kind = spec$kind,
       phi = spec$dispersion, theta = spec$theta, spec = spec, censor = meta_i$censor, weights = 1,
       ncores = ncores, sample_id = meta_i$sample_id, small_width = meta_i$small_width,
       time = meta_i$time, edges = meta_i$edges)

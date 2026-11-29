@@ -4,9 +4,19 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
   if (!length(parts) || !length(group) || anyNA(group) || any(group < 1) ||
       any(group != as.integer(group)) || !is.finite(price) || price < 0)
     stop("Invalid channel groups, penalty or empty count-factorization input.")
+  for (option in c("logconNMF.profile_MiB", "logconNMF.stripe_MiB")) {
+    limit <- getOption(option)
+    if (!is.null(limit) && (!is.numeric(limit) || length(limit) != 1L ||
+        !is.finite(limit) || limit <= 0))
+      stop(option, " must be a finite positive workspace size in MiB.", call.=FALSE)
+  }
+  scratch <- tempfile("logconNMF-", tmpdir=getOption("logconNMF.scratch",tempdir()))
+  if (!dir.create(scratch)) stop("Cannot create conditional solver scratch directory.")
+  scratch <- normalizePath(scratch,winslash="/",mustWork=TRUE)
+  on.exit({disk_close_scratch(scratch); unlink(scratch, recursive=TRUE)}, add=TRUE)
   z <- new.env(parent = emptyenv())
-  z$data <- if (is.null(reference)) lapply(parts, cc_sample, group = group, price = price, threads = ncores) else
-    Map(function(part, ref) cc_reference_sample(part,ref,group,price,ncores),parts,reference)
+  z$data <- if (is.null(reference)) lapply(parts, cc_sample, group = group, price = price, threads = ncores, directory=scratch, multiple=length(parts)>1L) else
+    Map(function(part, ref) cc_reference_sample(part,ref,group,price,ncores,scratch),parts,reference)
   z$price <- price
   z$trace <- isTRUE(trace)
   z$threads <- as.integer(ncores)
@@ -84,8 +94,8 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
   }
   idx <- order(rowMeans(z$bands))
   factors <- lapply(z$data, function(x) {
-    h <- x$h[, idx, drop = FALSE]
-    list(H = as(h, "dgCMatrix"), alpha = x$alpha, shape_df = cc_faces(x$t, h, TRUE))
+    h <- select_h(x$h,idx)
+    list(H = as_sparse(h), alpha = x$alpha, shape_df = cc_faces(x$t, h, TRUE))
   })
   list(P = z$p[idx, , drop = FALSE], factors = factors, objective = objective, refinement = report, restart = restart, trace = if (z$trace) do.call(rbind,
     z$history) else NULL)

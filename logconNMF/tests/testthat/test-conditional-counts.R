@@ -85,11 +85,12 @@ test_that("a mixed spectrum returns area to three independent spectra", {
   h<-z$data[[1]]$h
   h[,1:3]<-.12*h[,1:3];h[,4]<-.88*250000*shape;z$data[[1]]$h<-h
   for(x in z$data) cc_means(x,z$p)
+  z$data <- lapply(z$data,disk_fixture); z$threads <- 2L
   criterion<-function() cc_dimension(z$data,z$p,cc_D(z$data),z$price)$objective
   before<-criterion()
   cc_shared_exchange(z,TRUE);cc_refit_overlaps(z)
   expect_lt(criterion(),before)
-  expect_equal(unname(colSums(z$data[[1]]$h)),c(250000*frac,0),tolerance=.005)
+  expect_equal(unname(cc_column_mass(z$data[[1]]$h)),c(250000*frac,0),tolerance=.005)
   for(x in z$data)expect_true(all(vapply(seq_len(ncol(x$h)),function(j)cc_feasible(x$t,x$h[,j]),TRUE)))
   expect_equal(unname(rowSums(z$p[1:3,,drop=FALSE])),rep(1,3))
   after<-criterion()
@@ -149,6 +150,7 @@ test_that("local windows preserve other compounds and background in the offset",
   x$y <- round(x$mu)
   x$phi <- 1.5
   ij <- 3:8
+  x <- disk_fixture(x)
   block <- cc_local_window(x,p,c(2L,1L),2:1,4L,TRUE)
   expect_identical(block$r,ij)
   expect_identical(block$t,x$t[ij])
@@ -173,14 +175,14 @@ test_that("support deletion checks sample-level shapes and the shared spectrum",
     z$alpha <- matrix(1,1,2)
     z
   }
-  d <- list(make_sample(TRUE),make_sample(FALSE))
-  before <- sum(vapply(d,function(x)cc_deviance(x$y,x$mu,x$phi),0))
+  d <- lapply(list(make_sample(TRUE),make_sample(FALSE)),disk_fixture)
+  before <- sum(vapply(d,function(x)cc_deviance(as.matrix(x$y),as.matrix(x$mu),x$phi),0))
   p <- diag(2)
   gain <- cc_support_sweep(d,p,1:2,2)
-  after <- sum(vapply(d,function(x)cc_deviance(x$y,x$mu,x$phi),0))
+  after <- sum(vapply(d,function(x)cc_deviance(as.matrix(x$y),as.matrix(x$mu),x$phi),0))
   expect_equal(before-after,gain)
   expect_equal(p,diag(c(1,0)))
-  expect_equal(unname(colSums(d[[1]]$h)),c(3,0))
-  expect_equal(unname(colSums(d[[2]]$h)),c(0,0))
-  for (x in d) expect_equal(x$mu,x$bg+x$h%*%p)
+  expect_equal(unname(cc_column_mass(d[[1]]$h)),c(3,0))
+  expect_equal(unname(cc_column_mass(d[[2]]$h)),c(0,0))
+  for (x in d) expect_equal(as.matrix(x$mu),as.matrix(x$bg)+as.matrix(x$h)%*%p)
 })

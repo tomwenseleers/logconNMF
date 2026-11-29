@@ -20,14 +20,15 @@ test_that("a restricted spectrum sweep holds the background fixed", {
   x$bg <- x$z %*% x$alpha; x$mu <- x$bg + x$h %*% p
   x$y <- round(2*x$mu); x$t <- x$warp <- as.double(1:6); x$phi <- 1; x$width <- 1
   background <- x$bg + 0; second <- p[2,]
-  expect_equal(cc_total_mass(list(x,x), 2:1, 2L), 2*colSums(h)[2:1])
+  x <- disk_fixture(x)
+  expect_equal(span_total_mass(list(x,x), 2:1, 2L), 2*colSums(h)[2:1])
   cc_spectrum_sweep(list(x), p, 1L, 0, FALSE, 2L, background=FALSE)
-  expect_equal(x$bg, background); expect_equal(x$alpha, matrix(2,1,2))
+  expect_equal(as.matrix(x$bg), background); expect_equal(x$alpha, matrix(2,1,2))
   expect_equal(x$h[,2], h[,2]); expect_equal(p[2,], second)
-  expect_equal(x$mu, x$bg + x$h %*% p, tolerance = 1e-12)
+  expect_equal(as.matrix(x$mu), as.matrix(x$bg) + as.matrix(x$h) %*% p, tolerance = 1e-12)
   cc_spectrum_sweep(list(x), p, 1:2, 0, FALSE, 2L)
-  expect_gt(max(abs(x$bg-background)), 0)
-  expect_equal(x$mu, x$bg + x$h %*% p, tolerance = 1e-12)
+  expect_gt(max(abs(as.matrix(x$bg)-background)), 0)
+  expect_equal(as.matrix(x$mu), as.matrix(x$bg) + as.matrix(x$h) %*% p, tolerance = 1e-12)
 })
 
 test_that("apparent convergence on an early restricted sweep triggers a complete sweep", {
@@ -199,6 +200,7 @@ test_that("native deletion and transfer costs agree with direct original-ion dev
       cc_deviance(x$y,m,x$phi) - cc_deviance(x$y,x$mu,x$phi)
     }, 0))
   }
+  data <- lapply(data,disk_fixture)
   for (threads in 1:2)
     expect_equal(cc_screen_transfers(data,p,first,second,fraction,threads), truth, tolerance=1e-11)
   expect_error(cc_screen_transfers(data,p,first[-1,,drop=FALSE],second,fraction,1L),"dimensions")
@@ -212,7 +214,7 @@ test_that("local count search scores a single identity and charges a shared spec
     x$h <- profile; x$t <- x$warp <- as.double(1:5); x$phi <- 1
     x$alpha <- matrix(c(2,2),1,2); x$z <- matrix(1,5,1)
     x$bg <- x$z %*% x$alpha + 1e-8; x$y <- x$bg + 0
-    cc_means(x,p); x
+    cc_means(x,p); disk_fixture(x)
   }
   for (N in 1:2) {
     z <- new.env()
@@ -225,7 +227,7 @@ test_that("local count search scores a single identity and charges a shared spec
     expect_equal(nrow(z$p),0L)
     expect_equal(search$after,0,tolerance=1e-8)
     expect_lt(search$after,search$before)
-    for (x in z$data) expect_equal(x$mu,x$bg,tolerance=1e-12)
+    for (x in z$data) expect_equal(as.matrix(x$mu),as.matrix(x$bg),tolerance=1e-12)
   }
 })
 
@@ -243,7 +245,7 @@ test_that("different sample occurrences of one spectrum can share a single facto
     x$z <- matrix(1,length(t),1); x$alpha <- matrix(c(4,3),1,2)
     x$bg <- x$z %*% x$alpha + 1e-8
     cc_means(x,z$p); x$y <- x$mu + 0
-    x
+    disk_fixture(x)
   })
   before <- cc_dimension(z$data,z$p,cc_D(z$data),z$price)
   expected_mass <- rowSums(cc_mass(z$data))
@@ -254,17 +256,19 @@ test_that("different sample occurrences of one spectrum can share a single facto
   expect_equal(after$rank,1L); expect_equal(after$calls,2L)
   expect_lt(after$objective,before$objective)
   expect_equal(rowSums(cc_mass(z$data)) / expected_mass,c(1,1),tolerance=.01)
-  for (x in z$data) expect_equal(x$mu,x$bg + x$h %*% z$p,tolerance=1e-8)
+  for (x in z$data) expect_equal(as.matrix(x$mu),as.matrix(x$bg) + as.matrix(x$h) %*% z$p,tolerance=1e-8)
 
   # The same RT and a cosine above 0.99 are compatible with two compounds.
   # A sufficiently informative ion must still prevent the proposed merger.
   p <- rbind(c(.7,.3,0), c(.7,.29,.01))
   z$p <- p + 0
   for (i in 1:2) {
-    x <- z$data[[i]]
+    x <- new.env()
+    x$t <- x$warp <- t; x$phi <- 1; x$z <- matrix(1,length(t),1)
     x$h <- matrix(0,length(t),2); x$h[,i] <- i*profile
     x$alpha <- matrix(2,1,3); x$bg <- x$z %*% x$alpha + 1e-8
     cc_means(x,z$p); x$y <- x$mu + 0
+    z$data[[i]] <- disk_fixture(x)
   }
   expect_gt(sum(cc_unit(p)[1,] * cc_unit(p)[2,]), .99)
   expect_equal(unname(cc_share_nearby_spectra(z)),c(1,0))

@@ -13,16 +13,12 @@ nuisance_gaussian_cpp <- function(B, Y, Signal, Prior, Start, constrained, nthre
     .Call(`_logconNMF_nuisance_gaussian_cpp`, B, Y, Signal, Prior, Start, constrained, nthreads)
 }
 
-cc_total_mass <- function(data, ids, threads) {
-    .Call(`_logconNMF_cc_total_mass`, data, ids, threads)
-}
-
 cc_log_shape <- function(time, h) {
     .Call(`_logconNMF_cc_log_shape`, time, h)
 }
 
-cc_faces <- function(time, h, validate = FALSE) {
-    .Call(`_logconNMF_cc_faces`, time, h, validate)
+cc_matrix_faces <- function(time, h, validate = FALSE) {
+    .Call(`_logconNMF_cc_matrix_faces`, time, h, validate)
 }
 
 cc_local_profile <- function(t, y, o, p, h, phi, price, scale_only = FALSE) {
@@ -33,14 +29,6 @@ cc_local_spectrum <- function(y, o, h, old, price, threads = 1L) {
     .Call(`_logconNMF_cc_local_spectrum`, y, o, h, old, price, threads)
 }
 
-cc_profile_sweep <- function(data, spectra, order, bands, price, birth, threads) {
-    .Call(`_logconNMF_cc_profile_sweep`, data, spectra, order, bands, price, birth, threads)
-}
-
-cc_spectrum_sweep <- function(data, spectra, order, price, track, threads, background = TRUE) {
-    .Call(`_logconNMF_cc_spectrum_sweep`, data, spectra, order, price, track, threads, background)
-}
-
 cc_deviance <- function(y, mu, phi) {
     .Call(`_logconNMF_cc_deviance`, y, mu, phi)
 }
@@ -49,16 +37,136 @@ cc_diff <- function(y, mu, old, phi) {
     .Call(`_logconNMF_cc_diff`, y, mu, old, phi)
 }
 
-cc_local_window <- function(sample, spectra, components, ions, si, floor_background) {
-    .Call(`_logconNMF_cc_local_window`, sample, spectra, components, ions, si, floor_background)
-}
-
-cc_support_sweep <- function(data, spectra, order, price) {
-    .Call(`_logconNMF_cc_support_sweep`, data, spectra, order, price)
-}
-
 cc_write_block <- function(dest, rows, columns, block) {
     invisible(.Call(`_logconNMF_cc_write_block`, dest, rows, columns, block))
+}
+
+disk_close_scratch <- function(directory) {
+    invisible(.Call(`_logconNMF_disk_close_scratch`, directory))
+}
+
+disk_make <- function(path, a, tile = 96L) {
+    .Call(`_logconNMF_disk_make`, path, a, tile)
+}
+
+disk_slice <- function(ptr, r, c) {
+    .Call(`_logconNMF_disk_slice`, ptr, r, c)
+}
+
+disk_write <- function(ptr, r, c, a) {
+    invisible(.Call(`_logconNMF_disk_write`, ptr, r, c, a))
+}
+
+disk_stripe <- function(ptr, first, width) {
+    .Call(`_logconNMF_disk_stripe`, ptr, first, width)
+}
+
+disk_load_stripe <- function(ptr, first, buffer) {
+    invisible(.Call(`_logconNMF_disk_load_stripe`, ptr, first, buffer))
+}
+
+disk_store_stripe <- function(ptr, first, a) {
+    invisible(.Call(`_logconNMF_disk_store_stripe`, ptr, first, a))
+}
+
+disk_selected_stripe <- function(ptr, rows, first, width) {
+    .Call(`_logconNMF_disk_selected_stripe`, ptr, rows, first, width)
+}
+
+disk_store_selected <- function(ptr, rows, first, a) {
+    invisible(.Call(`_logconNMF_disk_store_selected`, ptr, rows, first, a))
+}
+
+span_new <- function(n, k) {
+    .Call(`_logconNMF_span_new`, n, k)
+}
+
+span_select <- function(ptr, ids) {
+    .Call(`_logconNMF_span_select`, ptr, ids)
+}
+
+span_append_column <- function(ptr) {
+    invisible(.Call(`_logconNMF_span_append_column`, ptr))
+}
+
+span_assign_columns <- function(dst, ids, src) {
+    invisible(.Call(`_logconNMF_span_assign_columns`, dst, ids, src))
+}
+
+span_participating <- function(data, ids) {
+    .Call(`_logconNMF_span_participating`, data, ids)
+}
+
+span_total_mass <- function(data, ids, threads) {
+    .Call(`_logconNMF_span_total_mass`, data, ids, threads)
+}
+
+span_normalize <- function(data, spectra, ids) {
+    invisible(.Call(`_logconNMF_span_normalize`, data, spectra, ids))
+}
+
+span_selected_rows <- function(ptr, ids) {
+    .Call(`_logconNMF_span_selected_rows`, ptr, ids)
+}
+
+span_write <- function(ptr, rows, ids, a) {
+    invisible(.Call(`_logconNMF_span_write`, ptr, rows, ids, a))
+}
+
+span_slice <- function(ptr, rows, ids) {
+    .Call(`_logconNMF_span_slice`, ptr, rows, ids)
+}
+
+span_csc <- function(ptr) {
+    .Call(`_logconNMF_span_csc`, ptr)
+}
+
+span_from_csc <- function(ptr, i, p, x) {
+    invisible(.Call(`_logconNMF_span_from_csc`, ptr, i, p, x))
+}
+
+span_stats <- function(ptr, time, kind, check = FALSE) {
+    .Call(`_logconNMF_span_stats`, ptr, time, kind, check)
+}
+
+span_rescale <- function(ptr, scales, ids) {
+    invisible(.Call(`_logconNMF_span_rescale`, ptr, scales, ids))
+}
+
+span_ranges <- function(ptr, fraction = 0) {
+    .Call(`_logconNMF_span_ranges`, ptr, fraction)
+}
+
+profile_tile_plan <- function(data, order, bands, birth) {
+    .Call(`_logconNMF_profile_tile_plan`, data, order, bands, birth)
+}
+
+span_profile_sweep <- function(data, spectra, order, bands, price, birth, threads) {
+    .Call(`_logconNMF_span_profile_sweep`, data, spectra, order, bands, price, birth, threads)
+}
+
+tile_profile_sweep <- function(data, spectra, order, bands, price, birth, threads) {
+    .Call(`_logconNMF_tile_profile_sweep`, data, spectra, order, bands, price, birth, threads)
+}
+
+span_spectral_stripe <- function(data, spectra, order, price, track, threads, background = TRUE) {
+    .Call(`_logconNMF_span_spectral_stripe`, data, spectra, order, price, track, threads, background)
+}
+
+disk_deviances <- function(data, threads) {
+    .Call(`_logconNMF_disk_deviances`, data, threads)
+}
+
+disk_support <- function(data, spectra, order, price, threads) {
+    .Call(`_logconNMF_disk_support`, data, spectra, order, price, threads)
+}
+
+span_bounds <- function(ptr, ids) {
+    .Call(`_logconNMF_span_bounds`, ptr, ids)
+}
+
+disk_screen <- function(data, spectra, first, second, weight, threads) {
+    .Call(`_logconNMF_disk_screen`, data, spectra, first, second, weight, threads)
 }
 
 cc_cone <- function(design, y) {
@@ -75,6 +183,26 @@ cc_gram_nnls <- function(gram, score, start) {
 
 cc_available_memory <- function() {
     .Call(`_logconNMF_cc_available_memory`)
+}
+
+index_bands <- function(bands) {
+    .Call(`_logconNMF_index_bands`, bands)
+}
+
+query_bands <- function(ptr, lo, hi) {
+    .Call(`_logconNMF_query_bands`, ptr, lo, hi)
+}
+
+update_bands <- function(ptr, ids, lo, hi) {
+    invisible(.Call(`_logconNMF_update_bands`, ptr, ids, lo, hi))
+}
+
+interval_region <- function(ranges, seeds) {
+    .Call(`_logconNMF_interval_region`, ranges, seeds)
+}
+
+impossible_one_component <- function(blocks, spectra, price) {
+    .Call(`_logconNMF_impossible_one_component`, blocks, spectra, price)
 }
 
 slcn_log_profile <- function(y, mean, profile, spectrum, family, phi, theta, weights, full_n, first = 0L, maxit = 4L, censor = .5, q = 128L, nthreads = 1L, apex_lo = -1L, apex_hi = -1L, mode = 2L, time = NULL, exposure = NULL) {
@@ -171,9 +299,5 @@ spolo_connected_cpp <- function(spectra, area, center, lo, hi, anchor, radius) {
 
 spolo_extract_cpp <- function(spectra, area, center, fraction = .1, pure_radius = .005, nthreads = 1L) {
     .Call(`_logconNMF_spolo_extract_cpp`, spectra, area, center, fraction, pure_radius, nthreads)
-}
-
-cc_screen_transfers <- function(data, spectra, first, second, fraction, threads) {
-    .Call(`_logconNMF_cc_screen_transfers`, data, spectra, first, second, fraction, threads)
 }
 

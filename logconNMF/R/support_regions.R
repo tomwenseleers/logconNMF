@@ -1,54 +1,34 @@
 # Connected intervals in each sample, joined across samples by shared identity.
-cc_support_region <- function(ranges, seeds) {
-  ids <- seeds
-  groups <- lapply(ranges, function(b) {
-    live <- which(is.finite(b[, 1L]))
-    if (!length(live)) return(list())
-    ordered <- live[order(b[live, 1L])]
-    begins <- b[ordered, 1L] > c(-Inf, utils::head(cummax(b[ordered, 2L]), -1L))
-    split(ordered, cumsum(begins))
-  })
-  repeat {
-    previous <- length(ids)
-    for (sample in groups) for (group in sample) {
-      if (any(group %in% ids)) ids <- union(ids, group)
-    }
-    if (length(ids) == previous) return(sort(ids))
-  }
-}
+cc_support_region <- function(ranges, seeds) interval_region(ranges,seeds)
 
-cc_region_state <- function(z, ids) {
-  a <- new.env(parent = emptyenv())
-  a$p <- z$p[ids, , drop = FALSE]
-  rownames(a$p) <- as.character(ids)
-  a$bands <- cbind(rep(Inf, length(ids)), rep(-Inf, length(ids)))
-  a$price <- z$price
-  a$threads <- z$threads
-  a$trace <- FALSE
-  a$history <- list()
-  other <- setdiff(seq_len(nrow(z$p)), ids)
-  a$data <- lapply(z$data, function(x) {
-    s <- new.env(parent = emptyenv())
-    s$t <- x$t
-    s$warp <- x$warp
-    s$phi <- x$phi
-    s$y <- x$y
-    s$z <- x$z
-    s$alpha <- x$alpha + 0
-    h <- as(x$h, "dgCMatrix")
-    live <- which(diff(h@p) > 0L)
-    s$grid <- if (length(live)) conditional_windows(h[, live, drop = FALSE]) else matrix(0L, 0L, 2L)
-    s$width <- if (length(x$t) > 1L) max(cc_width(s), 3 * median(diff(s$warp))) else x$width
-    ix <- which(ids %in% live)
-    if (length(ix)) {
-      bounds <- s$grid[match(ids[ix], live), , drop = FALSE]
-      a$bands[ix, 1L] <- pmin(a$bands[ix, 1L], s$warp[bounds[, 1L]])
-      a$bands[ix, 2L] <- pmax(a$bands[ix, 2L], s$warp[bounds[, 2L]])
+cc_region_state <- function(z,ids){
+  a <- new.env(parent=emptyenv());a$p <- z$p[ids,,drop=FALSE];rownames(a$p) <- as.character(ids)
+  a$bands <- cbind(rep(Inf,length(ids)),rep(-Inf,length(ids)))
+  a$price <- z$price;a$threads <- z$threads;a$trace<-FALSE;a$history<-list()
+  other <- setdiff(seq_len(nrow(z$p)),ids)
+  a$data <- lapply(z$data,function(x){
+    s<-new.env(parent=emptyenv())
+    for(k in c("t","warp","phi","y","z","alpha","threads","directory"))s[[k]]<-x[[k]]
+    s$alpha<-s$alpha+0
+    h<-as_sparse(x$h);live<-which(diff(h@p)>0L)
+    s$grid<-if(length(live))conditional_windows(h[,live,drop=FALSE]) else matrix(0L,0L,2L)
+    s$width<-if(length(s$t)>1L)max(cc_width(s),3*median(diff(s$warp))) else x$width
+    ix<-which(ids%in%live)
+    if(length(ix)){
+      bounds<-s$grid[match(ids[ix],live),,drop=FALSE]
+      a$bands[ix,1L]<-pmin(a$bands[ix,1L],s$warp[bounds[,1L]])
+      a$bands[ix,2L]<-pmax(a$bands[ix,2L],s$warp[bounds[,2L]])
     }
-    s$h <- x$h[, ids, drop = FALSE]
-    s$fixed <- if (length(other)) as.matrix(h[, other, drop = FALSE] %*% z$p[other, , drop = FALSE]) else 0
-    s$bg <- pmax(s$z %*% s$alpha + 1e-8, 1e-8) + s$fixed
-    cc_means(s, a$p)
+    s$h<-select_h(x$h,ids)
+    local_other<-intersect(other,live)
+    background<-pmax(s$z %*% s$alpha+1e-8,1e-8)
+    if(length(local_other)){
+      fixed<-as.matrix(h[,local_other,drop=FALSE] %*% z$p[local_other,,drop=FALSE])
+      s$fixed<-new_disk(fixed,directory=x$directory)
+      background<-background+fixed
+    }
+    bind_matrix(s,"bg",background)
+    bind_matrix(s,"mu",as.matrix(s$bg)+as.matrix(as_sparse(s$h)%*%a$p))
     s
   })
   a
@@ -96,62 +76,80 @@ cc_refine_region <- function(z, ids, selective) {
 # A split identity can occur in different samples, where deleting either
 # occurrence would throw away real signal. Test one shared spectrum while
 # allowing overlapping neighbours to account for contaminating ions.
-cc_share_nearby_spectra <- function(z) {
-  rank <- nrow(z$p)
-  result <- c(tested = 0L, accepted = 0L)
-  if (length(z$data) < 2L || rank < 2L) return(result)
-  bands <- cbind(rep(Inf, rank), rep(-Inf, rank))
-  ranges <- vector("list", length(z$data))
-  for (s in seq_along(z$data)) {
-    x <- z$data[[s]]
-    h <- as(x$h, "dgCMatrix")
-    for (k in which(diff(h@p) > 0L)) {
-      at <- seq.int(h@p[k] + 1L, h@p[k + 1L])
-      height <- h@x[at]
-      ix <- h@i[at[height >= .5 * max(height)]] + 1L
-      bands[k, 1L] <- min(bands[k, 1L], x$warp[ix[1L]])
-      bands[k, 2L] <- max(bands[k, 2L], x$warp[ix[length(ix)]])
-    }
-    ranges[[s]] <- cc_profile_ranges(h)
-  }
-  unit <- cc_unit(z$p)
-  for (k in seq_len(rank)) {
-    if (!any(z$p[k, ] > 0)) next
-    near <- which(seq_len(rank) < k & bands[, 1L] <= bands[k, 2L] & bands[, 2L] >= bands[k, 1L])
-    if (!length(near)) next
-    # The existing local spectral exchange uses cosine > 0.9 for a
-    # single-spectral-direction proposal. Only the GIC can accept one.
-    partners <- near[drop(unit[near, , drop = FALSE] %*% unit[k, ]) > .9]
-    for (j in partners) {
-      if (!any(z$p[k, ] > 0) || !any(z$p[j, ] > 0)) next
-      pair <- c(k, j)
-      overlap <- unique(unlist(lapply(ranges, function(b)
-        unlist(lapply(pair[is.finite(b[pair, 1L])], function(i)
-          which(b[, 1L] <= b[i, 2L] & b[, 2L] >= b[i, 1L]))))))
-      others <- setdiff(overlap, pair)
-      result["tested"] <- result["tested"] + 1L
-      best <- NULL
-      for (remove in pair) {
-        ids <- c(remove, setdiff(pair, remove), others)
-        q <- z$p[ids, , drop = FALSE]
-        weights <- cc_cone(t(q[-1L, , drop = FALSE]), q[1L, ])
-        blocks <- cc_blocks(z, ids)
-        fit <- cc_mixture_trial(blocks, q, weights, z$price, FALSE)
-        if (!is.null(fit) && (is.null(best) || fit$cost < best$fit$cost))
-          best <- list(fit = fit, blocks = blocks, ids = ids)
-      }
-      if (!is.null(best)) {
-        cc_commit_block(z, best$blocks, best$ids, best$fit)
-        for (b in best$blocks) {
-          s <- b$si
-          ranges[[s]][best$ids, ] <- cc_profile_ranges(z$data[[s]]$h[, best$ids, drop = FALSE])
+cc_share_nearby_spectra <- function (z)
+{
+    rank <- nrow(z$p)
+    result <- c(tested = 0L, accepted = 0L)
+    if (length(z$data) < 2L || rank < 2L)
+        return(result)
+    bands <- cbind(rep(Inf, rank), rep(-Inf, rank))
+    ranges <- vector("list", length(z$data))
+    for (s in seq_along(z$data)) {
+        x <- z$data[[s]]
+        h <- as_sparse(x$h)
+        for (k in which(diff(h@p) > 0L)) {
+            at <- seq.int(h@p[k] + 1L, h@p[k + 1L])
+            height <- h@x[at]
+            ix <- h@i[at[height >= 0.5 * max(height)]] + 1L
+            bands[k, 1L] <- min(bands[k, 1L], x$warp[ix[1L]])
+            bands[k, 2L] <- max(bands[k, 2L], x$warp[ix[length(ix)]])
         }
-        unit[best$ids, ] <- cc_unit(z$p[best$ids, , drop = FALSE])
-        result["accepted"] <- result["accepted"] + 1L
-      }
+        ranges[[s]] <- cc_profile_ranges(h)
     }
-  }
-  result
+    {
+        unit <- cc_unit(z$p)
+        {
+            band_index <- index_bands(bands)
+            sample_index <- lapply(ranges, index_bands)
+        }
+    }
+    for (k in seq_len(rank)) {
+        if (!any(z$p[k, ] > 0))
+            next
+        near <- {
+            near <- query_bands(band_index, bands[k, 1L], bands[k, 2L])
+            near[near < k]
+        }
+        if (!length(near))
+            next
+        partners <- near[drop(unit[near, , drop = FALSE] %*% unit[k, ]) > 0.9]
+        for (j in partners) {
+            if (!any(z$p[k, ] > 0) || !any(z$p[j, ] > 0))
+                next
+            pair <- c(k, j)
+            overlap <- unique(unlist(lapply(seq_along(ranges), function(s) {
+                b <- ranges[[s]]
+                unlist(lapply(pair[is.finite(b[pair, 1L])], function(i) query_bands(sample_index[[s]],
+                  b[i, 1L], b[i, 2L])))
+            })))
+            others <- setdiff(overlap, pair)
+            result["tested"] <- result["tested"] + 1L
+            best <- NULL
+            for (remove in pair) {
+                ids <- c(remove, setdiff(pair, remove), others)
+                q <- z$p[ids, , drop = FALSE]
+                weights <- cc_cone(t(q[-1L, , drop = FALSE]), q[1L, ])
+                blocks <- cc_blocks(z, ids)
+                fit <- cc_mixture_trial(blocks, q, weights, z$price, FALSE)
+                if (!is.null(fit) && (is.null(best) || fit$cost < best$fit$cost))
+                  best <- list(fit = fit, blocks = blocks, ids = ids)
+            }
+            if (!is.null(best)) {
+                cc_commit_block(z, best$blocks, best$ids, best$fit)
+                for (b in best$blocks) {
+                  s <- b$si
+                  {
+                    bounds <- cc_profile_ranges(select_h(z$data[[s]]$h, best$ids))
+                    ranges[[s]][best$ids, ] <- bounds
+                    update_bands(sample_index[[s]], best$ids, bounds[, 1L], bounds[, 2L])
+                  }
+                }
+                unit[best$ids, ] <- cc_unit(z$p[best$ids, , drop = FALSE])
+                result["accepted"] <- result["accepted"] + 1L
+            }
+        }
+    }
+    result
 }
 
 cc_local_search <- function(z, before, selective) {

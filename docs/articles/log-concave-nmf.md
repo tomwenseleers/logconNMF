@@ -136,8 +136,8 @@ single elapsed measurements.
 
 | Window             | Scans | Channels | Components | Quasi-GIC | Seconds |
 |:-------------------|------:|---------:|-----------:|----------:|--------:|
-| Hydrocarbon window |   119 |      670 |          6 |   215,547 |    2.63 |
-| Beer volatiles     | 1,764 |      518 |         36 | 1,010,157 |   32.09 |
+| Hydrocarbon window |   119 |      670 |          6 |   215,547 |    2.68 |
+| Beer volatiles     | 1,764 |      518 |         36 | 1,010,157 |   30.75 |
 
 The [GCMSprime
 tutorial](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html)
