@@ -483,21 +483,25 @@ original-channel likelihood and compound-count penalty.
 
 ## References
 
-Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
-Electronic Journal of Statistics 17(2), 3762–3810.
-[doi:10.1214/23-EJS2174](https://doi.org/10.1214/23-EJS2174) . Li, X.
-and Tyagi, A. (2023). Block-active ADMM to minimize NMF with Bregman
-divergences. Sensors 23(16), 7229.
-[doi:10.3390/s23167229](https://doi.org/10.3390/s23167229) . Kidzinski,
-L., Hui, F. K. C., Warton, D. I. and Hastie, T. J. (2022). Generalized
-matrix factorization: efficient algorithms for fitting generalized
-linear latent variable models to large data arrays. JMLR 23(291), 1–29.
-<https://www.jmlr.org/papers/v23/20-1104.html>. Castiglione, C., Segers,
-A., Clement, L. and Risso, D. (2026). Stochastic gradient descent
-estimation of generalized matrix factorization models with application
-to single-cell RNA sequencing data. Biostatistics 27(1), kxag010.
+Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026).
+Stochastic gradient descent estimation of generalized matrix
+factorization models with application to single-cell RNA sequencing
+data. Biostatistics 27(1), kxag010.
 [doi:10.1093/biostatistics/kxag010](https://doi.org/10.1093/biostatistics/kxag010)
 .
+
+Kidzinski, L., Hui, F. K. C., Warton, D. I. and Hastie, T. J. (2022).
+Generalized matrix factorization: efficient algorithms for fitting
+generalized linear latent variable models to large data arrays. JMLR
+23(291), 1–29. <https://www.jmlr.org/papers/v23/20-1104.html>.
+
+Li, X. and Tyagi, A. (2023). Block-active ADMM to minimize NMF with
+Bregman divergences. Sensors 23(16), 7229.
+[doi:10.3390/s23167229](https://doi.org/10.3390/s23167229) .
+
+Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
+Electronic Journal of Statistics 17(2), 3762–3810.
+[doi:10.1214/23-EJS2174](https://doi.org/10.1214/23-EJS2174) .
 
 ## See also
 

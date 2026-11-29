@@ -38,7 +38,7 @@ or best-subset of group selection via L0glm."><meta property="og:image" content=
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/estimate-psf.html">Estimate PSFs</a></li>
     <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Sparse log-concave NMF with automatic best rank tuning</a></li>
-    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous multisample log-concave NMF with automatic best rank tuning</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous log-concave NMF for large multi-sample batches</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/algorithm.html">Algorithm &amp; theory</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -279,28 +279,28 @@ to exploit grouped-sparsity when several channels are deconvolved jointly.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
 
-<ul><li><p>Richardson, W. H. (1972)<br>
-          Bayesian-based iterative method of image restoration.<br><em>J. Opt. Soc. Am.</em> 62 (1): 55-59.</p></li>
-<li><p>Lucy, L. B. (1974)<br>
-          An iterative technique for the rectification of observed
-          distributions.<br><em>Astron. J.</em> 79: 745-754.</p></li>
-<li><p>Smaragdis, P. (2004)<br>
-          Non-negative matrix factor
-          deconvolution; extraction of multiple sound sources from
-          monophonic inputs.<br><em>Proceedings of ICA 2004</em>.</p></li>
-<li><p>Lee, D. D., &amp; Seung, H. S. (1999)<br>
-          Learning the parts of objects by non-negative matrix
-          factorization.<br><em>Nature</em> 401 (6755): 788-791.</p></li>
+<ul><li><p>Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)<br>
+          Stochastic gradient descent estimation of generalized matrix factorization
+          models with application to single-cell RNA sequencing data.<br><em>Biostatistics</em> 27(1), kxag010. <a href="https://doi.org/10.1093/biostatistics/kxag010" class="external-link">doi:10.1093/biostatistics/kxag010</a>
+.</p></li>
 <li><p>de Rooi, J., &amp; Eilers, P. H. C. (2011)<br>
           Deconvolution of pulse trains with the L0 penalty.<br><em>Analytica Chimica Acta</em> 705 (1-2): 218-226.</p></li>
 <li><p>Kidzinski, L., Hui, F. K. C., Warton, D. I. and Hastie, T. (2022)<br>
           Generalized Matrix Factorization: efficient algorithms for fitting
           generalized linear latent variable models to large data arrays.<br><em>Journal of Machine Learning Research</em> 23(291): 1–29.
           <a href="https://www.jmlr.org/papers/v23/20-1104.html" class="external-link">https://www.jmlr.org/papers/v23/20-1104.html</a>.</p></li>
-<li><p>Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)<br>
-          Stochastic gradient descent estimation of generalized matrix factorization
-          models with application to single-cell RNA sequencing data.<br><em>Biostatistics</em> 27(1), kxag010. <a href="https://doi.org/10.1093/biostatistics/kxag010" class="external-link">doi:10.1093/biostatistics/kxag010</a>
-.</p></li>
+<li><p>Lee, D. D., &amp; Seung, H. S. (1999)<br>
+          Learning the parts of objects by non-negative matrix
+          factorization.<br><em>Nature</em> 401 (6755): 788-791.</p></li>
+<li><p>Lucy, L. B. (1974)<br>
+          An iterative technique for the rectification of observed
+          distributions.<br><em>Astron. J.</em> 79: 745-754.</p></li>
+<li><p>Richardson, W. H. (1972)<br>
+          Bayesian-based iterative method of image restoration.<br><em>J. Opt. Soc. Am.</em> 62 (1): 55-59.</p></li>
+<li><p>Smaragdis, P. (2004)<br>
+          Non-negative matrix factor
+          deconvolution; extraction of multiple sound sources from
+          monophonic inputs.<br><em>Proceedings of ICA 2004</em>.</p></li>
 <li><p>Wang, L. and Carvalho, L. E. (2023)<br>
           Deviance matrix factorization.<br><em>Electronic Journal of Statistics</em> 17(2): 3762–3810.
           <a href="https://doi.org/10.1214/23-EJS2174" class="external-link">doi:10.1214/23-EJS2174</a>

@@ -41,7 +41,7 @@ navbar:
           href: articles/estimate-psf.html
         - text: Sparse log-concave NMF with automatic best rank tuning
           href: articles/log-concave-nmf.html
-        - text: Simultaneous multisample log-concave NMF with automatic best rank tuning
+        - text: Simultaneous log-concave NMF for large multi-sample batches
           href: articles/simultaneous-nmf.html
     algorithm:
       text: Algorithm & theory

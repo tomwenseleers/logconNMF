@@ -26,7 +26,7 @@ and shark-fin peaks while retaining all original outcome channels."><meta proper
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials"><li><a class="dropdown-item" href="../articles/estimate-psf.html">Estimate PSFs</a></li>
     <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Sparse log-concave NMF with automatic best rank tuning</a></li>
-    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous multisample log-concave NMF with automatic best rank tuning</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous log-concave NMF for large multi-sample batches</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../articles/algorithm.html">Algorithm &amp; theory</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
@@ -469,20 +469,20 @@ original-channel likelihood and compound-count penalty.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
-Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10.1214/23-EJS2174" class="external-link">doi:10.1214/23-EJS2174</a>
-.
-Li, X. and Tyagi, A. (2023). Block-active ADMM to minimize NMF with Bregman
-divergences. Sensors 23(16), 7229. <a href="https://doi.org/10.3390/s23167229" class="external-link">doi:10.3390/s23167229</a>
-.
-Kidzinski, L., Hui, F. K. C., Warton, D. I. and Hastie, T. J. (2022).
-Generalized matrix factorization: efficient algorithms for fitting
-generalized linear latent variable models to large data arrays.
-JMLR 23(291), 1–29. <a href="https://www.jmlr.org/papers/v23/20-1104.html" class="external-link">https://www.jmlr.org/papers/v23/20-1104.html</a>.
-Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026).
+    <p>Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026).
 Stochastic gradient descent estimation of generalized matrix factorization
 models with application to single-cell RNA sequencing data.
 Biostatistics 27(1), kxag010. <a href="https://doi.org/10.1093/biostatistics/kxag010" class="external-link">doi:10.1093/biostatistics/kxag010</a>
+.</p>
+<p>Kidzinski, L., Hui, F. K. C., Warton, D. I. and Hastie, T. J. (2022).
+Generalized matrix factorization: efficient algorithms for fitting
+generalized linear latent variable models to large data arrays.
+JMLR 23(291), 1–29. <a href="https://www.jmlr.org/papers/v23/20-1104.html" class="external-link">https://www.jmlr.org/papers/v23/20-1104.html</a>.</p>
+<p>Li, X. and Tyagi, A. (2023). Block-active ADMM to minimize NMF with Bregman
+divergences. Sensors 23(16), 7229. <a href="https://doi.org/10.3390/s23167229" class="external-link">doi:10.3390/s23167229</a>
+.</p>
+<p>Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
+Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10.1214/23-EJS2174" class="external-link">doi:10.1214/23-EJS2174</a>
 .</p>
     </div>
     <div class="section level2">

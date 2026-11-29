@@ -1171,8 +1171,8 @@ difference without rescoring unaffected observations.
 After suppressing backgrounds, exposures and offsets, the multisample mean can
 be written \(M_s=Q_sP\), where \(P\) is shared exactly and \(Q_s\) is
 sample-specific. This is simultaneous NMF in the terminology of
-[Cichocki et al.](https://doi.org/10.1002/9780470747278),
-[Badea (2008)](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
+[Badea (2008)](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf),
+[Cichocki et al.](https://doi.org/10.1002/9780470747278)
 and [Lee et al. (2012)](https://doi.org/10.1371/journal.pone.0048238).
 
 For sample \(s\), let \(u=w_s(t)\) be its monotone alignment map. Native bin
@@ -1379,59 +1379,6 @@ sample-specific amplitudes explicitly. The general references establish the
 underlying frameworks; the objectives and pseudocode here specify their
 adaptation to these constrained signal models.
 
-## References
-
-de Rooi, J. & Eilers, P. (2011).
-[Deconvolution of pulse trains with the L0 penalty.](https://doi.org/10.1016/j.aca.2011.05.030)
-
-Cichocki, A., Zdunek, R., Phan, A. H. & Amari, S.-I. (2009).
-[*Nonnegative Matrix and Tensor Factorizations: Applications to Exploratory Multi-way Data Analysis and Blind Source Separation*.](https://doi.org/10.1002/9780470747278)
-
-Badea, L. (2008).
-[Extracting gene expression profiles common to colon and pancreatic adenocarcinoma using simultaneous nonnegative matrix factorization.](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
-
-Lee, C. M. et al. (2012).
-[Simultaneous non-negative matrix factorization for multiple large scale gene expression datasets in toxicology.](https://doi.org/10.1371/journal.pone.0048238)
-
-Fan, Y. & Tang, C. Y. (2013).
-[Tuning parameter selection in high dimensional penalized likelihood.](https://doi.org/10.1111/rssb.12001)
-
-Ipsen, A. (2015).
-[Derivation from first principles of the statistical distribution of the mass peak intensities of MS data.](https://doi.org/10.1021/ac503554u)
-
-Saumard, A. & Wellner, J. A. (2014).
-[Log-concavity and strong log-concavity: a review.](https://doi.org/10.1214/14-SS107)
-
-de Juan, A., Jaumot, J. & Tauler, R. (2014).
-[Multivariate curve resolution (MCR). Solving the mixture analysis problem.](https://doi.org/10.1039/C4AY00571F)
-
-Kidziński, Ł., Hui, F. K. C., Warton, D. I. & Hastie, T. J. (2022).
-[Generalized matrix factorization: efficient algorithms for fitting generalized linear latent variable models to large data arrays.](https://www.jmlr.org/papers/v23/20-1104.html)
-
-Castiglione, C., Segers, A., Clement, L. & Risso, D. (2026).
-[Stochastic gradient descent estimation of generalized matrix factorization models with application to single-cell RNA sequencing data.](https://doi.org/10.1093/biostatistics/kxag010)
-
-Wang, L. & Carvalho, L. E. (2023). [Deviance matrix factorization.](https://doi.org/10.1214/23-EJS2174)
-
-Li, X. & Tyagi, A. (2023). [Block-active ADMM to minimize NMF with Bregman divergences.](https://doi.org/10.3390/s23167229)
-
-Banerjee, A. et al. (2005). [Clustering with Bregman divergences.](https://jmlr.org/papers/v6/banerjee05b.html)
-
-Witten, D. M. (2011). [Classification and clustering of sequencing data using a Poisson model.](https://doi.org/10.1214/11-AOAS493)
-
-Lee, D. D. & Seung, H. S. (2000). [Algorithms for non-negative matrix factorization.](https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf)
-
-Eilers, P. H. C. (2005). [Unimodal smoothing.](https://doi.org/10.1002/cem.935)
-
-Varin, C., Reid, N. & Firth, D. (2011). [An overview of composite likelihood methods.](https://www3.stat.sinica.edu.tw/statistica/oldpdf/A21n11.pdf)
-
-The likelihood distributions follow the R [negative-binomial](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html)
-and [Gamma](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html)
-parameterizations. The compound-count criterion, local log-concave fusion and
-their integration with L0glm's grouped initialization are developments of this
-package.
-
-
 ## Parallel disk-backed updates in the general identity-link solver {#parallel-samples-and-bounded-memory-updates}
 
 With common spectra $P$ fixed, sample-specific factors are conditionally
@@ -1535,3 +1482,51 @@ checks count unique structural Gram entries and symbolic Cholesky fill;
 repeated overlaps are not counted as distinct entries. Unpenalized spline
 columns are separated before the Woodbury workspace check. The memory budget
 still applies to designs with genuinely large Gram matrices or factor fill.
+
+The likelihood distributions follow the R [Gamma](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html) and [negative-binomial](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html) parameterisations. The compound-count criterion, local log-concave fusion and their integration with L0glm’s grouped initialisation were developed for this package.
+
+## References
+
+Badea, L. (2008).
+[Extracting gene expression profiles common to colon and pancreatic adenocarcinoma using simultaneous nonnegative matrix factorization.](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
+
+Banerjee, A. et al. (2005). [Clustering with Bregman divergences.](https://jmlr.org/papers/v6/banerjee05b.html)
+
+Castiglione, C., Segers, A., Clement, L. & Risso, D. (2026).
+[Stochastic gradient descent estimation of generalized matrix factorization models with application to single-cell RNA sequencing data.](https://doi.org/10.1093/biostatistics/kxag010)
+
+Cichocki, A., Zdunek, R., Phan, A. H. & Amari, S.-I. (2009).
+[*Nonnegative Matrix and Tensor Factorizations: Applications to Exploratory Multi-way Data Analysis and Blind Source Separation*.](https://doi.org/10.1002/9780470747278)
+
+de Juan, A., Jaumot, J. & Tauler, R. (2014).
+[Multivariate curve resolution (MCR). Solving the mixture analysis problem.](https://doi.org/10.1039/C4AY00571F)
+
+de Rooi, J. & Eilers, P. (2011).
+[Deconvolution of pulse trains with the L0 penalty.](https://doi.org/10.1016/j.aca.2011.05.030)
+
+Eilers, P. H. C. (2005). [Unimodal smoothing.](https://doi.org/10.1002/cem.935)
+
+Fan, Y. & Tang, C. Y. (2013).
+[Tuning parameter selection in high dimensional penalized likelihood.](https://doi.org/10.1111/rssb.12001)
+
+Ipsen, A. (2015).
+[Derivation from first principles of the statistical distribution of the mass peak intensities of MS data.](https://doi.org/10.1021/ac503554u)
+
+Kidziński, Ł., Hui, F. K. C., Warton, D. I. & Hastie, T. J. (2022).
+[Generalized matrix factorization: efficient algorithms for fitting generalized linear latent variable models to large data arrays.](https://www.jmlr.org/papers/v23/20-1104.html)
+
+Lee, C. M. et al. (2012).
+[Simultaneous non-negative matrix factorization for multiple large scale gene expression datasets in toxicology.](https://doi.org/10.1371/journal.pone.0048238)
+
+Lee, D. D. & Seung, H. S. (2000). [Algorithms for non-negative matrix factorization.](https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf)
+
+Li, X. & Tyagi, A. (2023). [Block-active ADMM to minimize NMF with Bregman divergences.](https://doi.org/10.3390/s23167229)
+
+Saumard, A. & Wellner, J. A. (2014).
+[Log-concavity and strong log-concavity: a review.](https://doi.org/10.1214/14-SS107)
+
+Varin, C., Reid, N. & Firth, D. (2011). [An overview of composite likelihood methods.](https://www3.stat.sinica.edu.tw/statistica/oldpdf/A21n11.pdf)
+
+Wang, L. & Carvalho, L. E. (2023). [Deviance matrix factorization.](https://doi.org/10.1214/23-EJS2174)
+
+Witten, D. M. (2011). [Classification and clustering of sequencing data using a Poisson model.](https://doi.org/10.1214/11-AOAS493)

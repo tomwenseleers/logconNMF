@@ -50,26 +50,20 @@ constrained nonnegative factorisation problem: model order must be
 identified while chemically meaningful structure is imposed on both
 modes.
 
-Nonnegative matrix and tensor factorisation have a substantial history
-in hyphenated chromatography. Important examples include
-[MCR-ALS](https://doi.org/10.1039/C4AY00571F), [NMF applied directly to
-GC–MS](https://doi.org/10.1016/j.talanta.2004.09.017), [nonnegative
-unimodal matrix
-factorisation](https://doi.org/10.1109/ICASSP39728.2021.9414631),
-[global parametric analysis of multiple GC/MS data
-sets](https://doi.org/10.1016/j.chemolab.2008.10.004), [PARAFAC2 for
-retention-time
-shifts](https://doi.org/10.1002/%28SICI%291099-128X%28199905/08%2913%3A3/4%3C295%3A%3AAID-CEM547%3E3.0.CO%3B2-Y),
-and the PARAFAC2-based [PARADISe
-workflow](https://doi.org/10.1016/j.chroma.2017.04.052), including its
-recent [shift-invariant trilinearity
-formulation](https://doi.org/10.1002/cem.3501). These methods
-established that multichannel structure can resolve co-elution and
-recover spectra with less interference than apex extraction alone. For
-the factorisation community, these data expose where unconstrained
-bilinear models and rigid multilinear coupling become fragile: rank,
-profile geometry, observation noise, background and between-sample
-variation all interact.
+Chemometricians have long used nonnegative matrix and tensor
+factorisations to resolve co-eluting compounds. Examples include
+unimodal NMF, PARAFAC2 models that allow retention shifts, MCR-ALS, NMF
+for overlapping GC–MS spectra, the PARADISe workflow, shift-invariant
+trilinear models and parametric analysis of multiple chromatograms. They
+exploit the fact that even partly overlapping compounds can have
+different spectra or different elution profiles. [Ang et
+al.](https://doi.org/10.1109/ICASSP39728.2021.9414631) · [Bro et
+al.](https://doi.org/10.1002/%28SICI%291099-128X%28199905/08%2913%3A3/4%3C295%3A%3AAID-CEM547%3E3.0.CO%3B2-Y)
+· [de Juan et al.](https://doi.org/10.1039/C4AY00571F) · [Gao et
+al.](https://doi.org/10.1016/j.talanta.2004.09.017) · [Johnsen et
+al.](https://doi.org/10.1016/j.chroma.2017.04.052) · [Schneide et
+al.](https://doi.org/10.1002/cem.3501) · [van Stokkum et
+al.](https://doi.org/10.1016/j.chemolab.2008.10.004)
 
 ### What standard formulations leave unresolved
 
@@ -147,9 +141,9 @@ The cited chromatographic workflows choose rank for a matrix or
 retention interval. In PARADISe, intervals are selected to contain
 preferably fewer than six peaks. Baccolo et al. subsequently automated
 the PARADISe workflow. The rank of a whole chromatogram counts distinct
-compounds across all intervals.
-[PARADISe](https://doi.org/10.1016/j.chroma.2017.04.052) · [Automated
-PARADISe](https://doi.org/10.1016/j.trac.2021.116451)
+compounds across all intervals. [Automated
+PARADISe](https://doi.org/10.1016/j.trac.2021.116451) ·
+[PARADISe](https://doi.org/10.1016/j.chroma.2017.04.052)
 
 ### Commercial GC–MS software
 
@@ -161,10 +155,10 @@ AnalyzerPro. In MassHunter, the correlation window affects how many
 neighbouring peaks are resolved. These choices can change the peak list.
 The nine commercial workflows reviewed have no published result on these
 16 chromatograms against which to compare rank recovery, false calls or
-area accuracy.
-[AnalyzerPro](https://spectralworks.com/2016/07/08/using-analyzerpro-in-the-metabolomics-workflow/)
-· [MassHunter,
+area accuracy. [Agilent MassHunter,
 p. 27](https://www.agilent.com/cs/library/usermanuals/public/G3335-90243_Unknowns_Analysis_Familiarization-en.pdf#page=27)
+· [SpectralWorks
+AnalyzerPro](https://spectralworks.com/2016/07/08/using-analyzerpro-in-the-metabolomics-workflow/)
 · [Commercial software
 comparison](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html#commercial-gcms-deconvolution-software)
 
@@ -234,13 +228,16 @@ Sparse screening and local likelihood updates support full chromatograms
 and large batches directly, with hundreds or thousands of components or
 sample–component occurrences.
 
-Structured PSF starts, grouped screening, original-channel refinement,
-profile restarts and criterion-checked fusion reduce sensitivity to poor
-starts. The time-varying PSF is locally rather than globally
-convolutional, and the final factorisation does not constrain profiles
-to shifted copies of a common kernel. The same formulation applies to
-other ordered multichannel signals with nonnegative, single-peaked
-components.
+L0glm selects candidate peaks jointly across ions by fitting a grouped
+L₀ regression on a time-varying PSF dictionary as a sequence of convex
+adaptive-ridge subproblems. With peaks aligned across samples, logconNMF
+updates the active set of compounds and retains deletions,
+residual-supported additions and fusions of neighbouring features when
+they lower the GIC on the original ions. The time-varying PSF is locally
+rather than globally convolutional, and the final factorisation does not
+constrain profiles to shifted copies of a common kernel. The same
+formulation applies to other ordered multichannel signals with
+nonnegative, single-peaked components.
 
 ### Rank-selection objective
 
@@ -362,10 +359,10 @@ signal without imposing its shape on the narrower neighbouring peaks.
 ## Simultaneous log-concave NMF for multiple samples
 
 For related matrices, logconNMF performs **simultaneous NMF** in the
-terminology of [Cichocki et
-al. (2009)](https://doi.org/10.1002/9780470747278), [Badea
-(2008)](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
-and [Lee et al. (2012)](https://doi.org/10.1371/journal.pone.0048238):
+terminology of [Badea
+(2008)](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf),
+[Cichocki et al. (2009)](https://doi.org/10.1002/9780470747278) and [Lee
+et al. (2012)](https://doi.org/10.1371/journal.pone.0048238):
 
 \mathbf{Y}\_s \approx
 \mathbf{H}\_s\mathrm{diag}(\mathbf{a}\_s)\mathbf{S}
@@ -392,65 +389,46 @@ read original-ion blocks from disk, using their own likelihoods.
 
 ### Automatic rank recovery on full chromatograms
 
-The same 16 simulated chromatograms were supplied to every program. Each
-contains **10,000 scans × 550 nominal mass channels** (m/z 30–579),
-covering approximately 50 minutes. Together they contain **88 million
-simulated ion intensities**. Each of the **1,000 distinct compounds**
-occurs in eight randomly chosen samples. The design therefore contains
-**8,000 positive sample–compound pairs**. Rank here counts the distinct
-generating compounds across the batch, each with a time-local elution
-profile in each positive sample. Of the compounds, 990 have
-exponentially modified Gaussian (EMG) peaks and ten have a rising
-shark-fin profile with an abrupt trailing edge. Higher concentrations
-broaden both types. The acquisition clock allows a smooth retention
-shift of up to 2.93 seconds between the first and last injections and
-approximately 2% variation in scan spacing.
+We simulated **16 full chromatograms** of **10,000 scans × 550 ion
+channels** (m/z 30–579), about 50 minutes per injection. Each of the
+**1,000 compounds** occurred in eight randomly chosen samples, giving
+**8,000 peaks** in total. Of these compounds, 990 had exponentially
+modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both
+broadened with increasing concentration. The simulation included
+overdispersed counts, a smooth background, up to 2.93 seconds of
+retention drift and about 2% variation in scan spacing.
 
-GCMSprime, using simultaneous logconNMF, **recovered the true rank of
-1,000 exactly** in **29.03 seconds per sample**. It recovered **8,000 of
-8,000** compound occurrences and made **no false-positive calls**. The
-recovered peaks included **80 of the 80 acid occurrences**. MSHub
-returned **1,414 deconvolved components**, 41.4% above the true rank.
-The other five workflows produce peak lists or aligned feature groups.
-Their outputs do not define a common factorisation rank.
+**GCMSprime recovered all 1,000 compounds at the correct shared rank and
+called all 8,000 peaks with zero false positives**, including all 80
+acid peaks. Each fitted identity matched the same compound in all eight
+injections in which it occurred. On a 64 GB Windows laptop with eight
+physical cores and 16 logical processors, the fit took **29.03 seconds
+per sample** for the 88 million ion measurements and peaked at **6.77
+GiB** of sampled process-tree working memory.
 
-The 1,000 shared factors matched the 1,000 generating compounds
-one-to-one across all eight occurrences of each compound. This is exact
-automatic recovery of the chemical component count from 550 measured ion
-channels. Scan order distinguishes compounds that elute at different
-times, and each compound contributes a shared spectrum wherever it
-occurs.
+GNPS/MSHub estimated 1,414 shared components, 41.4% above the generating
+rank. The other five workflows report per-sample peaks or aligned
+feature groups. A dash indicates that the workflow reports no common
+factorisation rank.
 
-The largest exact rank recovery we found in a published benchmark of
-conventional NMF with added noise was **150 factors**. Squires,
-Prügel-Bennett and Niranjan selected that rank on a 1,000 × 2,000 matrix
-using minimum description length. They also recovered 50, 80 and 120
-factors exactly. The 16 full chromatograms here contain **88 million ion
-measurements**, compared with **2 million matrix entries** in their
-rank-150 example. The simultaneous fit recovered **6.7 times** as many
-generating components from **44 times** as many observations. [Squires
-et al., Figs. 1–2](https://doi.org/10.1162/NECO_a_00980)
+Among the published tests of conventional NMF on noisy simulated data
+that we reviewed, the largest rank recovered exactly was **150**, which
+Squires et al. selected by minimum description length on a 1,000 × 2,000
+matrix. [Squires et al., Figs.
+1–2](https://doi.org/10.1162/NECO_a_00980)
 
-Eswar et al. compared rank selectors on simulated matrices with true
-rank 10, testing candidate ranks from 1 to 20. Under Gaussian noise only
-cross-validation and singular-value hard thresholding ever recovered the
-planted rank in their experiment. Cai et al.’s Poisson NMF benchmark
-rarely extended beyond rank 10, with just one higher rank (30) among the
-six they tested. [Eswar et
-al.](https://doi.org/10.1109/BigData62323.2024.10825324) · [Cai et
-al.](https://doi.org/10.1002/sim.9934)
+Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows
+usually fit candidate ranks chosen by the analyst and use diagnostics to
+assess them. In GC–MS it is common to fit short retention windows with
+roughly one to ten components each. [Bro &
+Kiers](https://doi.org/10.1002/cem.801) · [Johnsen et
+al.](https://doi.org/10.1016/j.chroma.2017.04.052) · [van Stokkum et
+al.](https://doi.org/10.1016/j.chemolab.2008.10.004)
 
-Chennupati et al. recovered seven planted factors in a one-terabyte
-matrix using distributed NMF. Fu et al. tested nonnegative tensor rank
-selection at true ranks 15–40. [Chennupati et
-al.](https://doi.org/10.1007/s11227-020-03181-6) · [Fu et
-al.](https://doi.org/10.3390/e21070632) · [Evidence for automatic rank
-recovery](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#evidence-for-automatic-rank-recovery)
-
-Fitting the 88 million observations took **29.03 seconds per sample** on
-a 64 GB laptop with 16 logical processors. The sampled peak working set
-was **6.77 GiB**. [Measured
-scalability](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#measured-scalability)
+PARADISe’s default upper rank is eight per retention window and can be
+increased. Our recovered rank of 1,000 across the full batch is 125
+times that local default. [PARADISe protocol,
+§12.1](https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1)
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 |
 |----|---:|---:|---:|---:|---:|---:|
@@ -475,25 +453,29 @@ spectra](reference/figures/simultaneous-benchmark-spectral-accuracy.png)](https:
 [![Recovery of ions within each
 spectrum](reference/figures/simultaneous-benchmark-spectral-sparsity.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/simultaneous-benchmark-spectral-sparsity.png)
 
-### 100-sample scalability benchmark
+To compare whole elution profiles, we chose the EMG compound and the
+acid with the largest total simulated area in their respective classes
+before examining any fit. Solid curves show fitted profiles and dashed
+curves the simulated profiles, in total-ion intensity per scan. Colours
+run from low to high simulated area. Each compound occurred in eight
+samples and had zero true intensity in the other eight. The mean profile
+cosine includes all eight positive occurrences, with a missed peak
+scoring zero.
 
-A separate 100-sample fit processed **550 million ion measurements** at
-the same average density of 500 peaks per chromatogram. It estimated
-**rank 5,003** for **5,000 generating compounds** and recovered **50,000
-of 50,000 occurrences** with only one false positive. It took **80.15
-seconds per sample** and peaked at **8.095 GiB**. [Simulation, code and
-measured
-results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
+[![EMG and shark-fin acid profiles in all 16
+samples](reference/figures/simultaneous-benchmark-elution-profiles.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/simultaneous-benchmark-elution-profiles.png)
+
+[Benchmark methods, scoring, timings and reproduction
+code](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
 
 ### Convergence behaviour
 
-The blind fit converged to a solution very close to the simulated ground
-truth. It recovered **all 1,000 compounds and all 8,000 peak
-occurrences**, with a median elution-profile cosine of **0.999994** and
-a median absolute relative area error of **0.095%**. GIC showed smooth,
-monotonic descent over eight sweeps. Its final value differed by only
-**0.19%** from that of a fit initialised with the true elution profiles
-and run for the same eight sweeps.
+On the 16 chromatograms the blind fit showed smooth, monotonic descent
+in the original-ion GIC over eight sweeps. Its final GIC differed by
+only **0.19%** from that of a second fit started at the true elution
+profiles and compound identities and run for the same eight sweeps. Both
+fits estimated spectra, areas, elution profiles and background from the
+observed counts.
 
 [![Original-ion GIC over eight sweeps of the blind fit on 16 full
 chromatograms](reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/full-benchmark-gic-gap.png)
@@ -503,23 +485,15 @@ trace](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst
 · [Final GIC
 values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv).
 
-### Elution profile recovery
+### 100-sample scalability benchmark
 
-The examples are the EMG compound and the acid with the greatest total
-true area in their respective classes. Both were selected from the
-simulation before comparing any fits. Each occurs in eight samples.
-Solid curves show inferred profiles, dashed curves show the true
-profiles, and the eight absent true profiles coincide at zero. Colours
-order the 16 samples by true area. Heights retain original total-ion
-intensity per scan. The mean cosine in each example uses all eight
-positive occurrences, with a missing recovered profile scoring zero. The
-all-acid tally covers all ten acids.
-
-[![EMG and shark-fin acid profiles in all 16
-samples](reference/figures/simultaneous-benchmark-elution-profiles.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/simultaneous-benchmark-elution-profiles.png)
-
-[Benchmark methods, scoring, timings and reproduction
-code](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
+A separate 100-sample fit processed **550 million ion measurements** at
+the same average density of 500 peaks per chromatogram. It estimated
+**rank 5,003** for **5,000 generating compounds** and recovered **50,000
+of 50,000 occurrences** with only one false positive. It took **80.15
+seconds per sample** and peaked at **8.095 GiB**. [Simulation, code and
+measured
+results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
 
 ## Choose a workflow
 
@@ -540,93 +514,82 @@ give the objectives, shape constraints and mathematical pseudocode.
 
 ## Selected literature
 
-The comparison above draws on the following methodological and
-chromatography-specific work.
-
-**Matrix factorisation and curve resolution**
-
+- Amigo JM, Skov T, Coello J, Maspoch S, Bro R (2008). [Solving GC–MS
+  problems with PARAFAC2.](https://doi.org/10.1016/j.trac.2008.05.011)
+- Ang AMS, Gillis N, Vandaele A, De Sterck H (2021). [Nonnegative
+  Unimodal Matrix
+  Factorization.](https://doi.org/10.1109/ICASSP39728.2021.9414631)
+- Badea L (2008). [Extracting gene expression profiles common to colon
+  and pancreatic adenocarcinoma using simultaneous nonnegative matrix
+  factorization.](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
+- Boutsidis C, Gallopoulos E (2008). [SVD based initialization: a head
+  start for nonnegative matrix
+  factorization.](https://doi.org/10.1016/j.patcog.2007.09.010)
+- Bro R, Andersson CA, Kiers HAL (1999). [PARAFAC2—Part II. Modeling
+  chromatographic data with retention time
+  shifts.](https://doi.org/10.1002/%28SICI%291099-128X%28199905/08%2913%3A3/4%3C295%3A%3AAID-CEM547%3E3.0.CO%3B2-Y)
+- Bro R, Kiers HAL (2003). [A new efficient method for determining the
+  number of components in PARAFAC
+  models.](https://doi.org/10.1002/cem.801)
+- Bro R, Sidiropoulos ND (1998). [Least squares algorithms under
+  unimodality and non-negativity
+  constraints.](https://doi.org/10.1002/%28SICI%291099-128X%28199807/08%2912%3A4%3C223%3A%3AAID-CEM511%3E3.0.CO%3B2-2)
+- Camp CH Jr (2019). [pyMCR: A Python Library for Multivariate Curve
+  Resolution Analysis with Alternating Regression
+  (MCR-AR).](https://doi.org/10.6028/jres.124.018)
+- Cichocki A, Zdunek R, Phan AH, Amari S-I (2009). [*Nonnegative Matrix
+  and Tensor Factorizations: Applications to Exploratory Multi-way Data
+  Analysis and Blind Source
+  Separation*.](https://doi.org/10.1002/9780470747278)
+- Cohen JE, Bro R (2018). [Nonnegative PARAFAC2: a flexible coupling
+  approach.](https://doi.org/10.1007/978-3-319-93764-9_9)
 - de Juan A, Jaumot J, Tauler R (2014). [Multivariate Curve Resolution
   (MCR). Solving the mixture analysis
   problem.](https://doi.org/10.1039/C4AY00571F)
 - de Juan A, Tauler R (2021). [Multivariate Curve Resolution: 50 years
   addressing the mixture analysis problem—A
   review.](https://doi.org/10.1016/j.aca.2020.10.051)
-- Camp CH Jr (2019). [pyMCR: A Python Library for Multivariate Curve
-  Resolution Analysis with Alternating Regression
-  (MCR-AR).](https://doi.org/10.6028/jres.124.018)
+- de Rooi JJ, Eilers PHC (2011). [Deconvolution of pulse trains with the
+  L0 penalty.](https://doi.org/10.1016/j.aca.2011.05.030)
+- Eilers PHC (2005). [Unimodal
+  smoothing.](https://doi.org/10.1002/cem.935)
 - Gao H-T, Li T-H, Chen K, Li W-G, Bi X (2005). [Overlapping spectra
   resolution using non-negative matrix
   factorization.](https://doi.org/10.1016/j.talanta.2004.09.017)
-- Ang AMS, Gillis N, Vandaele A, De Sterck H (2021). [Nonnegative
-  Unimodal Matrix
-  Factorization.](https://doi.org/10.1109/ICASSP39728.2021.9414631)
-- van Stokkum IHM, Mullen KM, Mihaleva VV (2009). [Global analysis of
-  multiple gas chromatography–mass spectrometry (GC/MS) data sets: A
-  method for resolution of co-eluting components with comparison to
-  MCR-ALS.](https://doi.org/10.1016/j.chemolab.2008.10.004)
-- Lavoie FB, Braidy N, Gosselin R (2016). [Including noise
-  characteristics in MCR to improve mapping and component extraction
-  from spectral images.](https://doi.org/10.1016/j.chemolab.2016.02.006)
-
-**Simultaneous and convolutive NMF**
-
-- Cichocki A, Zdunek R, Phan AH, Amari S-I (2009). [*Nonnegative Matrix
-  and Tensor Factorizations: Applications to Exploratory Multi-way Data
-  Analysis and Blind Source
-  Separation*.](https://doi.org/10.1002/9780470747278)
-- Badea L (2008). [Extracting gene expression profiles common to colon
-  and pancreatic adenocarcinoma using simultaneous nonnegative matrix
-  factorization.](https://psb.stanford.edu/psb-online/proceedings/psb08/badea.pdf)
-- Lee CM, Mudaliar MAV, Haggart DR, Wolf CR, Miele G, Vass JK, Higham DJ
-  (2012). [Simultaneous non-negative matrix factorization for multiple
-  large scale gene expression datasets in
-  toxicology.](https://doi.org/10.1371/journal.pone.0048238)
-
-**Tensor factorisation for chromatographic data**
-
-- Bro R, Andersson CA, Kiers HAL (1999). [PARAFAC2—Part II. Modeling
-  chromatographic data with retention time
-  shifts.](https://doi.org/10.1002/%28SICI%291099-128X%28199905/08%2913%3A3/4%3C295%3A%3AAID-CEM547%3E3.0.CO%3B2-Y)
-- Amigo JM, Skov T, Coello J, Maspoch S, Bro R (2008). [Solving GC–MS
-  problems with PARAFAC2.](https://doi.org/10.1016/j.trac.2008.05.011)
+- Ipsen A (2015). [Derivation from first principles of the statistical
+  distribution of the mass peak intensities of MS
+  data.](https://doi.org/10.1021/ac503554u)
 - Johnsen LG, Amigo JM, Skov T, Bro R (2014). [Automated resolution of
   overlapping peaks in chromatographic
   data.](https://doi.org/10.1002/cem.2575)
 - Johnsen LG, Skou PB, Khakimov B, Bro R (2017). [Gas
   chromatography–mass spectrometry data processing made
   easy.](https://doi.org/10.1016/j.chroma.2017.04.052)
-- Schneide P-A, Bro R, Gallagher NB (2023). [Shift-invariant
-  tri-linearity—A new model for resolving untargeted gas chromatography
-  coupled mass spectrometry data.](https://doi.org/10.1002/cem.3501)
-- Cohen JE, Bro R (2018). [Nonnegative PARAFAC2: a flexible coupling
-  approach.](https://doi.org/10.1007/978-3-319-93764-9_9)
+- Lavoie FB, Braidy N, Gosselin R (2016). [Including noise
+  characteristics in MCR to improve mapping and component extraction
+  from spectral images.](https://doi.org/10.1016/j.chemolab.2016.02.006)
+- Lee CM, Mudaliar MAV, Haggart DR, Wolf CR, Miele G, Vass JK, Higham DJ
+  (2012). [Simultaneous non-negative matrix factorization for multiple
+  large scale gene expression datasets in
+  toxicology.](https://doi.org/10.1371/journal.pone.0048238)
 - Roald M, Schenker C, Calhoun VD, Adalı T, Bro R, Cohen JE, Acar E
   (2022). [An AO-ADMM approach to constraining PARAFAC2 on all
   modes.](https://doi.org/10.1137/21M1450033)
+- Schneide P-A, Bro R, Gallagher NB (2023). [Shift-invariant
+  tri-linearity—A new model for resolving untargeted gas chromatography
+  coupled mass spectrometry data.](https://doi.org/10.1002/cem.3501)
 - Sorochan Armstrong MD, Hinrich JL, de la Mata AP, Harynuk JJ (2023).
   [PARAFAC2×N: coupled decomposition of multi-modal data with drift in N
   modes.](https://doi.org/10.1016/j.aca.2023.340909)
-
-**Shape constraints, rank diagnostics and statistical modelling**
-
-- Bro R, Sidiropoulos ND (1998). [Least squares algorithms under
-  unimodality and non-negativity
-  constraints.](https://doi.org/10.1002/%28SICI%291099-128X%28199807/08%2912%3A4%3C223%3A%3AAID-CEM511%3E3.0.CO%3B2-2)
-- Eilers PHC (2005). [Unimodal
-  smoothing.](https://doi.org/10.1002/cem.935)
-- Bro R, Kiers HAL (2003). [A new efficient method for determining the
-  number of components in PARAFAC
-  models.](https://doi.org/10.1002/cem.801)
-- Boutsidis C, Gallopoulos E (2008). [SVD based initialization: a head
-  start for nonnegative matrix
-  factorization.](https://doi.org/10.1016/j.patcog.2007.09.010)
+- Squires S, Prügel-Bennett A, Niranjan M (2017). [Rank selection in
+  nonnegative matrix factorization using minimum description
+  length.](https://doi.org/10.1162/NECO_a_00980)
 - Tomasi G, Bro R (2006). [A comparison of algorithms for fitting the
   PARAFAC model.](https://doi.org/10.1016/j.csda.2004.11.013)
-- de Rooi JJ, Eilers PHC (2011). [Deconvolution of pulse trains with the
-  L0 penalty.](https://doi.org/10.1016/j.aca.2011.05.030)
-- Ipsen A (2015). [Derivation from first principles of the statistical
-  distribution of the mass peak intensities of MS
-  data.](https://doi.org/10.1021/ac503554u)
+- van Stokkum IHM, Mullen KM, Mihaleva VV (2009). [Global analysis of
+  multiple gas chromatography–mass spectrometry (GC/MS) data sets: A
+  method for resolution of co-eluting components with comparison to
+  MCR-ALS.](https://doi.org/10.1016/j.chemolab.2008.10.004)
 
 ## Citation
 

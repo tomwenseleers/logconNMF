@@ -147,22 +147,10 @@
 #'
 #' @references
 #'   \itemize{
-#'     \item Richardson, W. H. (1972)\cr
-#'           Bayesian-based iterative method of image restoration.\cr
-#'           \emph{J. Opt. Soc. Am.} 62 (1): 55-59.
-#'     \item Lucy, L. B. (1974)\cr
-#'           An iterative technique for the rectification of observed
-#'           distributions.\cr
-#'           \emph{Astron. J.} 79: 745-754.
-#'     \item Smaragdis, P. (2004)\cr
-#'           Non-negative matrix factor
-#'           deconvolution; extraction of multiple sound sources from
-#'           monophonic inputs.\cr
-#'           \emph{Proceedings of ICA 2004}.
-#'     \item Lee, D. D., & Seung, H. S. (1999)\cr
-#'           Learning the parts of objects by non-negative matrix
-#'           factorization.\cr
-#'           \emph{Nature} 401 (6755): 788-791.
+#'     \item Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)\cr
+#'           Stochastic gradient descent estimation of generalized matrix factorization
+#'           models with application to single-cell RNA sequencing data.\cr
+#'           \emph{Biostatistics} 27(1), kxag010. \doi{10.1093/biostatistics/kxag010}.
 #'     \item de Rooi, J., & Eilers, P. H. C. (2011)\cr
 #'           Deconvolution of pulse trains with the L0 penalty.\cr
 #'           \emph{Analytica Chimica Acta} 705 (1-2): 218-226.
@@ -171,10 +159,22 @@
 #'           generalized linear latent variable models to large data arrays.\cr
 #'           \emph{Journal of Machine Learning Research} 23(291): 1--29.
 #'           \url{https://www.jmlr.org/papers/v23/20-1104.html}.
-#'     \item Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)\cr
-#'           Stochastic gradient descent estimation of generalized matrix factorization
-#'           models with application to single-cell RNA sequencing data.\cr
-#'           \emph{Biostatistics} 27(1), kxag010. \doi{10.1093/biostatistics/kxag010}.
+#'     \item Lee, D. D., & Seung, H. S. (1999)\cr
+#'           Learning the parts of objects by non-negative matrix
+#'           factorization.\cr
+#'           \emph{Nature} 401 (6755): 788-791.
+#'     \item Lucy, L. B. (1974)\cr
+#'           An iterative technique for the rectification of observed
+#'           distributions.\cr
+#'           \emph{Astron. J.} 79: 745-754.
+#'     \item Richardson, W. H. (1972)\cr
+#'           Bayesian-based iterative method of image restoration.\cr
+#'           \emph{J. Opt. Soc. Am.} 62 (1): 55-59.
+#'     \item Smaragdis, P. (2004)\cr
+#'           Non-negative matrix factor
+#'           deconvolution; extraction of multiple sound sources from
+#'           monophonic inputs.\cr
+#'           \emph{Proceedings of ICA 2004}.
 #'     \item Wang, L. and Carvalho, L. E. (2023)\cr
 #'           Deviance matrix factorization.\cr
 #'           \emph{Electronic Journal of Statistics} 17(2): 3762--3810.

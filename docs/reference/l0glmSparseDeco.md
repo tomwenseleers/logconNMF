@@ -231,23 +231,13 @@ several channels are deconvolved jointly.
 
 ## References
 
-- Richardson, W. H. (1972)\
-  Bayesian-based iterative method of image restoration.\
-  *J. Opt. Soc. Am.* 62 (1): 55-59.
-
-- Lucy, L. B. (1974)\
-  An iterative technique for the rectification of observed
-  distributions.\
-  *Astron. J.* 79: 745-754.
-
-- Smaragdis, P. (2004)\
-  Non-negative matrix factor deconvolution; extraction of multiple sound
-  sources from monophonic inputs.\
-  *Proceedings of ICA 2004*.
-
-- Lee, D. D., & Seung, H. S. (1999)\
-  Learning the parts of objects by non-negative matrix factorization.\
-  *Nature* 401 (6755): 788-791.
+- Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)\
+  Stochastic gradient descent estimation of generalized matrix
+  factorization models with application to single-cell RNA sequencing
+  data.\
+  *Biostatistics* 27(1), kxag010.
+  [doi:10.1093/biostatistics/kxag010](https://doi.org/10.1093/biostatistics/kxag010)
+  .
 
 - de Rooi, J., & Eilers, P. H. C. (2011)\
   Deconvolution of pulse trains with the L0 penalty.\
@@ -259,13 +249,23 @@ several channels are deconvolved jointly.
   *Journal of Machine Learning Research* 23(291): 1–29.
   <https://www.jmlr.org/papers/v23/20-1104.html>.
 
-- Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026)\
-  Stochastic gradient descent estimation of generalized matrix
-  factorization models with application to single-cell RNA sequencing
-  data.\
-  *Biostatistics* 27(1), kxag010.
-  [doi:10.1093/biostatistics/kxag010](https://doi.org/10.1093/biostatistics/kxag010)
-  .
+- Lee, D. D., & Seung, H. S. (1999)\
+  Learning the parts of objects by non-negative matrix factorization.\
+  *Nature* 401 (6755): 788-791.
+
+- Lucy, L. B. (1974)\
+  An iterative technique for the rectification of observed
+  distributions.\
+  *Astron. J.* 79: 745-754.
+
+- Richardson, W. H. (1972)\
+  Bayesian-based iterative method of image restoration.\
+  *J. Opt. Soc. Am.* 62 (1): 55-59.
+
+- Smaragdis, P. (2004)\
+  Non-negative matrix factor deconvolution; extraction of multiple sound
+  sources from monophonic inputs.\
+  *Proceedings of ICA 2004*.
 
 - Wang, L. and Carvalho, L. E. (2023)\
   Deviance matrix factorization.\
