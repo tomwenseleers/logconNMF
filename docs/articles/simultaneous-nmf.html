@@ -325,6 +325,82 @@ timings</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/G
 peak memory</a></p>
 </div>
 <div class="section level3">
+<h3 id="sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#sample-scalability-benchmark"></a>
+</h3>
+<p>The 100 full chromatograms contained 10,000 scans and 550 channels
+each. Every one of the 5,000 distinct simulated compounds occurred in
+ten randomly chosen samples. This held the mean density at 500 peaks per
+sample (452–539) while reducing the proportion of samples containing
+each compound from 50% to 10%. The fitter received the CDFs and an
+independent PSF standard. The spectral library, retention-index scoring
+key and true profiles were reserved for simulation and validation. It
+used 32 initial mass-channel groups, original-ion refinement and
+automatic local rank search.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Quantity</th>
+<th align="right">Result</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">True / estimated shared rank</td>
+<td align="right">5,000 / 5,003</td>
+</tr>
+<tr class="even">
+<td align="left">True compounds with at least one reciprocal
+detection</td>
+<td align="right">5,000 / 5,000</td>
+</tr>
+<tr class="odd">
+<td align="left">True positive / false positive / missed
+occurrences</td>
+<td align="right">50,000 / 1 / 0</td>
+</tr>
+<tr class="even">
+<td align="left">Sensitivity / precision</td>
+<td align="right">100% / 99.998%</td>
+</tr>
+<tr class="odd">
+<td align="left">Shark-fin acid occurrences recovered</td>
+<td align="right">500 / 500</td>
+</tr>
+<tr class="even">
+<td align="left">Median absolute relative area error, matched peaks /
+matched acids</td>
+<td align="right">0.062% / 0.066%</td>
+</tr>
+<tr class="odd">
+<td align="left">Original-ion quasi-GIC</td>
+<td align="right">243,809,331.9</td>
+</tr>
+<tr class="even">
+<td align="left">Elapsed time per sample / whole batch</td>
+<td align="right">80.15 s / 133.58 min</td>
+</tr>
+<tr class="odd">
+<td align="left">Sampled peak process-tree working set</td>
+<td align="right">8.095 GiB</td>
+</tr>
+</tbody>
+</table>
+<p>The run used 16 logical processors and included PSF calibration,
+reading the CDFs, building the dictionary, rank search and native
+exports. Truth scoring ran afterwards. The GCMSbenchmark scorer compared
+every called spectrum to all 5,000 references in each of the 100 samples
+and awarded one credit per reciprocal match within ±30 retention-index
+units at cosine ≥0.70. The shared rank counts fitted spectral factors
+across the batch. 4,997 true compounds were recovered in all ten samples
+by a single factor. The other three compounds each received two
+identities across their ten positive samples (9 + 1, 9 + 1 and 8 + 2).
+The one false-positive occurrence was a call for compound 4,886 in
+sample 29, where it was absent. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation,
+code and measured results</a></p>
+</div>
+<div class="section level3">
 <h3 id="local-rank-search">Local search for the shared rank<a class="anchor" aria-label="anchor" href="#local-rank-search"></a>
 </h3>
 <p>GCMSprime calibrated the time-varying PSF on a separately generated
@@ -451,13 +527,14 @@ preserves integrated occurrence areas.</p>
 <p>Grouped PSF regressions divide the core budget between independent
 samples and native threads. The scheduler estimates how many regressions
 fit in available memory, including Windows commit headroom. After those
-workers exit, a single process shares the original ion counts and fitted
-means. OpenMP updates elution profiles across samples. It fits each
-ion’s shared spectrum and sample-specific background coefficients
-independently, keeping a fixed component order within each ion. The
-general identity-link solver can stream original-channel blocks from
-disk. Use <code>control=list(workers=4L)</code> for an explicit
-sample-worker cap. Keep the fitted store alongside saved objects.</p>
+workers exit, the joint count solver keeps original ion counts and
+fitted means on disk and reads the blocks needed for each update. OpenMP
+updates elution profiles across samples. It fits each ion’s shared
+spectrum and sample-specific background coefficients independently,
+keeping a fixed component order within each ion. The general
+identity-link solver can stream original-channel blocks from disk. Use
+<code>control=list(workers=4L)</code> for an explicit sample-worker cap.
+Keep the fitted store alongside saved objects.</p>
 <p>For sample-group directories, acquisition ordering, alkane standards
 and Excel/MSP reports, use the workflow in <a href="https://tomwenseleers.github.io/GCMSprime/articles/multisample.html" class="external-link">GCMSprime</a>.</p>
 </div>

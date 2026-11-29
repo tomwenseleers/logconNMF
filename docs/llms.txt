@@ -475,6 +475,16 @@ spectra](reference/figures/simultaneous-benchmark-spectral-accuracy.png)](https:
 [![Recovery of ions within each
 spectrum](reference/figures/simultaneous-benchmark-spectral-sparsity.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/simultaneous-benchmark-spectral-sparsity.png)
 
+### 100-sample scalability benchmark
+
+A separate 100-sample fit processed **550 million ion measurements** at
+the same average density of 500 peaks per chromatogram. It estimated
+**rank 5,003** for **5,000 generating compounds** and recovered **50,000
+of 50,000 occurrences** with only one false positive. It took **80.15
+seconds per sample** and peaked at **8.095 GiB**. [Simulation, code and
+measured
+results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
+
 ### Convergence behaviour
 
 The blind fit converged to a solution very close to the simulated ground
