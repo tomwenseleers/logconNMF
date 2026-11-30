@@ -326,6 +326,10 @@ The same shark-fin acid illustrates what fitting related samples together can re
 
 A separate 100-sample fit processed **550 million ion measurements** at the same average density of 500 peaks per chromatogram. It estimated **rank 5,003** for **5,000 generating compounds** and recovered **50,000 of 50,000 occurrences** with only one false positive. It took **80.15 seconds per sample** and peaked at **8.095 GiB**. [Simulation, code and measured results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)
 
+### Testing a donor spectrum in local sample windows
+
+`refitCandidate(windows, spectrum, price)` tests whether adding a component improves the original-ion quasi-Poisson GIC. Supply one observed matrix and its background-plus-neighbour offset per sample, a shared measured or library spectrum, and the GIC price of the parent fit. The function estimates a log-concave profile in each window and a sparse shared spectrum. Use `update_spectrum = FALSE` to condition on an independently known spectrum. The result gives the fitted contributions and the change in GIC relative to the supplied offsets.
+
 ## Choose a workflow
 
 | Data and objective | Method |

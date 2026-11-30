@@ -1,3 +1,7 @@
+# logconNMF 0.1.0.9017
+
+- Test a shared donor or reference spectrum in local sample windows with `refitCandidate()`. Each fitted profile is log-concave and the original-channel conditional GIC decides whether to add the component.
+
 # logconNMF 0.1.0.9016
 
 - The conditional count solver now stores original observations, backgrounds and fitted means on disk throughout shared dictionary construction, factor updates and local rank search. Sample-list fits for Gaussian, negative-binomial and Gamma families read original-ion blocks from disk by default.
@@ -9,6 +13,11 @@
 # logconNMF 0.1.0.9014
 
 - The shared benchmark compares seven workflows on 16 full chromatograms with 1,000 compounds, including ten shark-fin acids. Timings are reported in seconds per sample.
+
+# logconNMF 0.1.0.9013
+
+- Simultaneous fits limit BLAS to one thread while parallelizing across samples.
+  The native L0glm thread controller restores the caller's previous thread limits.
 
 # logconNMF 0.1.0.9012
 
