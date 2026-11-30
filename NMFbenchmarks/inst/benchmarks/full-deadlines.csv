@@ -1,0 +1,3 @@
+"method","scans","channels","rank","deadline_s","observed_s","completed"
+"ALS",10000,550,100,60,62.12,FALSE
+"MCR-ALS",10000,550,100,60,61.97,FALSE

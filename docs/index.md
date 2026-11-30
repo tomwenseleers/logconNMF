@@ -1,4 +1,6 @@
-# logconNMF
+Log-concave NMF.\
+Automatic rank selection.
+=========================
 
 SPARSE NONNEGATIVE MATRIX FACTORIZATION · LOG-CONCAVE PROFILES
 
@@ -484,6 +486,21 @@ chromatograms](reference/figures/full-benchmark-gic-gap.png)](https://tomwensele
 trace](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv)
 · [Final GIC
 values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv).
+
+### Single-sample and multiset MCR window benchmarks
+
+The same shark-fin acid illustrates what fitting related samples
+together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0
+toolbox recovered all eight compounds in sample 002, but assigned 211%
+of the true area to its acid peak. The joint fit recovered all 120
+interior occurrences across 16 samples with a median absolute area error
+of 1.99%. The calibrated GCMSprime fit selected 19 factors including
+neighbouring tails, recovered all 120 interior occurrences with zero
+unassigned calls, and reduced median area error to 0.160%. The R
+interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names
+for the same decomposition, and flexible PARAFAC2. [Window results,
+figure and R
+examples](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window)
 
 ### 100-sample scalability benchmark
 

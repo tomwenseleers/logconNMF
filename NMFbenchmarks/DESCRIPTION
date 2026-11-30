@@ -1,0 +1,17 @@
+Package: NMFbenchmarks
+Type: Package
+Title: Benchmark Matrix and Tensor Factorisation on Chromatographic Windows
+Version: 0.1.0
+Authors@R: person("Tom", "Wenseleers", role = c("aut", "cre"),
+    email = "tom.wenseleers@kuleuven.be")
+Description: Fit multiset curve resolution and tensor factorisation models on
+    one or more scan-by-ion matrices. Compare data-only and supplied starts,
+    inspect spectral rank diagnostics and score recovered compounds against a
+    simulated chromatographic window with concentration-dependent peak shapes.
+License: GPL (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.2)
+Imports: clue, stats, tools, utils
+Suggests: ALS, digest, R.matlab, processx
+SystemRequirements: MATLAB and the corresponding author toolbox (optional)
+URL: https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks

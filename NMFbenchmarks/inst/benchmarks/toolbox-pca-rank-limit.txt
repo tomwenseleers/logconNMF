@@ -1,0 +1,2 @@
+MATLAB:badsubscript
+Index in position 2 exceeds array bounds. Index must not exceed 550.

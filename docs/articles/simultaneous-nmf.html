@@ -332,12 +332,494 @@ protocol, §12.1</a></p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="mcr-window">Multiset MCR and tensor fits on the same chromatographic window<a class="anchor" aria-label="anchor" href="#mcr-window"></a>
+</h2>
+<p>How much does a compound gain from sharing its spectrum across
+injections? We cut scans 2,445–2,594 from each of the 16 full benchmark
+chromatograms around the first shark-fin acid (compound 250). These 150
+scans include 550 ions, <strong>15 distinct compounds with an apex in
+the window and 120 occurrences</strong>, plus tails from neighbouring
+compounds. Sample 002 is the first injection containing the acid. Eight
+compounds have their apex inside its window. The simulation determined
+which window to study. Rank estimation and data-only initialisation used
+only the observed counts in the selected injections.</p>
+<p>In chemometric terminology, the shared-spectrum fit is a form of
+<strong>multiset multivariate curve resolution</strong>. It estimates a
+separate elution profile on each sample’s scan grid and a common mass
+spectrum per compound. Historical names for this approach to resolving
+mixtures include <em>self-modelling curve resolution</em> (SMCR) and
+<em>self-modelling mixture analysis</em> (SMMA). The fit here uses
+log-concave profiles, allows retention-time drift and selects compounds,
+sample occurrences and spectral ions by GIC. These simulated counts use
+quasi-Poisson noise. <a href="https://pages.nist.gov/pyMCR/" class="external-link">Camp</a> ·
+<a href="https://doi.org/10.1080/00401706.1971.10488823" class="external-link">Lawton &amp;
+Sylvestre</a></p>
+<p><strong>CANDECOMP (canonical decomposition) and PARAFAC (parallel
+factor analysis) are two names for the same tensor
+decomposition</strong>, usually abbreviated CP. Each compound
+contributes one time profile, one spectrum and an injection-specific
+amplitude. Flexible PARAFAC2 allows sample-specific profiles and
+penalises deviations from a common profile matrix after orthogonal
+transformation. <a href="https://doi.org/10.1007/978-3-319-93764-9_9" class="external-link">Cohen &amp; Bro</a> ·
+<a href="https://doi.org/10.1137/07070111X" class="external-link">Kolda &amp; Bader</a></p>
+<p>The R ALS package takes starting concentrations. Its data-only runs
+here used NNDSVD and the package’s spectra-first update and stopping
+tolerance. The original MATLAB toolbox gives the analyst SVD and EFA
+diagnostics for choosing the rank. Its data-only runs used the authors’
+pure-variable initialisation. Both MCR solvers used nonnegativity and
+per-injection unimodality. For a reproducible automatic comparison we
+applied the same permutation rule to both. We permuted scan order
+independently within each sample and ion 19 times and retained
+consecutive singular values above their pointwise 95th-percentile null
+values. We compared the covariance and correlation versions. Channel
+standardisation affects only this rank diagnostic. <a href="https://cran.r-project.org/web/packages/ALS/ALS.pdf" class="external-link">R ALS
+manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox/" class="external-link">MCR-ALS
+2.0 toolbox</a></p>
+<div class="section level3">
+<h3 id="sample-002-on-its-own">Sample 002 on its own<a class="anchor" aria-label="anchor" href="#sample-002-on-its-own"></a>
+</h3>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Rank and start</th>
+<th align="left">Solver</th>
+<th align="right">Rank</th>
+<th align="right">Interior TP</th>
+<th align="right">Real tails</th>
+<th align="right">Unassigned</th>
+<th align="right">Median area error</th>
+<th align="right">Acid area / truth</th>
+<th align="right">Seconds</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Covariance, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">4</td>
+<td align="right">4/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">100.00%</td>
+<td align="right">0.00%</td>
+<td align="right">0.33</td>
+</tr>
+<tr class="even">
+<td align="left">Covariance, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">4</td>
+<td align="right">4/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">100.00%</td>
+<td align="right">0.00%</td>
+<td align="right">31.45</td>
+</tr>
+<tr class="odd">
+<td align="left">Correlation, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">7</td>
+<td align="right">6/8</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">30.79%</td>
+<td align="right">0.00%</td>
+<td align="right">0.50</td>
+</tr>
+<tr class="even">
+<td align="left">Correlation, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">7</td>
+<td align="right">7/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">6.32%</td>
+<td align="right">0.00%</td>
+<td align="right">31.92</td>
+</tr>
+<tr class="odd">
+<td align="left">Interior count supplied, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">8</td>
+<td align="right">7/8</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">30.62%</td>
+<td align="right">66.61%</td>
+<td align="right">0.14</td>
+</tr>
+<tr class="even">
+<td align="left">Interior count supplied, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">8</td>
+<td align="right">8/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">7.14%</td>
+<td align="right">210.77%</td>
+<td align="right">27.05</td>
+</tr>
+</tbody>
+</table>
+<p>The pure-variable MCR-ALS fit identified all eight compounds when
+given the interior count. It assigned <strong>211% of the true acid
+area</strong> to the acid factor, with a second contribution on its
+leading edge. Neither automatic rank diagnostic recovered the acid in
+this single injection.</p>
+<p>Across the eight peaks in sample 002, the median absolute area error
+with the interior rank supplied and data-only starts was <strong>30.62%
+for R ALS</strong> (7/8 recovered) and <strong>7.14% for MCR-ALS
+2.0</strong> (8/8). GCMSprime selected rank eight automatically,
+recovered all eight with zero unassigned calls, and gave <strong>1.73%
+median absolute area error</strong> and <strong>98.34% acid area
+recovery</strong>.</p>
+</div>
+<div class="section level3">
+<h3 id="all-16-samples-fitted-together">All 16 samples fitted together<a class="anchor" aria-label="anchor" href="#all-16-samples-fitted-together"></a>
+</h3>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Rank and start</th>
+<th align="left">Solver</th>
+<th align="right">Rank</th>
+<th align="right">Interior TP</th>
+<th align="right">Real tails</th>
+<th align="right">Unassigned</th>
+<th align="right">Median area error</th>
+<th align="right">Acid area / truth</th>
+<th align="right">Seconds</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Covariance, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">6</td>
+<td align="right">48/120</td>
+<td align="right">0</td>
+<td align="right">45</td>
+<td align="right">100.00%</td>
+<td align="right">0.00%</td>
+<td align="right">13.09</td>
+</tr>
+<tr class="even">
+<td align="left">Covariance, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">6</td>
+<td align="right">48/120</td>
+<td align="right">0</td>
+<td align="right">45</td>
+<td align="right">100.00%</td>
+<td align="right">0.00%</td>
+<td align="right">36.56</td>
+</tr>
+<tr class="odd">
+<td align="left">Correlation, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">16</td>
+<td align="right">120/120</td>
+<td align="right">11</td>
+<td align="right">57</td>
+<td align="right">2.68%</td>
+<td align="right">101.62%</td>
+<td align="right">80.98</td>
+</tr>
+<tr class="even">
+<td align="left">Correlation, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">16</td>
+<td align="right">120/120</td>
+<td align="right">5</td>
+<td align="right">16</td>
+<td align="right">2.03%</td>
+<td align="right">101.95%</td>
+<td align="right">89.55</td>
+</tr>
+<tr class="odd">
+<td align="left">Interior count supplied, data-only</td>
+<td align="left">R ALS</td>
+<td align="right">15</td>
+<td align="right">120/120</td>
+<td align="right">7</td>
+<td align="right">49</td>
+<td align="right">2.40%</td>
+<td align="right">102.88%</td>
+<td align="right">59.95</td>
+</tr>
+<tr class="even">
+<td align="left">Interior count supplied, data-only</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">15</td>
+<td align="right">120/120</td>
+<td align="right">4</td>
+<td align="right">13</td>
+<td align="right">1.99%</td>
+<td align="right">102.57%</td>
+<td align="right">84.91</td>
+</tr>
+</tbody>
+</table>
+<p>Standardising ion variances before rank selection changed the
+estimated count from <strong>6 to 16</strong>. Both MCR implementations
+then recovered all <strong>120</strong> interior occurrences. R ALS also
+called <strong>57</strong> occurrences without a corresponding interior
+compound or identifiable tail. For the MATLAB toolbox this count was
+<strong>16</strong>. With the interior rank of 15 supplied, their median
+absolute area errors were <strong>2.40% and 1.99%</strong>,
+respectively. Some factors can account for genuine signal from beyond
+either window boundary.</p>
+<p>For comparison, the calibrated GCMSprime fit selected
+<strong>19</strong> factors, recovered <strong>120/120</strong> interior
+occurrences and assigned its <strong>21</strong> additional calls to
+identifiable tails, leaving <strong>zero unassigned calls</strong>.
+Median absolute area error was <strong>0.160% across all 120 interior
+occurrences</strong>, and median acid area recovery across the eight
+positive injections was <strong>99.74%</strong>. Scoring just the same
+eight peaks in sample 002 gives <strong>0.636%</strong> area error in
+the joint fit, compared with <strong>1.73%</strong> when that injection
+was analysed alone. With data-only starting factors and the interior
+count supplied, the corresponding joint-fit errors for those same eight
+peaks were <strong>4.09% for R ALS</strong> and <strong>1.738% for
+MCR-ALS 2.0</strong>. The latter matches the accuracy of the automatic
+single-sample GCMSprime fit on this window. Reading the window CDFs,
+estimating the dictionary, fitting and exporting the batch took
+<strong>331.73 s</strong>, with another <strong>5.63 s</strong> to
+calibrate the independent PSF standard. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Reference
+fits, settings and timing scopes</a></p>
+<div class="float">
+<img src="figures/window-acid-mcr.png" alt="Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using data-only starts and the supplied interior ranks."><div class="figcaption">Fitted and true shark-fin profiles for the same
+injection, analysed alone and jointly using data-only starts and the
+supplied interior ranks.</div>
+</div>
+<p>Both panels show the same acid in sample 002. Sharing the spectra
+across injections changed the recovered area from 66.61% to 110.33% for
+R ALS and from 210.77% to 102.40% for MCR-ALS 2.0. The tables summarise
+the acid ratio across the positive injections in each fit. We matched
+shared spectra to interior identities one-to-one at cosine ≥0.70, then
+called an occurrence above 1% of that factor’s largest area across the
+selected injections. In the single sample this includes each positive
+factor. An extra call counted as a real tail if both its spectral and
+temporal cosines reached 0.70 against a distinct outside-window compound
+contributing at least one count. Median absolute area error covers all
+true interior occurrences. A compound without a matched spectrum
+contributes zero estimated area. Timings are single serial measurements
+on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB
+computational threads). They include rank diagnostics for automatic runs
+and process startup for MATLAB. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Per-occurrence
+results and solver-only timings</a></p>
+</div>
+<div class="section level3">
+<h3 id="solver-controls-using-gcmsprime-initialisation">Solver controls using GCMSprime initialisation<a class="anchor" aria-label="anchor" href="#solver-controls-using-gcmsprime-initialisation"></a>
+</h3>
+<p>How much does the choice of starting spectrum and background affect
+the subsequent fit? For this control, GCMSprime supplied the starting
+factors. For sample 002 it used an independently measured PSF standard
+and the observed counts of that injection alone. Its grouped PSF fit
+(<code>splogconNMF</code>) produced <strong>eight candidate
+spectra</strong>, their elution profiles and an estimated background.
+All eight spectra were passed to the MCR methods. For the batch,
+GCMSprime constructed <strong>27 cross-sample candidates</strong> before
+shared-factor refinement. We supplied <strong>19</strong> to each
+solver, choosing successively by total area times the squared length of
+the unit spectrum after projection away from the spectra already chosen.
+Simulated spectra and true areas were used only for scoring.</p>
+<p>Each solver fitted the observed counts after subtracting the
+GCMSprime background. R ALS used the prepared spectra and profiles and
+updated profiles first. MCR-ALS 2.0 started from the prepared spectra.
+The tensor controls used the spectra and profiles to initialise their
+factors. The times below start with the prepared factors. Constructing
+them took <strong>219.76 s for sample 002</strong> and <strong>283.99 s
+for the batch</strong> in the instrumented run, with the PSF standard
+already calibrated.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Data passed to GCMSprime</th>
+<th align="left">Refinement solver</th>
+<th align="right">Rank supplied</th>
+<th align="right">Interior TP</th>
+<th align="right">Real tails</th>
+<th align="right">Unassigned</th>
+<th align="right">Median area error</th>
+<th align="right">Acid area / truth</th>
+<th align="right">Refinement (s)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Sample 002</td>
+<td align="left">R ALS</td>
+<td align="right">8</td>
+<td align="right">8/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">1.91%</td>
+<td align="right">104.69%</td>
+<td align="right">0.06</td>
+</tr>
+<tr class="even">
+<td align="left">Sample 002</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">8</td>
+<td align="right">8/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0.44%</td>
+<td align="right">100.52%</td>
+<td align="right">23.72</td>
+</tr>
+<tr class="odd">
+<td align="left">16 samples</td>
+<td align="left">R ALS</td>
+<td align="right">19</td>
+<td align="right">120/120</td>
+<td align="right">22</td>
+<td align="right">34</td>
+<td align="right">1.36%</td>
+<td align="right">98.35%</td>
+<td align="right">8.12</td>
+</tr>
+<tr class="even">
+<td align="left">16 samples</td>
+<td align="left">MCR-ALS 2.0</td>
+<td align="right">19</td>
+<td align="right">120/120</td>
+<td align="right">20</td>
+<td align="right">15</td>
+<td align="right">1.21%</td>
+<td align="right">96.94%</td>
+<td align="right">54.08</td>
+</tr>
+<tr class="odd">
+<td align="left">16 samples</td>
+<td align="left">CP</td>
+<td align="right">19</td>
+<td align="right">115/120</td>
+<td align="right">5</td>
+<td align="right">29</td>
+<td align="right">8.87%</td>
+<td align="right">74.40%</td>
+<td align="right">4.50</td>
+</tr>
+<tr class="even">
+<td align="left">16 samples</td>
+<td align="left">Flexible PARAFAC2</td>
+<td align="right">19</td>
+<td align="right">111/120</td>
+<td align="right">5</td>
+<td align="right">56</td>
+<td align="right">18.49%</td>
+<td align="right">76.07%</td>
+<td align="right">12.59</td>
+</tr>
+</tbody>
+</table>
+<p>In sample 002, <strong>GCMSprime followed by MCR-ALS</strong>
+recovered all eight compounds with <strong>0.44%</strong> median
+absolute area error and <strong>100.52%</strong> acid area recovery. The
+corresponding figures for MCR-ALS started from its own pure-variable
+estimates at the same rank were <strong>7.14%</strong> and
+<strong>210.77%</strong>. The control measures how well each solver
+refines an already resolved set of spectra, given the GCMSprime
+background and component count. The raw-data results above measure
+performance with each method’s data-only initialisation.</p>
+</div>
+<div class="section level3">
+<h3 id="covering-a-full-chromatogram">Covering a full chromatogram<a class="anchor" aria-label="anchor" href="#covering-a-full-chromatogram"></a>
+</h3>
+<p>A 10,000-scan chromatogram takes <strong>133 windows</strong> of 150
+scans at a stride of 75, placing the last window flush with the
+chromatogram end. At the measured data-only, supplied-rank rates,
+fitting one injection at rank eight would take <strong>19 s with R ALS
+or 60 min with MCR-ALS 2.0</strong>. Fitting the entire 16-injection
+batch jointly at rank 15 would take <strong>2.21 h or 3.14 h</strong>,
+respectively. These are serial projections from one acid-containing
+window. They exclude window reconciliation and assume the same rank,
+overlap and convergence time in every window. The MATLAB projection
+includes a fresh process per window. Using just its measured
+pure-variable initialisation and numerical solve gives <strong>18
+min</strong> for one injection and <strong>2.44 h</strong> for the joint
+batch before I/O and stitching.</p>
+<p>We also timed a complete <strong>10,000 × 550</strong> chromatogram
+(sample 002) directly. With rank <strong>100</strong> and the spectrum
+of the brightest scan in each of 100 equal scan intervals as a start,
+<strong>both R ALS and MCR-ALS 2.0 exceeded a 60-second fitting
+deadline</strong> on this machine. The clock began with the observed
+matrix and starting spectra already in memory. The MATLAB measurement
+includes startup. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Deadline
+results and reproducible test</a></p>
+<p>There is a separate algebraic limit to rank selection by SVD.
+Stacking 16 chromatograms gives a <strong>160,000 × 550</strong> matrix
+with at most <strong>550</strong> singular directions. Tauler’s toolbox
+uses the requested number of columns of the economy SVD in its PCA
+reproduction step. Asking its original <code>pcarep</code> for rank
+1,000 on a 600 × 550 matrix failed when the requested index range
+exceeded 550. The same dimension bound holds on the full stack. Local
+elution support and cross-sample matching can distinguish <strong>1,000
+chemical identities</strong> even when the augmented matrix has at most
+550 independent spectral directions. This bound applies specifically to
+an SVD-derived count and to this toolbox PCA step. It places no
+universal ceiling of 550 on a structured, overcomplete factorisation. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/toolbox-pca-rank-limit.txt" class="external-link">Recorded
+toolbox diagnostic</a></p>
+</div>
+<div class="section level3">
+<h3 id="reproduce-the-window-comparisons-in-r">Reproduce the window comparisons in R<a class="anchor" aria-label="anchor" href="#reproduce-the-window-comparisons-in-r"></a>
+</h3>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/logconNMF"</span>, subdir <span class="op">=</span> <span class="st">"NMFbenchmarks"</span>,</span>
+<span>                        dependencies <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks" class="external-link">NMFbenchmarks</a></span><span class="op">)</span></span>
+<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>,    <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">one</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="va">joint</span><span class="op">$</span><span class="va">summary</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/installNMFtoolbox.html" class="external-link">installNMFtoolbox</a></span><span class="op">(</span><span class="st">"MCR-ALS"</span><span class="op">)</span>  <span class="co"># once, with MATLAB installed</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"MCR-ALS"</span>, rank <span class="op">=</span> <span class="fl">8</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
+<p>To use the authors’ SVD or EFA workflow interactively, export the
+observed matrices with <code><a href="https://rdrr.io/pkg/NMFbenchmarks/man/writeMCRProject.html" class="external-link">writeMCRProject()</a></code> and open the
+generated script in MATLAB. The companion package also includes the
+original flexible PARAFAC2 adapter, the nonnegative CP control, supplied
+PSF starts and scripts for the full comparison. GCMSbenchmark accepts
+all four methods for user-supplied ANDI-MS files. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks" class="external-link">NMFbenchmarks</a>
+· <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/GCMSbenchmark" class="external-link">GCMSbenchmark</a></p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="reproduce-and-inspect-the-16-sample-fit">Reproduce and inspect the 16-sample fit<a class="anchor" aria-label="anchor" href="#reproduce-and-inspect-the-16-sample-fit"></a>
 </h2>
 <p>The GCMSbenchmark scripts generate the same 16 CDF files and a
 separate calibration standard. The standard run estimates rank blind.
 The optional diagnostic reuses those files and fits both starts.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bench</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"benchmarks"</span>, package <span class="op">=</span> <span class="st">"GCMSbenchmark"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bench</span>, <span class="st">"simulated-16.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">directory</span> <span class="op">&lt;-</span> <span class="st">"full-chromatograms"</span></span>
@@ -352,7 +834,7 @@ The optional diagnostic reuses those files and fits both starts.</p>
 <p>The fitted object contains the area table, compound identities and
 alignment maps. To inspect a single sample and its factors, use
 <code><a href="../reference/logconNMF.html">sampleNMF()</a></code>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">areas</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">compounds</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">alignment</span></span>

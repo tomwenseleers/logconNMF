@@ -472,6 +472,11 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final GIC values</a>.</p>
 </div>
 <div class="section level3">
+<h3 id="single-sample-and-multiset-mcr-window-benchmarks">Single-sample and multiset MCR window benchmarks<a class="anchor" aria-label="anchor" href="#single-sample-and-multiset-mcr-window-benchmarks"></a>
+</h3>
+<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99%. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and reduced median area error to 0.160%. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window">Window results, figure and R examples</a></p>
+</div>
+<div class="section level3">
 <h3 id="id_100-sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#id_100-sample-scalability-benchmark"></a>
 </h3>
 <p>A separate 100-sample fit processed <strong>550 million ion measurements</strong> at the same average density of 500 peaks per chromatogram. It estimated <strong>rank 5,003</strong> for <strong>5,000 generating compounds</strong> and recovered <strong>50,000 of 50,000 occurrences</strong> with only one false positive. It took <strong>80.15 seconds per sample</strong> and peaked at <strong>8.095 GiB</strong>. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation, code and measured results</a></p>

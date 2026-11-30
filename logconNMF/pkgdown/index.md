@@ -304,6 +304,10 @@ On the 16 chromatograms the blind fit showed smooth, monotonic descent in the or
 
 [Block-level GIC trace](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv) · [Final GIC values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv).
 
+### Single-sample and multiset MCR window benchmarks
+
+The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99%. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and reduced median area error to 0.160%. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. [Window results, figure and R examples](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window)
+
 ### 100-sample scalability benchmark
 
 A separate 100-sample fit processed **550 million ion measurements** at the same average density of 500 peaks per chromatogram. It estimated **rank 5,003** for **5,000 generating compounds** and recovered **50,000 of 50,000 occurrences** with only one false positive. It took **80.15 seconds per sample** and peaked at **8.095 GiB**. [Simulation, code and measured results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000)

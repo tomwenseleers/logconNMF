@@ -1,0 +1,8 @@
+export(nmfBenchmark)
+export(benchmarkNMFWindow)
+export(installNMFtoolbox)
+export(writeMCRProject)
+export(nmfBenchmarkStart)
+export(nmfBenchmarkWindow)
+export(nmfRankDiagnostics)
+export(scoreNMFBenchmark)

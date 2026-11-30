@@ -1,0 +1,2 @@
+sample,method,rank,true_interior,TP,FN,edge_calls,unassigned,median_area_error_pct,acid_area_pct,median_profile_cosine,elapsed_s,timing_scope
+sample_002,GCMSprime,8,8,8,0,0,0,1.73230470249188,98.3412657562916,0.999964829800894,244.13,"fit-reported total time; a site build ran concurrently, so this validation run is excluded from speed comparisons"

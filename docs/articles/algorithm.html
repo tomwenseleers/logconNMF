@@ -302,11 +302,11 @@ deviances between any fixed <span class="math inline">\mu</span> and
 which is nonnegative. On a single noisy dataset this inequality need not
 hold. Adding a dimension penalty can also favor a simpler approximation
 in expectation. A true-profile initialization consequently provides a
-reference value for this dataset. A certificate of global optimality
-would require a lower bound over all admissible factorizations. In a
-grouped Poisson regression, starting the fitted mean at <span class="math inline">HS+BA</span> gives the correct first Fisher weights.
-The support penalty and the sample score can still move the coefficients
-away from their generating values.</p>
+reference value for this dataset. In a grouped Poisson regression,
+starting the fitted mean at <span class="math inline">HS+BA</span> gives
+the correct first Fisher weights. The support penalty and the sample
+score can still move the coefficients away from their generating
+values.</p>
 <p>Use <code>objective.trace=TRUE</code> to record original-channel
 deviance, the two dimension counts, rank, occurrences and <span class="math inline">J</span> after each block. The values in
 <code>conditional_objective</code> use the saturated model as the
