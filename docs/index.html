@@ -371,13 +371,14 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <p>PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe protocol, §12.1</a></p>
 <table class="table">
 <colgroup>
-<col width="11%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
+<col width="9%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
 </colgroup>
 <thead><tr>
 <th>Workflow</th>
@@ -387,6 +388,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <th align="right">FP</th>
 <th align="right">FN</th>
 <th align="right">Acid TP / 80</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
 </tr></thead>
 <tbody>
 <tr>
@@ -397,6 +399,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr>
 <td>MS-DIAL</td>
@@ -406,6 +409,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">11,685</td>
 <td align="right">272</td>
 <td align="right">73 / 80</td>
+<td align="right">13.94 [5.86, 26.39]</td>
 </tr>
 <tr>
 <td>mzmine GC-EI</td>
@@ -415,6 +419,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">185</td>
 <td align="right">3,798</td>
 <td align="right">29 / 80</td>
+<td align="right">6.41 [2.51, 14.23]</td>
 </tr>
 <tr>
 <td>eRah</td>
@@ -424,6 +429,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">5,615</td>
 <td align="right">828</td>
 <td align="right">70 / 80</td>
+<td align="right">12.03 [5.62, 25.70]</td>
 </tr>
 <tr>
 <td>AMDIS</td>
@@ -433,6 +439,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">9,122</td>
 <td align="right">122</td>
 <td align="right">80 / 80</td>
+<td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr>
 <td>xcms + CAMERA</td>
@@ -442,6 +449,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">890</td>
 <td align="right">739</td>
 <td align="right">31 / 80</td>
+<td align="right">29.70 [23.15, 38.41]</td>
 </tr>
 <tr>
 <td>MSHub</td>
@@ -451,10 +459,12 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">12,184</td>
 <td align="right">821</td>
 <td align="right">50 / 80</td>
+<td align="right">15.42 [5.96, 35.47]</td>
 </tr>
 </tbody>
 </table>
-<p>Among GCMSprime’s 8,000 matched occurrences, the median absolute relative area error was <strong>0.095%</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
+<p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
+<p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-accuracy.png"><img src="reference/figures/simultaneous-benchmark-spectral-accuracy.png" alt="Accuracy of recovered shared spectra"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-sparsity.png"><img src="reference/figures/simultaneous-benchmark-spectral-sparsity.png" alt="Recovery of ions within each spectrum"></a></p>
@@ -474,7 +484,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <div class="section level3">
 <h3 id="single-sample-and-multiset-mcr-window-benchmarks">Single-sample and multiset MCR window benchmarks<a class="anchor" aria-label="anchor" href="#single-sample-and-multiset-mcr-window-benchmarks"></a>
 </h3>
-<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99%. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and reduced median area error to 0.160%. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window">Window results, figure and R examples</a></p>
+<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99% [1.09%, 3.82%]. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and gave a median absolute area error of 0.160% [0.078%, 0.408%]. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window">Window results, figure and R examples</a></p>
 </div>
 <div class="section level3">
 <h3 id="id_100-sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#id_100-sample-scalability-benchmark"></a>

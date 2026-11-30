@@ -52,10 +52,15 @@ scoreNMFBenchmark <- function(fit, window, cosine = .70, occurrence = .01) {
     compound = tr$id[ij[,2]], factor = map[ij[,2]], called = as.logical(found[ij]),
     true_area = truth[ij], fitted_area = est[ij], profile_cosine = profile[ij])
   ratio <- details$fitted_area / details$true_area
+  error <- 100 * abs(ratio - 1)
+  q <- stats::quantile(error[details$called], c(0, .25, .50, .75, 1), names = FALSE)
   tp <- sum(details$called)
   list(summary = data.frame(rank = fit$rank, true_interior = nrow(tr$S), TP = tp,
        FN = nrow(details) - tp, edge_calls = tail_calls, unassigned = sum(called) - tp - tail_calls,
-       median_area_error_pct = 100 * stats::median(abs(ratio - 1)),
+       median_area_error_pct = stats::median(error),
+       median_tp_area_error_pct = q[3L], q25_tp_area_error_pct = q[2L],
+       q75_tp_area_error_pct = q[4L], min_tp_area_error_pct = q[1L],
+       max_tp_area_error_pct = q[5L],
        acid_area_pct = 100 * stats::median(ratio[details$compound %in% window$acid]),
        median_profile_cosine = stats::median(details$profile_cosine)),
        occurrences = details, assignment = map)

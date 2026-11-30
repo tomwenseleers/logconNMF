@@ -71,7 +71,13 @@ The scorer first assigns shared spectra to interior reference spectra by maximum
 above the cutoff, breaking ties by total cosine. It then checks sample presence. Additional
 calls earn credit for an outside-window tail only when both spectral and profile cosines
 reach the cutoff and the true tail contributes at least one count. Missed spectral
-identities contribute zero area in the all-occurrence error.
+identities contribute zero area in the all-occurrence median
+\code{median_area_error_pct}. For detected true occurrences,
+\code{median_tp_area_error_pct}, \code{q25_tp_area_error_pct} and
+\code{q75_tp_area_error_pct} report the median and quartiles of the absolute
+percentage area error \eqn{100 |\hat A/A-1|}. The observed range is returned
+in \code{min_tp_area_error_pct} and \code{max_tp_area_error_pct}. These five
+summaries are missing when there are no true positives.
 }
 \value{The fit includes unit-sum spectra \code{S}, total-ion profiles \code{H},
 the requested/selected \code{rank}, \code{rank_source}, \code{iterations} when available,

@@ -6,6 +6,18 @@ stopifnot(length(d$Y) == 1L, identical(dim(d$Y[[1L]]), c(150L, 550L)),
 truth_fit <- list(status="ok",rank=8L,S=d$truth$S,H=d$truth$H)
 s <- scoreNMFBenchmark(truth_fit,d)$summary
 stopifnot(s$TP == 8L, s$FN == 0L, s$unassigned == 0L, abs(s$acid_area_pct-100) < 1e-8)
+stopifnot(s$min_tp_area_error_pct == 0, s$median_tp_area_error_pct == 0, s$max_tp_area_error_pct == 0)
+altered <- truth_fit
+altered$H[[1]][, -(1:2)] <- 0
+altered$H[[1]][, 1] <- 1.25 * altered$H[[1]][, 1]
+altered$H[[1]][, 2] <- 1.75 * altered$H[[1]][, 2]
+s <- scoreNMFBenchmark(altered, d)$summary
+tp_fields <- c("min_tp_area_error_pct", "q25_tp_area_error_pct", "median_tp_area_error_pct",
+               "q75_tp_area_error_pct", "max_tp_area_error_pct")
+stopifnot(s$TP == 2, s$FN == 6, s$median_area_error_pct == 100,
+          max(abs(unlist(s[tp_fields]) - c(25, 37.5, 50, 62.5, 75))) < 1e-8)
+altered$H[[1]][, ] <- 0
+stopifnot(all(is.na(scoreNMFBenchmark(altered, d)$summary[tp_fields])))
 # A rejected competitor cannot change which eligible spectrum wins a tie in cardinality.
 similarities <- matrix(c(.90, .701, .69, 0), nrow=2L, byrow=TRUE)
 stopifnot(identical(NMFbenchmarks:::assign_matches(similarities, similarities >= .7),

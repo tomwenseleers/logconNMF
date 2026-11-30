@@ -150,13 +150,14 @@ aligned feature groups. A dash indicates that the workflow reports no
 common factorisation rank.</p>
 <table class="table">
 <colgroup>
-<col width="11%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
-<col width="14%">
+<col width="9%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th>Workflow</th>
@@ -166,6 +167,7 @@ common factorisation rank.</p>
 <th align="right">FP</th>
 <th align="right">FN</th>
 <th align="right">Acid TP / 80</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -176,6 +178,7 @@ common factorisation rank.</p>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -185,6 +188,7 @@ common factorisation rank.</p>
 <td align="right">11,685</td>
 <td align="right">272</td>
 <td align="right">73 / 80</td>
+<td align="right">13.94 [5.86, 26.39]</td>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI</td>
@@ -194,6 +198,7 @@ common factorisation rank.</p>
 <td align="right">185</td>
 <td align="right">3,798</td>
 <td align="right">29 / 80</td>
+<td align="right">6.41 [2.51, 14.23]</td>
 </tr>
 <tr class="even">
 <td>eRah</td>
@@ -203,6 +208,7 @@ common factorisation rank.</p>
 <td align="right">5,615</td>
 <td align="right">828</td>
 <td align="right">70 / 80</td>
+<td align="right">12.03 [5.62, 25.70]</td>
 </tr>
 <tr class="odd">
 <td>AMDIS</td>
@@ -212,6 +218,7 @@ common factorisation rank.</p>
 <td align="right">9,122</td>
 <td align="right">122</td>
 <td align="right">80 / 80</td>
+<td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr class="even">
 <td>xcms + CAMERA</td>
@@ -221,6 +228,7 @@ common factorisation rank.</p>
 <td align="right">890</td>
 <td align="right">739</td>
 <td align="right">31 / 80</td>
+<td align="right">29.70 [23.15, 38.41]</td>
 </tr>
 <tr class="odd">
 <td>MSHub</td>
@@ -230,9 +238,13 @@ common factorisation rank.</p>
 <td align="right">12,184</td>
 <td align="right">821</td>
 <td align="right">50 / 80</td>
+<td align="right">15.42 [5.96, 35.47]</td>
 </tr>
 </tbody>
 </table>
+<p>For each correctly matched peak we calculated the absolute difference
+between estimated and true area as a percentage of its true area.
+Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>All seven workflows received the same CDFs. The time for each is one
 full run divided by 16, including required input conversion and native
 analysis. For GCMSprime this included PSF calibration and results
@@ -253,9 +265,9 @@ times as well as their spectra. The unrestricted nonnegative rank of the
 stacked scan-by-ion matrix is at most 550, its number of ion
 columns.</p>
 <p>Across all 8,000 matched peaks the median elution-profile cosine was
-<strong>0.999994</strong>, the median absolute relative area error was
-<strong>0.095%</strong>, and the ordinary adjusted R² for log₁₀ peak
-area was <strong>0.999982</strong>.</p>
+<strong>0.999994</strong>, the median absolute peak area error was
+<strong>0.095% [0.041%, 0.197%]</strong>, and the ordinary adjusted R²
+for log₁₀ peak area was <strong>0.999982</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
 before examining any fit. Solid curves show fitted profiles and dashed
@@ -380,15 +392,16 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 </h3>
 <table style="width:100%;" class="table">
 <colgroup>
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Rank and start</th>
@@ -396,107 +409,133 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <th align="right">Rank</th>
 <th align="right">Interior TP</th>
 <th align="right">Real tails</th>
-<th align="right">Unassigned</th>
-<th align="right">Median area error</th>
+<th align="right">Unassigned (FP)</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
+<th align="right">Range, %</th>
 <th align="right">Acid area / truth</th>
 <th align="right">Seconds</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Automatic, calibrated PSF</td>
+<td align="left">GCMSprime</td>
+<td align="right">8</td>
+<td align="right">8/8</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">1.73 [1.19, 2.82]</td>
+<td align="right">0.193–9.66</td>
+<td align="right">98.34%</td>
+<td align="right">—</td>
+</tr>
+<tr class="even">
 <td align="left">Covariance, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">4</td>
 <td align="right">4/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">100.00%</td>
+<td align="right">32.79 [25.38, 71.93]</td>
+<td align="right">4.89–187.58</td>
 <td align="right">0.00%</td>
 <td align="right">0.33</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Covariance, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">4</td>
 <td align="right">4/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">100.00%</td>
+<td align="right">19.78 [7.63, 60.07]</td>
+<td align="right">3.72–148.43</td>
 <td align="right">0.00%</td>
 <td align="right">31.45</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Correlation, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">7</td>
 <td align="right">6/8</td>
 <td align="right">0</td>
 <td align="right">1</td>
-<td align="right">30.79%</td>
+<td align="right">29.11 [11.15, 30.99]</td>
+<td align="right">4.06–147.76</td>
 <td align="right">0.00%</td>
 <td align="right">0.50</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Correlation, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">7</td>
 <td align="right">7/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">6.32%</td>
+<td align="right">4.09 [1.99, 13.80]</td>
+<td align="right">0.702–30.54</td>
 <td align="right">0.00%</td>
 <td align="right">31.92</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Interior count supplied, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">8</td>
 <td align="right">7/8</td>
 <td align="right">0</td>
 <td align="right">1</td>
-<td align="right">30.62%</td>
+<td align="right">30.22 [15.14, 32.20]</td>
+<td align="right">1.86–136.96</td>
 <td align="right">66.61%</td>
 <td align="right">0.14</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Interior count supplied, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">8</td>
 <td align="right">8/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">7.14%</td>
+<td align="right">7.14 [2.64, 9.20]</td>
+<td align="right">0.920–110.77</td>
 <td align="right">210.77%</td>
 <td align="right">27.05</td>
 </tr>
 </tbody>
 </table>
+<p>Area errors are percentages of the true area for the correctly
+detected interior peaks in the TP column. Brackets give the 25th and
+75th percentiles. The range gives the smallest and largest errors. Real
+tails come from identified compounds with an apex outside the window.
+The single-sample GCMSprime run overlapped a website build, so its time
+is omitted.</p>
 <p>The pure-variable MCR-ALS fit identified all eight compounds when
 given the interior count. It assigned <strong>211% of the true acid
 area</strong> to the acid factor, with a second contribution on its
 leading edge. Neither automatic rank diagnostic recovered the acid in
 this single injection.</p>
-<p>Across the eight peaks in sample 002, the median absolute area error
-with the interior rank supplied and data-only starts was <strong>30.62%
-for R ALS</strong> (7/8 recovered) and <strong>7.14% for MCR-ALS
-2.0</strong> (8/8). GCMSprime selected rank eight automatically,
-recovered all eight with zero unassigned calls, and gave <strong>1.73%
-median absolute area error</strong> and <strong>98.34% acid area
-recovery</strong>.</p>
+<p>With the interior rank supplied and data-only starts, R ALS recovered
+seven of the eight peaks in sample 002 with a median absolute area error
+of <strong>30.22% [15.14%, 32.20%]</strong>. MCR-ALS 2.0 recovered all
+eight with <strong>7.14% [2.64%, 9.20%]</strong>. GCMSprime selected
+rank eight automatically, recovered all eight with zero unassigned
+calls, and gave <strong>1.73% [1.19%, 2.82%] median absolute area
+error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 </div>
 <div class="section level3">
 <h3 id="all-16-samples-fitted-together">All 16 samples fitted together<a class="anchor" aria-label="anchor" href="#all-16-samples-fitted-together"></a>
 </h3>
 <table style="width:100%;" class="table">
 <colgroup>
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Rank and start</th>
@@ -504,75 +543,94 @@ recovery</strong>.</p>
 <th align="right">Rank</th>
 <th align="right">Interior TP</th>
 <th align="right">Real tails</th>
-<th align="right">Unassigned</th>
-<th align="right">Median area error</th>
+<th align="right">Unassigned (FP)</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
+<th align="right">Range, %</th>
 <th align="right">Acid area / truth</th>
 <th align="right">Seconds</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Automatic, calibrated PSF</td>
+<td align="left">GCMSprime</td>
+<td align="right">19</td>
+<td align="right">120/120</td>
+<td align="right">21</td>
+<td align="right">0</td>
+<td align="right">0.160 [0.078, 0.408]</td>
+<td align="right">0.0013–2.11</td>
+<td align="right">99.74%</td>
+<td align="right">331.73</td>
+</tr>
+<tr class="even">
 <td align="left">Covariance, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">6</td>
 <td align="right">48/120</td>
 <td align="right">0</td>
 <td align="right">45</td>
-<td align="right">100.00%</td>
+<td align="right">24.43 [7.06, 69.56]</td>
+<td align="right">0.529–571.78</td>
 <td align="right">0.00%</td>
 <td align="right">13.09</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Covariance, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">6</td>
 <td align="right">48/120</td>
 <td align="right">0</td>
 <td align="right">45</td>
-<td align="right">100.00%</td>
+<td align="right">21.71 [14.19, 44.85]</td>
+<td align="right">0.315–399.49</td>
 <td align="right">0.00%</td>
 <td align="right">36.56</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Correlation, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">16</td>
 <td align="right">120/120</td>
 <td align="right">11</td>
 <td align="right">57</td>
-<td align="right">2.68%</td>
+<td align="right">2.68 [0.812, 4.89]</td>
+<td align="right">0.035–34.78</td>
 <td align="right">101.62%</td>
 <td align="right">80.98</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Correlation, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">16</td>
 <td align="right">120/120</td>
 <td align="right">5</td>
 <td align="right">16</td>
-<td align="right">2.03%</td>
+<td align="right">2.03 [1.18, 4.27]</td>
+<td align="right">0.118–16.04</td>
 <td align="right">101.95%</td>
 <td align="right">89.55</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Interior count supplied, data-only</td>
 <td align="left">R ALS</td>
 <td align="right">15</td>
 <td align="right">120/120</td>
 <td align="right">7</td>
 <td align="right">49</td>
-<td align="right">2.40%</td>
+<td align="right">2.40 [1.10, 5.41]</td>
+<td align="right">0.039–35.35</td>
 <td align="right">102.88%</td>
 <td align="right">59.95</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Interior count supplied, data-only</td>
 <td align="left">MCR-ALS 2.0</td>
 <td align="right">15</td>
 <td align="right">120/120</td>
 <td align="right">4</td>
 <td align="right">13</td>
-<td align="right">1.99%</td>
+<td align="right">1.99 [1.09, 3.82]</td>
+<td align="right">0.023–16.10</td>
 <td align="right">102.57%</td>
 <td align="right">84.91</td>
 </tr>
@@ -584,22 +642,23 @@ then recovered all <strong>120</strong> interior occurrences. R ALS also
 called <strong>57</strong> occurrences without a corresponding interior
 compound or identifiable tail. For the MATLAB toolbox this count was
 <strong>16</strong>. With the interior rank of 15 supplied, their median
-absolute area errors were <strong>2.40% and 1.99%</strong>,
-respectively. Some factors can account for genuine signal from beyond
-either window boundary.</p>
+absolute area errors were <strong>2.40% [1.10%, 5.41%]</strong> for R
+ALS and <strong>1.99% [1.09%, 3.82%]</strong> for MCR-ALS. Some factors
+can account for genuine signal from beyond either window boundary.</p>
 <p>For comparison, the calibrated GCMSprime fit selected
 <strong>19</strong> factors, recovered <strong>120/120</strong> interior
 occurrences and assigned its <strong>21</strong> additional calls to
 identifiable tails, leaving <strong>zero unassigned calls</strong>.
-Median absolute area error was <strong>0.160% across all 120 interior
-occurrences</strong>, and median acid area recovery across the eight
-positive injections was <strong>99.74%</strong>. Scoring just the same
-eight peaks in sample 002 gives <strong>0.636%</strong> area error in
-the joint fit, compared with <strong>1.73%</strong> when that injection
-was analysed alone. With data-only starting factors and the interior
-count supplied, the corresponding joint-fit errors for those same eight
-peaks were <strong>4.09% for R ALS</strong> and <strong>1.738% for
-MCR-ALS 2.0</strong>. The latter matches the accuracy of the automatic
+Median absolute area error was <strong>0.160% [0.078%, 0.408%] across
+all 120 interior occurrences</strong>, and median acid area recovery
+across the eight positive injections was <strong>99.74%</strong>.
+Scoring just the same eight peaks in sample 002 gives
+<strong>0.636%</strong> area error in the joint fit, compared with
+<strong>1.73%</strong> when that injection was analysed alone. With
+data-only starting factors and the interior count supplied, the
+corresponding joint-fit errors for those same eight peaks were
+<strong>4.09% for R ALS</strong> and <strong>1.738% for MCR-ALS
+2.0</strong>. The latter matches the accuracy of the automatic
 single-sample GCMSprime fit on this window. Reading the window CDFs,
 estimating the dictionary, fitting and exporting the batch took
 <strong>331.73 s</strong>, with another <strong>5.63 s</strong> to
@@ -619,12 +678,12 @@ called an occurrence above 1% of that factor’s largest area across the
 selected injections. In the single sample this includes each positive
 factor. An extra call counted as a real tail if both its spectral and
 temporal cosines reached 0.70 against a distinct outside-window compound
-contributing at least one count. Median absolute area error covers all
-true interior occurrences. A compound without a matched spectrum
-contributes zero estimated area. Timings are single serial measurements
-on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB
-computational threads). They include rank diagnostics for automatic runs
-and process startup for MATLAB. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Per-occurrence
+contributing at least one count. Area accuracy is scored on
+true-positive interior occurrences. Acid area recovery is scored across
+all injections in which the acid was present. Timings are single serial
+measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b,
+four MATLAB computational threads). They include rank diagnostics for
+automatic runs and process startup for MATLAB. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Per-occurrence
 results and solver-only timings</a></p>
 </div>
 <div class="section level3">
@@ -652,15 +711,16 @@ for the batch</strong> in the instrumented run, with the PSF standard
 already calibrated.</p>
 <table style="width:100%;" class="table">
 <colgroup>
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
-<col width="11%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Data passed to GCMSprime</th>
@@ -668,8 +728,9 @@ already calibrated.</p>
 <th align="right">Rank supplied</th>
 <th align="right">Interior TP</th>
 <th align="right">Real tails</th>
-<th align="right">Unassigned</th>
-<th align="right">Median area error</th>
+<th align="right">Unassigned (FP)</th>
+<th align="right">Median absolute area error, % [P25, P75]</th>
+<th align="right">Range, %</th>
 <th align="right">Acid area / truth</th>
 <th align="right">Refinement (s)</th>
 </tr></thead>
@@ -681,7 +742,8 @@ already calibrated.</p>
 <td align="right">8/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">1.91%</td>
+<td align="right">1.91 [0.244, 3.50]</td>
+<td align="right">0.080–8.55</td>
 <td align="right">104.69%</td>
 <td align="right">0.06</td>
 </tr>
@@ -692,7 +754,8 @@ already calibrated.</p>
 <td align="right">8/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">0.44%</td>
+<td align="right">0.440 [0.166, 1.66]</td>
+<td align="right">0.110–8.80</td>
 <td align="right">100.52%</td>
 <td align="right">23.72</td>
 </tr>
@@ -703,7 +766,8 @@ already calibrated.</p>
 <td align="right">120/120</td>
 <td align="right">22</td>
 <td align="right">34</td>
-<td align="right">1.36%</td>
+<td align="right">1.36 [0.633, 2.72]</td>
+<td align="right">0.016–18.29</td>
 <td align="right">98.35%</td>
 <td align="right">8.12</td>
 </tr>
@@ -714,7 +778,8 @@ already calibrated.</p>
 <td align="right">120/120</td>
 <td align="right">20</td>
 <td align="right">15</td>
-<td align="right">1.21%</td>
+<td align="right">1.21 [0.711, 2.68]</td>
+<td align="right">0.020–56.27</td>
 <td align="right">96.94%</td>
 <td align="right">54.08</td>
 </tr>
@@ -725,7 +790,8 @@ already calibrated.</p>
 <td align="right">115/120</td>
 <td align="right">5</td>
 <td align="right">29</td>
-<td align="right">8.87%</td>
+<td align="right">8.62 [4.40, 17.08]</td>
+<td align="right">0.157–93.76</td>
 <td align="right">74.40%</td>
 <td align="right">4.50</td>
 </tr>
@@ -736,7 +802,8 @@ already calibrated.</p>
 <td align="right">111/120</td>
 <td align="right">5</td>
 <td align="right">56</td>
-<td align="right">18.49%</td>
+<td align="right">17.63 [7.98, 28.41]</td>
+<td align="right">0.565–94.35</td>
 <td align="right">76.07%</td>
 <td align="right">12.59</td>
 </tr>
@@ -888,19 +955,24 @@ occurrences</td>
 <td align="right">500 / 500</td>
 </tr>
 <tr class="even">
-<td align="left">Median absolute relative area error, matched peaks /
-matched acids</td>
-<td align="right">0.062% / 0.066%</td>
+<td align="left">Median absolute peak area error, matched peaks (% [P25,
+P75])</td>
+<td align="right">0.062 [0.028, 0.119]</td>
 </tr>
 <tr class="odd">
+<td align="left">Median absolute peak area error, matched acids (% [P25,
+P75])</td>
+<td align="right">0.066 [0.027, 0.133]</td>
+</tr>
+<tr class="even">
 <td align="left">Original-ion quasi-GIC</td>
 <td align="right">243,809,331.9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Elapsed time per sample / whole batch</td>
 <td align="right">80.15 s / 133.58 min</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Sampled peak process-tree working set</td>
 <td align="right">8.095 GiB</td>
 </tr>
