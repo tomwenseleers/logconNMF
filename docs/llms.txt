@@ -411,8 +411,8 @@ GiB** of sampled process-tree working memory.
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
 mzmine, the estimated rank is the number of aligned feature groups in
-its quantification table before library matching. A dash marks workflows
-for which we report only sample-level peak recovery.
+its quantification table before library matching. A dash in the rank
+column denotes an unreported estimate.
 
 Among the published tests of conventional NMF on noisy simulated data
 that we reviewed, the largest rank recovered exactly was **150**, which

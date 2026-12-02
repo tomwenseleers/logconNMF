@@ -65,8 +65,8 @@ retention drift and about 2% variation in scan spacing.
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
 mzmine, the estimated rank is the number of aligned feature groups in
-its quantification table before library matching. A dash marks workflows
-for which we report only sample-level peak recovery.
+its quantification table before library matching. A dash in the rank
+column denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
