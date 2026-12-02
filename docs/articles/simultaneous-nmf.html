@@ -151,19 +151,21 @@ its quantification table before library matching. A dash marks workflows
 for which we report only sample-level peak recovery.</p>
 <table class="table">
 <colgroup>
-<col width="9%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
-<col width="12%">
+<col width="8%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
 <th>Workflow</th>
 <th align="right">Seconds/sample</th>
 <th align="right">Estimated rank (true 1,000)</th>
+<th align="right">True compounds recovered / 1,000</th>
 <th align="right">TP (sensitivity)</th>
 <th align="right">FP</th>
 <th align="right">FN</th>
@@ -175,6 +177,7 @@ for which we report only sample-level peak recovery.</p>
 <td>GCMSprime</td>
 <td align="right">29.03</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
+<td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
@@ -185,6 +188,7 @@ for which we report only sample-level peak recovery.</p>
 <td>MS-DIAL</td>
 <td align="right">16.02</td>
 <td align="right">—</td>
+<td align="right">1,000</td>
 <td align="right">7,728 (96.6%)</td>
 <td align="right">11,685</td>
 <td align="right">272</td>
@@ -195,6 +199,7 @@ for which we report only sample-level peak recovery.</p>
 <td>mzmine GC-EI (Wavelet)</td>
 <td align="right">5.50</td>
 <td align="right">854 (aligned groups)</td>
+<td align="right">596</td>
 <td align="right">4,372 (54.65%)</td>
 <td align="right">264</td>
 <td align="right">3,628</td>
@@ -205,6 +210,7 @@ for which we report only sample-level peak recovery.</p>
 <td>mzmine GC-EI (Local minimum)</td>
 <td align="right">6.92</td>
 <td align="right">768 (aligned groups)</td>
+<td align="right">594</td>
 <td align="right">4,202 (52.5%)</td>
 <td align="right">185</td>
 <td align="right">3,798</td>
@@ -215,6 +221,7 @@ for which we report only sample-level peak recovery.</p>
 <td>eRah</td>
 <td align="right">25.94</td>
 <td align="right">—</td>
+<td align="right">1,000</td>
 <td align="right">7,172 (89.7%)</td>
 <td align="right">5,615</td>
 <td align="right">828</td>
@@ -225,6 +232,7 @@ for which we report only sample-level peak recovery.</p>
 <td>AMDIS</td>
 <td align="right">28.99</td>
 <td align="right">—</td>
+<td align="right">1,000</td>
 <td align="right">7,878 (98.5%)</td>
 <td align="right">9,122</td>
 <td align="right">122</td>
@@ -235,6 +243,7 @@ for which we report only sample-level peak recovery.</p>
 <td>xcms + CAMERA</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
+<td align="right">998</td>
 <td align="right">7,261 (90.8%)</td>
 <td align="right">890</td>
 <td align="right">739</td>
@@ -245,6 +254,7 @@ for which we report only sample-level peak recovery.</p>
 <td>MSHub</td>
 <td align="right">15.05</td>
 <td align="right">1,414</td>
+<td align="right">928</td>
 <td align="right">7,179 (89.7%)</td>
 <td align="right">12,184</td>
 <td align="right">821</td>
@@ -253,9 +263,12 @@ for which we report only sample-level peak recovery.</p>
 </tr>
 </tbody>
 </table>
-<p>The tables give both mzmine GC-EI resolvers. The seven-program
-figures use Wavelet, which recovered more true peaks in every
-sample.</p>
+<p>A compound counts as recovered if it matched correctly in at least
+one of the 16 samples. Of mzmine Wavelet’s 854 aligned groups, 612 had a
+correct match and 242 had none. Sixteen compounds each matched two
+groups, giving <strong>596 distinct true compounds recovered</strong>.
+The tables include both resolvers. The figures use Wavelet, which
+recovered more true peaks in every sample.</p>
 <p>For each correctly matched peak we calculated the absolute difference
 between estimated and true area as a percentage of its true area.
 Brackets give the 25th and 75th percentiles across those peaks.</p>
