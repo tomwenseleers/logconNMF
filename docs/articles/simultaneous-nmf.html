@@ -144,10 +144,11 @@ peaks and ten had shark-fin acid peaks. Both broadened with increasing
 concentration. The simulation included overdispersed counts, a smooth
 background, up to 2.93 seconds of retention drift and about 2% variation
 in scan spacing.</p>
-<p>GNPS/MSHub estimated 1,414 shared components, 41.4% above the
-generating rank. The other five workflows report per-sample peaks or
-aligned feature groups. A dash indicates that the workflow reports no
-common factorisation rank.</p>
+<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
+factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
+mzmine, the estimated rank is the number of aligned feature groups in
+its quantification table before library matching. A dash marks workflows
+for which we report only sample-level peak recovery.</p>
 <table class="table">
 <colgroup>
 <col width="9%">
@@ -193,7 +194,7 @@ common factorisation rank.</p>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
 <td align="right">5.50</td>
-<td align="right">—</td>
+<td align="right">854 (aligned groups)</td>
 <td align="right">4,372 (54.65%)</td>
 <td align="right">264</td>
 <td align="right">3,628</td>
@@ -203,7 +204,7 @@ common factorisation rank.</p>
 <tr class="even">
 <td>mzmine GC-EI (Local minimum)</td>
 <td align="right">6.92</td>
-<td align="right">—</td>
+<td align="right">768 (aligned groups)</td>
 <td align="right">4,202 (52.5%)</td>
 <td align="right">185</td>
 <td align="right">3,798</td>

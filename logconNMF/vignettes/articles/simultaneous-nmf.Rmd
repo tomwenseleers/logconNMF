@@ -29,14 +29,14 @@ The initial sample regressions share a core budget, with `control = list(workers
 
 We simulated **16 full chromatograms** of **10,000 scans × 550 ion channels** (m/z 30–579), about 50 minutes per injection. Each of the **1,000 compounds** occurred in eight randomly chosen samples, giving **8,000 peaks** in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.
 
-GNPS/MSHub estimated 1,414 shared components, 41.4% above the generating rank. The other five workflows report per-sample peaks or aligned feature groups. A dash indicates that the workflow reports no common factorisation rank.
+GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For mzmine, the estimated rank is the number of aligned feature groups in its quantification table before library matching. A dash marks workflows for which we report only sample-level peak recovery.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % [P25, P75] |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 29.03 | **1,000 (exact)** | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
 | MS-DIAL | 16.02 | — | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 [5.86, 26.39] |
-| mzmine GC-EI (Wavelet) | 5.50 | — | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 [1.18, 7.49] |
-| mzmine GC-EI (Local minimum) | 6.92 | — | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 [2.51, 14.23] |
+| mzmine GC-EI (Wavelet) | 5.50 | 854 (aligned groups) | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 [1.18, 7.49] |
+| mzmine GC-EI (Local minimum) | 6.92 | 768 (aligned groups) | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 [2.51, 14.23] |
 | eRah | 25.94 | — | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
 | AMDIS | 28.99 | — | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 [14.34, 33.82] |
 | xcms + CAMERA | 4.22 | — | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 [23.15, 38.41] |
