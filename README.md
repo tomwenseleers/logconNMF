@@ -284,14 +284,13 @@ PARADISe’s default upper rank is eight per retention window and can be increas
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 [0.041, 0.197] |
 | MS-DIAL | 16.02 | — | 1,000 | 7,728 (96.6%) | 11,685 | 272 | 73 / 80 | 13.94 [5.86, 26.39] |
-| mzmine GC-EI (Wavelet) | 5.50 | 854 (aligned groups) | 596 | 4,372 (54.65%) | 264 | 3,628 | 43 / 80 | 2.96 [1.18, 7.49] |
-| mzmine GC-EI (Local minimum) | 6.92 | 768 (aligned groups) | 594 | 4,202 (52.5%) | 185 | 3,798 | 29 / 80 | 6.41 [2.51, 14.23] |
+| mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 [1.46, 9.56] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 [5.62, 25.70] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 [14.34, 33.82] |
 | xcms + CAMERA | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 [23.15, 38.41] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 [5.96, 35.47] |
 
-A compound counts as recovered if it matched correctly in at least one of the 16 samples. Of mzmine Wavelet’s 854 aligned groups, 612 had a correct match and 242 had none. Sixteen compounds each matched two groups, giving **596 distinct true compounds recovered**. The tables include both resolvers. The figures use Wavelet, which recovered more true peaks in every sample.
+A compound counts as recovered if it matched correctly in at least one sample. With the full-range Wavelet settings supplied by the mzmine authors and GC alignment across the 16 injections, mzmine recovered all 1,000 compounds in 1,626 aligned groups. Of these groups, 1,029 contained a correctly matched peak and 597 had none.
 
 For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.
 

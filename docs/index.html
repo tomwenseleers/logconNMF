@@ -417,25 +417,14 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 <tr>
 <td>mzmine GC-EI (Wavelet)</td>
-<td align="right">5.50</td>
-<td align="right">854 (aligned groups)</td>
-<td align="right">596</td>
-<td align="right">4,372 (54.65%)</td>
-<td align="right">264</td>
-<td align="right">3,628</td>
-<td align="right">43 / 80</td>
-<td align="right">2.96 [1.18, 7.49]</td>
-</tr>
-<tr>
-<td>mzmine GC-EI (Local minimum)</td>
-<td align="right">6.92</td>
-<td align="right">768 (aligned groups)</td>
-<td align="right">594</td>
-<td align="right">4,202 (52.5%)</td>
-<td align="right">185</td>
-<td align="right">3,798</td>
-<td align="right">29 / 80</td>
-<td align="right">6.41 [2.51, 14.23]</td>
+<td align="right">4.24</td>
+<td align="right">1,626 (aligned groups)</td>
+<td align="right">1,000</td>
+<td align="right">7,570 (94.6%)</td>
+<td align="right">832</td>
+<td align="right">430</td>
+<td align="right">66 / 80</td>
+<td align="right">3.59 [1.46, 9.56]</td>
 </tr>
 <tr>
 <td>eRah</td>
@@ -483,7 +472,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 </tbody>
 </table>
-<p>A compound counts as recovered if it matched correctly in at least one of the 16 samples. Of mzmine Wavelet’s 854 aligned groups, 612 had a correct match and 242 had none. Sixteen compounds each matched two groups, giving <strong>596 distinct true compounds recovered</strong>. The tables include both resolvers. The figures use Wavelet, which recovered more true peaks in every sample.</p>
+<p>A compound counts as recovered if it matched correctly in at least one sample. With the full-range Wavelet settings supplied by the mzmine authors and GC alignment across the 16 injections, mzmine recovered all 1,000 compounds in 1,626 aligned groups. Of these groups, 1,029 contained a correctly matched peak and 597 had none.</p>
 <p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>

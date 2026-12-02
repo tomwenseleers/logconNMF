@@ -197,27 +197,16 @@ column denotes an unreported estimate.</p>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
-<td align="right">5.50</td>
-<td align="right">854 (aligned groups)</td>
-<td align="right">596</td>
-<td align="right">4,372 (54.65%)</td>
-<td align="right">264</td>
-<td align="right">3,628</td>
-<td align="right">43 / 80</td>
-<td align="right">2.96 [1.18, 7.49]</td>
+<td align="right">4.24</td>
+<td align="right">1,626 (aligned groups)</td>
+<td align="right">1,000</td>
+<td align="right">7,570 (94.6%)</td>
+<td align="right">832</td>
+<td align="right">430</td>
+<td align="right">66 / 80</td>
+<td align="right">3.59 [1.46, 9.56]</td>
 </tr>
 <tr class="even">
-<td>mzmine GC-EI (Local minimum)</td>
-<td align="right">6.92</td>
-<td align="right">768 (aligned groups)</td>
-<td align="right">594</td>
-<td align="right">4,202 (52.5%)</td>
-<td align="right">185</td>
-<td align="right">3,798</td>
-<td align="right">29 / 80</td>
-<td align="right">6.41 [2.51, 14.23]</td>
-</tr>
-<tr class="odd">
 <td>eRah</td>
 <td align="right">25.94</td>
 <td align="right">—</td>
@@ -228,7 +217,7 @@ column denotes an unreported estimate.</p>
 <td align="right">70 / 80</td>
 <td align="right">12.03 [5.62, 25.70]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>AMDIS</td>
 <td align="right">28.99</td>
 <td align="right">—</td>
@@ -239,7 +228,7 @@ column denotes an unreported estimate.</p>
 <td align="right">80 / 80</td>
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>xcms + CAMERA</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
@@ -250,7 +239,7 @@ column denotes an unreported estimate.</p>
 <td align="right">31 / 80</td>
 <td align="right">29.70 [23.15, 38.41]</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>MSHub</td>
 <td align="right">15.05</td>
 <td align="right">1,414</td>
@@ -264,11 +253,10 @@ column denotes an unreported estimate.</p>
 </tbody>
 </table>
 <p>A compound counts as recovered if it matched correctly in at least
-one of the 16 samples. Of mzmine Wavelet’s 854 aligned groups, 612 had a
-correct match and 242 had none. Sixteen compounds each matched two
-groups, giving <strong>596 distinct true compounds recovered</strong>.
-The tables include both resolvers. The figures use Wavelet, which
-recovered more true peaks in every sample.</p>
+one sample. With the full-range Wavelet settings supplied by the mzmine
+authors and GC alignment across the 16 injections, mzmine recovered all
+1,000 compounds in 1,626 aligned groups. Of these groups, 1,029
+contained a correctly matched peak and 597 had none.</p>
 <p>For each correctly matched peak we calculated the absolute difference
 between estimated and true area as a percentage of its true area.
 Brackets give the 25th and 75th percentiles across those peaks.</p>
