@@ -406,14 +406,14 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 <tr>
 <td>MS-DIAL</td>
-<td align="right">16.02</td>
+<td align="right">13.39</td>
 <td align="right">—</td>
 <td align="right">1,000</td>
 <td align="right">7,728 (96.6%)</td>
-<td align="right">11,685</td>
+<td align="right">2,168</td>
 <td align="right">272</td>
-<td align="right">73 / 80</td>
-<td align="right">13.94 [5.86, 26.39]</td>
+<td align="right">77 / 80</td>
+<td align="right">11.87 [4.39, 23.22]</td>
 </tr>
 <tr>
 <td>mzmine GC-EI (Wavelet)</td>
@@ -473,6 +473,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tbody>
 </table>
 <p>A compound counts as recovered if it matched correctly in at least one sample. With the full-range Wavelet settings supplied by the mzmine authors and GC alignment across the 16 injections, mzmine recovered all 1,000 compounds in 1,626 aligned groups. Of these groups, 1,029 contained a correctly matched peak and 597 had none.</p>
+<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision across seven GC–MS workflows"></a></p>
 <p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>
