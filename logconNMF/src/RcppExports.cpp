@@ -609,12 +609,12 @@ BEGIN_RCPP
 END_RCPP
 }
 // cc_gram_nnls
-Eigen::MatrixXd cc_gram_nnls(const Eigen::MappedSparseMatrix<double>& gram, const Eigen::Map<Eigen::MatrixXd>& score, const Eigen::Map<Eigen::MatrixXd>& start);
+Eigen::MatrixXd cc_gram_nnls(const Eigen::Map<Eigen::SparseMatrix<double>>& gram, const Eigen::Map<Eigen::MatrixXd>& score, const Eigen::Map<Eigen::MatrixXd>& start);
 RcppExport SEXP _logconNMF_cc_gram_nnls(SEXP gramSEXP, SEXP scoreSEXP, SEXP startSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type gram(gramSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type gram(gramSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type score(scoreSEXP);
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type start(startSEXP);
     rcpp_result_gen = Rcpp::wrap(cc_gram_nnls(gram, score, start));
@@ -849,14 +849,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // slcn_pooled_spectra
-List slcn_pooled_spectra(NumericMatrix y, NumericMatrix mean, const Eigen::MappedSparseMatrix<double>& profiles, NumericVector exposure, NumericVector amplitude, int family, NumericVector phi, NumericVector theta, NumericVector weights, int nthreads, double censor);
+List slcn_pooled_spectra(NumericMatrix y, NumericMatrix mean, const Eigen::Map<Eigen::SparseMatrix<double>>& profiles, NumericVector exposure, NumericVector amplitude, int family, NumericVector phi, NumericVector theta, NumericVector weights, int nthreads, double censor);
 RcppExport SEXP _logconNMF_slcn_pooled_spectra(SEXP ySEXP, SEXP meanSEXP, SEXP profilesSEXP, SEXP exposureSEXP, SEXP amplitudeSEXP, SEXP familySEXP, SEXP phiSEXP, SEXP thetaSEXP, SEXP weightsSEXP, SEXP nthreadsSEXP, SEXP censorSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< NumericMatrix >::type y(ySEXP);
     Rcpp::traits::input_parameter< NumericMatrix >::type mean(meanSEXP);
-    Rcpp::traits::input_parameter< const Eigen::MappedSparseMatrix<double>& >::type profiles(profilesSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type profiles(profilesSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type exposure(exposureSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type amplitude(amplitudeSEXP);
     Rcpp::traits::input_parameter< int >::type family(familySEXP);

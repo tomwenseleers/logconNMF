@@ -34,7 +34,7 @@ List slcn_pooled_terms(NumericMatrix y,NumericMatrix mean,NumericVector design,
 // derivative is evaluated once per observed cell, independent of the rank.
 // [[Rcpp::export]]
 List slcn_pooled_spectra(NumericMatrix y,NumericMatrix mean,
- const Eigen::MappedSparseMatrix<double>& profiles,NumericVector exposure,
+ const Eigen::Map<Eigen::SparseMatrix<double>>& profiles,NumericVector exposure,
  NumericVector amplitude,int family,NumericVector phi,NumericVector theta,
  NumericVector weights,int nthreads=1,double censor=.5) {
  const int n=y.nrow(),m=y.ncol(),K=profiles.cols();
@@ -57,7 +57,7 @@ List slcn_pooled_spectra(NumericMatrix y,NumericMatrix mean,
    }
    for(int k=0;k<K;++k) {
      long double U=0,F=0;
-     for(Eigen::MappedSparseMatrix<double>::InnerIterator it(profiles,k);it;++it) {
+     for(Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator it(profiles,k);it;++it) {
        const int i=it.row();const double x=(it.value()*exposure[i])*amplitude[k];
        if(w[i]>0&&x>0){U+=w[i]*x*g[i];F+=w[i]*x*x*I[i];}
      }

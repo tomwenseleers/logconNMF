@@ -135,7 +135,7 @@ NumericMatrix cc_scan_unmix(const Eigen::Map<Eigen::MatrixXd> &y,
 // Cyclic nonnegative least squares. Every neighbour of a coordinate occurs in
 // one sorted CSC column. Ions are independent right-hand sides within each row.
 // [[Rcpp::export]]
-Eigen::MatrixXd cc_gram_nnls(const Eigen::MappedSparseMatrix<double> &gram,
+Eigen::MatrixXd cc_gram_nnls(const Eigen::Map<Eigen::SparseMatrix<double>> &gram,
                              const Eigen::Map<Eigen::MatrixXd> &score,
                              const Eigen::Map<Eigen::MatrixXd> &start) {
     if (gram.rows() != gram.cols() || gram.rows() != start.rows() || score.rows() != start.rows() ||
@@ -148,7 +148,7 @@ Eigen::MatrixXd cc_gram_nnls(const Eigen::MappedSparseMatrix<double> &gram,
     MatrixRows residual = MatrixRows::Zero(score.rows(), score.cols());
     Eigen::VectorXd diagonal = Eigen::VectorXd::Zero(gram.rows());
     for (int j = 0; j < gram.outerSize(); ++j) {
-        for (Eigen::MappedSparseMatrix<double>::InnerIterator a(gram, j); a; ++a) {
+        for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator a(gram, j); a; ++a) {
             if (a.row() == j)
                 diagonal[j] = a.value();
             residual.row(a.row()) += a.value() * b.row(j);
@@ -167,7 +167,7 @@ Eigen::MatrixXd cc_gram_nnls(const Eigen::MappedSparseMatrix<double> &gram,
                 continue;
             largest = std::max(largest, change);
             b.row(j) += d;
-            for (Eigen::MappedSparseMatrix<double>::InnerIterator a(gram, j); a; ++a)
+            for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator a(gram, j); a; ++a)
                 residual.row(a.row()) -= a.value() * d;
         }
         if (largest < 1e-8 * std::max(1., b.maxCoeff()))
