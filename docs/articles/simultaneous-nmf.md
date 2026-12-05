@@ -413,14 +413,25 @@ overlapping windows and can align peaks across injections by clustering
 corrected retention times within each fitted spectral component. The
 analyst chooses the component count for the local fit. **osd** accepts
 one time-by-ion matrix. Its ICA-OSD, ICR and MCR methods take a
-component count, and direct OSD takes a supplied elution profile. We
-have no measured runtime or recovery figure for either package on the
-full 16-chromatogram batch. [alsace
-vignette](https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf) · [alsace
-peak
+component count, and direct OSD takes a supplied elution profile.
+[alsace vignette](https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf) ·
+[alsace peak
 alignment](https://rdrr.io/github/rwehrens/alsace/man/getPeakTable.html)
 · [osd
 manual](https://cran.r-project.org/web/packages/osd/refman/osd.html)
+
+Both packages fitted eight supplied components to the 150-scan window
+from sample 002. On the full batch, we passed all 16 matrices and the
+1,000 true spectra to `alsace::doALS()` (1.30.0). Its initialisation
+takes one ion column per supplied spectrum and stopped at 550 available
+columns. We also passed all 160,000 scans stacked on the same 550 ions
+to `osd` (0.1). Its ICA-OSD solver rejected the requested 1,000
+components because ICA requires at least that many ion columns. These
+limits apply to a single direct fit. Fitting successive windows and
+reconciling the peaks across them remains possible. [Reproducible R
+check](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R)
+· [Recorded
+results](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv)
 
 A 10,000-scan chromatogram takes **133 windows** of 150 scans at a
 stride of 75, placing the last window flush with the chromatogram end.

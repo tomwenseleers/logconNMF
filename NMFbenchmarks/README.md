@@ -53,3 +53,14 @@ To run the calibrated GCMSprime comparison on the same counts, source
 `system.file("benchmarks/run-gcmsprime.R", package = "NMFbenchmarks")` and call
 `runGCMSprimeWindow(1:16, tempfile())` with GCMSprime installed. The recipe
 includes the PSF calibration from the independent standard.
+
+## Direct fits at rank 1,000 in alsace and osd
+
+Both packages fitted eight supplied components to the 150-scan window from sample 002. On the full batch, we passed all 16 matrices and the 1,000 true spectra to `alsace::doALS()` (1.30.0). Its initialisation takes one ion column per supplied spectrum and stopped at 550 available columns. We also passed all 160,000 scans stacked on the same 550 ions to `osd` (0.1). Its ICA-OSD solver rejected the requested 1,000 components because ICA requires at least that many ion columns. These limits apply to a single direct fit. Fitting successive windows and reconciling the peaks across them remains possible. [Reproducible R check](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R) · [Recorded results](https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv)
+
+The check uses the CDFs and reference library written by `prepareFullBenchmark()` in the GCMSbenchmark 16-chromatogram recipe. It uses alsace 1.30.0 from the Bioconductor 3.14 archive, osd 0.1 and ncdf4. [Archived alsace source](https://github.com/bioc/alsace/tree/d0e09b283da2b4869d5d6e6801399676246bc5bc) · [GCMSbenchmark recipe](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/simulated-16.R)
+
+~~~r
+source(system.file("benchmarks/check-full-rank.R", package = "NMFbenchmarks"))
+checkFullRank("full-chromatograms")
+~~~

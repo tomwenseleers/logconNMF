@@ -946,11 +946,21 @@ injections by clustering corrected retention times within each fitted
 spectral component. The analyst chooses the component count for the
 local fit. <strong>osd</strong> accepts one time-by-ion matrix. Its
 ICA-OSD, ICR and MCR methods take a component count, and direct OSD
-takes a supplied elution profile. We have no measured runtime or
-recovery figure for either package on the full 16-chromatogram batch. <a href="https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf" class="external-link">alsace
+takes a supplied elution profile. <a href="https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf" class="external-link">alsace
 vignette</a> · <a href="https://rdrr.io/github/rwehrens/alsace/man/getPeakTable.html" class="external-link">alsace
 peak alignment</a> · <a href="https://cran.r-project.org/web/packages/osd/refman/osd.html" class="external-link">osd
 manual</a></p>
+<p>Both packages fitted eight supplied components to the 150-scan window
+from sample 002. On the full batch, we passed all 16 matrices and the
+1,000 true spectra to <code>alsace::doALS()</code> (1.30.0). Its
+initialisation takes one ion column per supplied spectrum and stopped at
+550 available columns. We also passed all 160,000 scans stacked on the
+same 550 ions to <code>osd</code> (0.1). Its ICA-OSD solver rejected the
+requested 1,000 components because ICA requires at least that many ion
+columns. These limits apply to a single direct fit. Fitting successive
+windows and reconciling the peaks across them remains possible. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R" class="external-link">Reproducible
+R check</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv" class="external-link">Recorded
+results</a></p>
 <p>A 10,000-scan chromatogram takes <strong>133 windows</strong> of 150
 scans at a stride of 75, placing the last window flush with the
 chromatogram end. At the measured data-only, supplied-rank rates,
