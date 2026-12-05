@@ -75,24 +75,46 @@ column denotes an unreported estimate.
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
 | AMDIS | 28.99 | — | 1,000 | 7,878 (98.5%) | 9,122 | 122 | 80 / 80 | 20.74 \[14.34, 33.82\] |
-| xcms + CAMERA | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
+| xcms + CAMERA (per sample) | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
+| xcms + CAMERA (multisample) | 9.78 | 4,167 (1,904 with calls) | 698 | 4,682 (58.5%) | 11,401 | 3,318 | 18 / 80 | 50.87 \[40.10, 61.17\] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
 
-A compound counts as recovered if it matched correctly in at least one
-sample. MS-DIAL detected all 1,000 compounds in the individual
-injections. Of its 1,199 aligned groups, 809 contained a correctly
-matched peak and together represented 989 distinct compounds. The other
-390 groups had no correct match. With the full-range Wavelet settings
-supplied by its authors, mzmine recovered all 1,000 compounds in 1,626
-aligned groups, of which 1,029 contained a correctly matched peak and
-597 had none.
+A compound counts as recovered if it matched in at least one injection.
+Area errors are absolute percentage errors among correctly matched
+peaks. Brackets give their 25th and 75th percentiles.
+
+### Cross-sample compound grouping
+
+We linked each native group to every true compound with a correct
+reciprocal match in at least one injection (spectral cosine ≥0.70 within
+±30 RI). A **one-to-one** pair means that all verified members of the
+group matched one compound and that compound appeared in no other group.
+The next column requires all eight true occurrences as well. A **split**
+counts one compound found in two or more groups. A **mixed group**
+contains verified peaks from two or more compounds. Unmatched peaks
+provide no evidence about group identity.
+
+| Workflow | Native groups | True compounds in groups | One-to-one | One-to-one, all 8 peaks | Split compounds | Mixed groups | Groups with no correct match |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| GCMSprime | 1,000 | 1,000 | 1,000 | 1,000 | 0 | 0 | 0 |
+| MS-DIAL | 1,199 | 989 | 453 | 335 | 151 | 288 | 390 |
+| mzmine GC-EI (Wavelet) | 1,626 | 1,000 | 961 | 715 | 32 | 6 | 597 |
+| GNPS/MSHub | 1,414 | 928 | 788 | 659 | 140 | 0 | 342 |
+| xcms + CAMERA (multisample) | 4,167 | 698 | 564 | 393 | 59 | 56 | 3,453 |
+
+MS-DIAL detected all 1,000 true compounds in individual injections, with
+989 represented among the aligned groups. The per-sample CAMERA run
+returned 8,151 pseudospectra without cross-sample IDs. In multisample
+mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at
+least four detected ions in one or more samples, and 714 had a correct
+compound match. The plots use the per-sample CAMERA result, which had
+the higher occurrence F1 (0.899 versus 0.389). [Group
+summary](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv)
+· [Individual groups and verified
+compounds](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv)
 
 [![Time per sample, sensitivity and precision across seven GC–MS
 workflows](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png)](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html)
-
-For each correctly matched peak we calculated the absolute difference
-between estimated and true area as a percentage of its true area.
-Brackets give the 25th and 75th percentiles across those peaks.
 
 All seven workflows received the same CDFs. The time for each is one
 full run divided by 16, including required input conversion and native
@@ -385,6 +407,20 @@ component count. The raw-data results above measure performance with
 each method’s data-only initialisation.
 
 ### Covering a full chromatogram
+
+Ron Wehrens and colleagues’ R package **alsace** fits multiset MCR in
+overlapping windows and can align peaks across injections by clustering
+corrected retention times within each fitted spectral component. The
+analyst chooses the component count for the local fit. **osd** accepts
+one time-by-ion matrix. Its ICA-OSD, ICR and MCR methods take a
+component count, and direct OSD takes a supplied elution profile. We
+have no measured runtime or recovery figure for either package on the
+full 16-chromatogram batch. [alsace
+vignette](https://rdrr.io/bioc/alsace/f/inst/doc/alsace.pdf) · [alsace
+peak
+alignment](https://rdrr.io/github/rwehrens/alsace/man/getPeakTable.html)
+· [osd
+manual](https://cran.r-project.org/web/packages/osd/refman/osd.html)
 
 A 10,000-scan chromatogram takes **133 windows** of 150 scans at a
 stride of 75, placing the last window flush with the chromatogram end.

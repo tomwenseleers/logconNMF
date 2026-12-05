@@ -449,7 +449,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">20.74 [14.34, 33.82]</td>
 </tr>
 <tr>
-<td>xcms + CAMERA</td>
+<td>xcms + CAMERA (per sample)</td>
 <td align="right">4.22</td>
 <td align="right">—</td>
 <td align="right">998</td>
@@ -458,6 +458,17 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <td align="right">739</td>
 <td align="right">31 / 80</td>
 <td align="right">29.70 [23.15, 38.41]</td>
+</tr>
+<tr>
+<td>xcms + CAMERA (multisample)</td>
+<td align="right">9.78</td>
+<td align="right">4,167 (1,904 with calls)</td>
+<td align="right">698</td>
+<td align="right">4,682 (58.5%)</td>
+<td align="right">11,401</td>
+<td align="right">3,318</td>
+<td align="right">18 / 80</td>
+<td align="right">50.87 [40.10, 61.17]</td>
 </tr>
 <tr>
 <td>MSHub</td>
@@ -472,9 +483,87 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 </tbody>
 </table>
-<p>A compound counts as recovered if it matched correctly in at least one sample. MS-DIAL detected all 1,000 compounds in the individual injections. Of its 1,199 aligned groups, 809 contained a correctly matched peak and together represented 989 distinct compounds. The other 390 groups had no correct match. With the full-range Wavelet settings supplied by its authors, mzmine recovered all 1,000 compounds in 1,626 aligned groups, of which 1,029 contained a correctly matched peak and 597 had none.</p>
+<p>A compound counts as recovered if it matched in at least one injection. Area errors are absolute percentage errors among correctly matched peaks. Brackets give their 25th and 75th percentiles.</p>
+<div class="section level4">
+<h4 id="cross-sample-compound-grouping">Cross-sample compound grouping<a class="anchor" aria-label="anchor" href="#cross-sample-compound-grouping"></a>
+</h4>
+<p>We linked each native group to every true compound with a correct reciprocal match in at least one injection (spectral cosine ≥0.70 within ±30 RI). A <strong>one-to-one</strong> pair means that all verified members of the group matched one compound and that compound appeared in no other group. The next column requires all eight true occurrences as well. A <strong>split</strong> counts one compound found in two or more groups. A <strong>mixed group</strong> contains verified peaks from two or more compounds. Unmatched peaks provide no evidence about group identity.</p>
+<table class="table">
+<colgroup>
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+<col width="12%">
+</colgroup>
+<thead><tr>
+<th align="left">Workflow</th>
+<th align="right">Native groups</th>
+<th align="right">True compounds in groups</th>
+<th align="right">One-to-one</th>
+<th align="right">One-to-one, all 8 peaks</th>
+<th align="right">Split compounds</th>
+<th align="right">Mixed groups</th>
+<th align="right">Groups with no correct match</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left">GCMSprime</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">1,000</td>
+<td align="right">0</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td align="left">MS-DIAL</td>
+<td align="right">1,199</td>
+<td align="right">989</td>
+<td align="right">453</td>
+<td align="right">335</td>
+<td align="right">151</td>
+<td align="right">288</td>
+<td align="right">390</td>
+</tr>
+<tr>
+<td align="left">mzmine GC-EI (Wavelet)</td>
+<td align="right">1,626</td>
+<td align="right">1,000</td>
+<td align="right">961</td>
+<td align="right">715</td>
+<td align="right">32</td>
+<td align="right">6</td>
+<td align="right">597</td>
+</tr>
+<tr>
+<td align="left">GNPS/MSHub</td>
+<td align="right">1,414</td>
+<td align="right">928</td>
+<td align="right">788</td>
+<td align="right">659</td>
+<td align="right">140</td>
+<td align="right">0</td>
+<td align="right">342</td>
+</tr>
+<tr>
+<td align="left">xcms + CAMERA (multisample)</td>
+<td align="right">4,167</td>
+<td align="right">698</td>
+<td align="right">564</td>
+<td align="right">393</td>
+<td align="right">59</td>
+<td align="right">56</td>
+<td align="right">3,453</td>
+</tr>
+</tbody>
+</table>
+<p>MS-DIAL detected all 1,000 true compounds in individual injections, with 989 represented among the aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra without cross-sample IDs. In multisample mode, CAMERA formed 4,167 native pseudospectra. Of those, 1,904 had at least four detected ions in one or more samples, and 714 had a correct compound match. The plots use the per-sample CAMERA result, which had the higher occurrence F1 (0.899 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual groups and verified compounds</a></p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision across seven GC–MS workflows"></a></p>
-<p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-accuracy.png"><img src="reference/figures/simultaneous-benchmark-spectral-accuracy.png" alt="Accuracy of recovered shared spectra"></a></p>
@@ -484,6 +573,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <p><a href="reference/figures/simultaneous-benchmark-elution-profiles.png"><img src="reference/figures/simultaneous-benchmark-elution-profiles.png" alt="EMG and shark-fin acid profiles in all 16 samples"></a></p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link">Benchmark methods, scoring, timings and reproduction code</a>.</p>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
