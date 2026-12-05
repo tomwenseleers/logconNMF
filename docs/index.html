@@ -365,7 +365,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </h3>
 <p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000 scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per injection. Each of the <strong>1,000 compounds</strong> occurred in eight randomly chosen samples, giving <strong>8,000 peaks</strong> in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.</p>
 <p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>29.03 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>6.77 GiB</strong> of sampled process-tree working memory.</p>
-<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For mzmine, the estimated rank is the number of aligned feature groups in its quantification table before library matching. A dash in the rank column denotes an unreported estimate.</p>
+<p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL and mzmine, estimated rank counts all feature groups reported by the respective aligner before library matching. A dash in the rank column denotes an unreported estimate.</p>
 <p>Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was <strong>150</strong>, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs. 1–2</a></p>
 <p>Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. <a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et al.</a></p>
 <p>PARADISe’s default upper rank is eight per retention window and can be increased. Our recovered rank of 1,000 across the full batch is 125 times that local default. <a href="https://doi.org/10.17504/protocols.io.261ge5r3wg47/v1" class="external-link">PARADISe protocol, §12.1</a></p>
@@ -407,8 +407,8 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <tr>
 <td>MS-DIAL</td>
 <td align="right">13.39</td>
-<td align="right">—</td>
-<td align="right">1,000</td>
+<td align="right">1,199 (aligned groups)</td>
+<td align="right">1,000 (989 aligned)</td>
 <td align="right">7,728 (96.6%)</td>
 <td align="right">2,168</td>
 <td align="right">272</td>
@@ -472,7 +472,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 </tbody>
 </table>
-<p>A compound counts as recovered if it matched correctly in at least one sample. With the full-range Wavelet settings supplied by the mzmine authors and GC alignment across the 16 injections, mzmine recovered all 1,000 compounds in 1,626 aligned groups. Of these groups, 1,029 contained a correctly matched peak and 597 had none.</p>
+<p>A compound counts as recovered if it matched correctly in at least one sample. MS-DIAL detected all 1,000 compounds in the individual injections. Of its 1,199 aligned groups, 809 contained a correctly matched peak and together represented 989 distinct compounds. The other 390 groups had no correct match. With the full-range Wavelet settings supplied by its authors, mzmine recovered all 1,000 compounds in 1,626 aligned groups, of which 1,029 contained a correctly matched peak and 597 had none.</p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision across seven GC–MS workflows"></a></p>
 <p>For each correctly matched peak we calculated the absolute difference between estimated and true area as a percentage of its true area. Brackets give the 25th and 75th percentiles across those peaks.</p>
 <p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
