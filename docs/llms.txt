@@ -443,16 +443,17 @@ times that local default. [PARADISe protocol,
 | xcms + CAMERA (per sample) | 4.22 | — | 998 | 7,261 (90.8%) | 890 | 739 | 31 / 80 | 29.70 \[23.15, 38.41\] |
 | xcms + CAMERA (multisample) | 9.78 | 4,167 (1,904 with calls) | 698 | 4,682 (58.5%) | 11,401 | 3,318 | 18 / 80 | 50.87 \[40.10, 61.17\] |
 | MSHub | 15.05 | 1,414 | 928 | 7,179 (89.7%) | 12,184 | 821 | 50 / 80 | 15.42 \[5.96, 35.47\] |
-| alsace (windowed MCR-ALS) | 207.74 | 2,339 (aligned groups) | 953 | 7,456 (93.2%) | 12,201 | 544 | 70 / 80 | 25.70 \[17.81, 40.29\] |
+| alsace (unimodal windowed MCR-ALS) | 182.63 | 1,506 (aligned groups) | 973 | 7,732 (96.7%) | 4,361 | 268 | 74 / 80 | 16.81 \[12.81, 21.72\] |
 
 Ron Wehrens and colleagues’ **alsace** fits multiset multivariate curve
-resolution by alternating least squares (MCR-ALS), with nonnegative
-spectra shared across samples and nonnegative elution profiles fitted
-separately in each sample. Its `doALS()` switches off unimodality
-(`uniC = FALSE`), so a fitted profile can contain several peaks. For
-this benchmark we selected the ranks of 133 overlapping windows from the
-ion data, then aligned the called peaks across samples. [alsace fitting
-code](https://github.com/bioc/alsace/blob/d0e09b283da2b4869d5d6e6801399676246bc5bc/R/doALS.R)
+resolution by alternating least squares (MCR-ALS). We fitted a shared
+nonnegative spectrum for each local component and a separate unimodal
+elution profile in each injection using `ALS::als(uniC = TRUE)`. We
+joined reciprocal spectral matches across neighbouring windows, allowing
+retention time to drift between injections. When two windows assigned an
+injection conflicting peak apices, we kept the higher fitted total-ion
+peak. [Benchmark
+recipe](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R)
 
 A compound counts as recovered if it matched in at least one injection.
 Area errors are absolute percentage errors among correctly matched
@@ -476,11 +477,12 @@ provide no evidence about group identity.
 | mzmine GC-EI (Wavelet) | 1,626 | 1,000 | 961 | 715 | 32 | 6 | 597 |
 | GNPS/MSHub | 1,414 | 928 | 788 | 659 | 140 | 0 | 342 |
 | xcms + CAMERA (multisample) | 4,167 | 698 | 564 | 393 | 59 | 56 | 3,453 |
-| alsace (windowed MCR-ALS) | 2,339 | 953 | 701 | 670 | 252 | 0 | 1,073 |
+| alsace (unimodal windowed MCR-ALS) | 1,506 | 973 | 907 | 895 | 56 | 5 | 467 |
 
-Of the 252 true compounds that alsace split across aligned groups, 231
-had verified matches in more than one window. MS-DIAL detected all 1,000
-true compounds in individual injections, with 989 represented among the
+The windowed alsace fit placed 907 true compounds in one-to-one groups,
+split 56 compounds across groups and produced five groups with verified
+matches to different compounds. MS-DIAL detected all 1,000 true
+compounds in individual injections, with 989 represented among the
 aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra
 without cross-sample IDs. In multisample mode, CAMERA formed 4,167
 native pseudospectra. Of those, 1,904 had at least four detected ions in
@@ -511,10 +513,10 @@ profiles](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-
 [![Shark-fin acid elution
 profiles](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png)](https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png)
 
-For alsace the solid curves are the fitted concentration profiles of the
-local spectral components, scaled to total-ion counts. A component can
-contribute more than one peak within a window. The reported area for
-each peak uses its height and full width at half maximum.
+For alsace the solid curves show the unimodal concentration profile for
+the retained peak in each injection, scaled to total-ion counts. Its
+reported peak area uses the fitted height and full width at half
+maximum.
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
 area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
