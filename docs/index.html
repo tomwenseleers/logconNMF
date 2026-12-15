@@ -45,10 +45,20 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
 <li><a class="dropdown-item" href="articles/estimate-psf.html">Estimate PSFs</a></li>
-    <li><a class="dropdown-item" href="articles/log-concave-nmf.html">Sparse log-concave NMF with automatic best rank tuning</a></li>
-    <li><a class="dropdown-item" href="articles/simultaneous-nmf.html">Simultaneous log-concave NMF for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="articles/log-concave-nmf.html">Single-sample log-concave NMF</a></li>
+    <li><a class="dropdown-item" href="articles/simultaneous-nmf.html">Multi-sample simultaneous log-concave NMF</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-applications" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Applications</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-applications">
+<li><a class="dropdown-item" href="articles/log-concave-nmf.html">GC–MS deconvolution (single sample)</a></li>
+    <li><a class="dropdown-item" href="articles/simultaneous-nmf.html">GC–MS multisample batches</a></li>
+    <li><a class="dropdown-item" href="articles/calcium-imaging.html">Two-photon calcium imaging</a></li>
+    <li><a class="dropdown-item" href="articles/hplc-dad.html">HPLC-DAD UV-Vis spectroscopy</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="articles/benchmarks.html">Benchmarks</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/algorithm.html">Algorithm &amp; theory</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -88,7 +98,41 @@ R · Grouped L0 discovery · Penalised likelihood · Flexible multisample sharin
 <p><img class="l0-hero-logo" src="logo-dark.svg" alt="logconNMF hex logo with log-concave profiles and corresponding spectra" width="240" height="280"></p>
 </div>
 <div class="l0-stat-grid">
-<p><a href="reference/logconNMF.html"><strong>Automatic rank selection</strong><span>Score additions, deletions and fusions by penalised likelihood to obtain the most parsimonious rank</span></a> <a href="articles/algorithm.html#log-concave-profiles"><strong>Hard log-concavity</strong><span>Component- and sample-specific chromatographic profiles</span></a> <a href="articles/log-concave-nmf.html"><strong>Flexible noise families</strong><span>Gaussian, Poisson, quasi-Poisson, Negative Binomial and Gamma models</span></a></p>
+<p><a href="reference/logconNMF.html"><strong>Automatic rank selection</strong><span>Score additions, deletions and fusions by penalised likelihood to obtain the most parsimonious rank</span></a> <a href="articles/algorithm.html#log-concave-profiles"><strong>Hard log-concavity</strong><span>Component- and sample-specific asymmetric, tailed or bi-exponential profiles</span></a> <a href="articles/log-concave-nmf.html"><strong>Flexible noise families</strong><span>Gaussian, Poisson, quasi-Poisson, Negative Binomial and Gamma models</span></a></p>
+</div>
+<div class="section level2">
+<h2 id="applications-across-ordered-multichannel-data">Applications across ordered multichannel data<a class="anchor" aria-label="anchor" href="#applications-across-ordered-multichannel-data"></a>
+</h2>
+<p>Whenever an ordered signal is an additive mixture of nonnegative, single-peaked events plus a smooth baseline, <code><a href="reference/logconNMF.html">logconNMF()</a></code> recovers the number of components, their individual log-concave waveforms, their channel loadings and the smooth background under the appropriate noise likelihood:</p>
+<div class="l0-feature-grid">
+<div>
+<span class="l0-feature-number">01 · GC–MS</span>
+<h4>
+<a href="articles/log-concave-nmf.html">Single &amp; multisample GC–MS</a>
+</h4>
+<p>
+Separate co-eluting volatiles and broad shark-fin acids across 500+ mass channels (quasi-Poisson counts). Simultaneous multisample fits recover rank 1,000 across 16 full chromatograms (8,000 / 8,000 peaks, 0 false positives) without trilinearity.
+</p>
+</div>
+<div>
+<span class="l0-feature-number">02 · NEUROSCIENCE</span>
+<h4>
+<a href="articles/calcium-imaging.html">Two-photon calcium imaging</a>
+</h4>
+<p>
+Bi-exponential calcium transients are strictly log-concave for any rise and decay constants. Under Poisson photon-count noise, <code><a href="reference/logconNMF.html">logconNMF()</a></code> separates fast and slow overlapping neural events, spatial footprints and photobleaching baselines (8 / 8 events in 0.6 s, cosine &gt; 0.99).
+</p>
+</div>
+<div>
+<span class="l0-feature-number">03 · CHEMOMETRICS</span>
+<h4>
+<a href="articles/hplc-dad.html">HPLC-DAD UV-Vis spectroscopy</a>
+</h4>
+<p>
+By Prékopa’s theorem, tailed EMG chromatographic peaks are strictly log-concave. Under Gaussian absorbance noise, <code><a href="reference/logconNMF.html">logconNMF()</a></code> resolves co-eluting analytes, continuous multi-band UV-Vis spectra and solvent-gradient baselines (6 / 6 analytes in 1.4 s, cosine &gt; 0.999).
+</p>
+</div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="nonnegative-matrix-and-tensor-factorisation-to-separate-overlapping-peaks">Nonnegative matrix and tensor factorisation to separate overlapping peaks<a class="anchor" aria-label="anchor" href="#nonnegative-matrix-and-tensor-factorisation-to-separate-overlapping-peaks"></a>
@@ -364,7 +408,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <h3 id="automatic-rank-recovery-on-full-chromatograms">Automatic rank recovery on full chromatograms<a class="anchor" aria-label="anchor" href="#automatic-rank-recovery-on-full-chromatograms"></a>
 </h3>
 <p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000 scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per injection. Each of the <strong>1,000 compounds</strong> occurred in eight randomly chosen samples, giving <strong>8,000 peaks</strong> in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.</p>
-<p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>29.03 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>6.77 GiB</strong> of sampled process-tree working memory.</p>
+<p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>28.38 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>6.55 GiB</strong> of sampled process-tree working memory.</p>
 <p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.</p>
 <p>Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was <strong>150</strong>, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs. 1–2</a></p>
 <p>Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. <a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et al.</a></p>
@@ -395,14 +439,14 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <tbody>
 <tr>
 <td>GCMSprime</td>
-<td align="right">29.03</td>
+<td align="right">28.38</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.095 [0.041, 0.197]</td>
+<td align="right">0.096 [0.041, 0.197]</td>
 </tr>
 <tr>
 <td>MS-DIAL</td>
@@ -594,7 +638,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" alt="EMG elution profiles"></a></p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" alt="Shark-fin acid elution profiles"></a></p>
 <p>For alsace the solid curves show the unimodal concentration profile for the retained peak in each injection, scaled to total-ion counts. Its reported peak area uses the fitted height and full width at half maximum.</p>
-</details><p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999982</strong>.</p>
+</details><p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.096% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999983</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-accuracy.png"><img src="reference/figures/simultaneous-benchmark-spectral-accuracy.png" alt="Accuracy of recovered shared spectra"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-sparsity.png"><img src="reference/figures/simultaneous-benchmark-spectral-sparsity.png" alt="Recovery of ions within each spectrum"></a></p>
@@ -615,7 +659,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <div class="section level3">
 <h3 id="single-sample-and-multiset-mcr-window-benchmarks">Single-sample and multiset MCR window benchmarks<a class="anchor" aria-label="anchor" href="#single-sample-and-multiset-mcr-window-benchmarks"></a>
 </h3>
-<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99% [1.09%, 3.82%]. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and gave a median absolute area error of 0.160% [0.078%, 0.408%]. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window">Window results, figure and R examples</a></p>
+<p>The same shark-fin acid illustrates what fitting related samples together can resolve. Given the interior rank, Tauler’s MCR-ALS 2.0 toolbox recovered all eight compounds in sample 002, but assigned 211% of the true area to its acid peak. The joint fit recovered all 120 interior occurrences across 16 samples with a median absolute area error of 1.99% [1.09%, 3.82%]. The calibrated GCMSprime fit selected 19 factors including neighbouring tails, recovered all 120 interior occurrences with zero unassigned calls, and gave a median absolute area error of 0.160% [0.078%, 0.408%]. The R interface also benchmarks nonnegative CANDECOMP/PARAFAC (CP), two names for the same decomposition, and flexible PARAFAC2. <a href="articles/benchmarks.html#mcr-window">Window results, figure and R examples</a></p>
 </div>
 <div class="section level3">
 <h3 id="id_100-sample-scalability-benchmark">100-sample scalability benchmark<a class="anchor" aria-label="anchor" href="#id_100-sample-scalability-benchmark"></a>
@@ -651,9 +695,19 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <td align="left">
 <a href="articles/simultaneous-nmf.html">Simultaneous log-concave NMF</a> with <code><a href="reference/logconNMF.html">logconNMF()</a></code>. Each sample retains its own scan grid, peak shapes and areas. Components may be absent from individual samples.</td>
 </tr>
+<tr>
+<td align="left">Deconvolve neural calcium transients and spatial footprints</td>
+<td align="left">
+<a href="articles/calcium-imaging.html">Two-photon calcium imaging</a> recovers overlapping fast and slow bi-exponential transients, spatial footprints and photobleaching baselines.</td>
+</tr>
+<tr>
+<td align="left">Separate co-eluting UV-Vis peaks with gradient drift</td>
+<td align="left">
+<a href="articles/hplc-dad.html">HPLC-DAD UV-Vis spectroscopy</a> resolves tailed EMG peaks, continuous multi-band absorbance spectra and solvent-gradient baselines under Gaussian noise.</td>
+</tr>
 </tbody>
 </table>
-<p>For a known and common PSF, <a href="https://tomwenseleers.github.io/L0glm/articles/deconvolution.html" class="external-link">L0glm</a> fits the sparse convolution model directly. <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> uses logconNMF for chromatogram files, retention-index calibration and library search. The <a href="articles/algorithm.html">algorithm and theory</a> give the objectives, shape constraints and mathematical pseudocode.</p>
+<p>For a known and common PSF, <a href="https://tomwenseleers.github.io/L0glm/articles/deconvolution.html" class="external-link">L0glm</a> fits the sparse convolution model directly. <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> uses logconNMF for chromatogram files, retention-index calibration and library search. For general unconstrained or sparse low-rank exponential-family factorisations, see <a href="https://tomwenseleers.github.io/bestrankGMF/" class="external-link">bestrankGMF</a>, <a href="https://tomwenseleers.github.io/bestrankGTF/" class="external-link">bestrankGTF</a> and <a href="https://tomwenseleers.github.io/bestrankGRDA/" class="external-link">bestrankGRDA</a>. The <a href="articles/algorithm.html">algorithm and theory</a> give the objectives, shape constraints and mathematical pseudocode.</p>
 </div>
 <div class="section level2">
 <h2 id="selected-literature">Selected literature<a class="anchor" aria-label="anchor" href="#selected-literature"></a>
@@ -717,7 +771,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in logconNMF is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</em>. R package version 0.1.0.9000, <a href="https://tomwenseleers.github.io/logconNMF/" class="uri">https://tomwenseleers.github.io/logconNMF/</a>.</p>
+<p>Wenseleers T, Vanderaa C (2026). <em>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</em>. R package version 0.1.0.9017, <a href="https://tomwenseleers.github.io/logconNMF/" class="uri">https://tomwenseleers.github.io/logconNMF/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
 </div>
 <div class="section level2">

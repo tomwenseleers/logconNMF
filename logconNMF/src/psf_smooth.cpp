@@ -39,8 +39,8 @@ List logconc_quadratic_cpp(NumericVector target,NumericVector weights,double smo
       stop("Finite working targets and positive weights are required.");
     wsum+=weights[i];
   }
-  std::vector<double> w(n),v(n),rhs(n),z(n),last(n),u(q),dual(q,0),uold(q),
-    diag(n),sub1(n,0),sub2(n,0),ld(n),l1(n),l2(n),forward(n),box(n),box_dual(n,0);
+  std::vector<double> w(n),v(n),rhs(n),z(n),u(q),dual(q,0),uold(q),
+    diag(n),sub1(n,0),sub2(n,0),ld(n),inv_ld(n),l1(n),l2(n),forward(n),box(n),box_dual(n,0);
   const double rho=1,penalty=smooth+rho;
   for(int i=0;i<n;++i) {
     w[i]=weights[i]*n/wsum;v[i]=target[i];
@@ -52,22 +52,24 @@ List logconc_quadratic_cpp(NumericVector target,NumericVector weights,double smo
     u[j]=std::min(0.,v[j]-2*v[j+1]+v[j+2]);
   }
   for(int i=0;i<n;++i) {
-    l2[i]=i>=2?sub2[i]/ld[i-2]:0;
-    l1[i]=i>=1?(sub1[i]-(i>=2?l2[i]*l1[i-1]:0))/ld[i-1]:0;
+    l2[i]=i>=2?sub2[i]*inv_ld[i-2]:0;
+    l1[i]=i>=1?(sub1[i]-(i>=2?l2[i]*l1[i-1]:0))*inv_ld[i-1]:0;
     ld[i]=std::sqrt(diag[i]-l1[i]*l1[i]-l2[i]*l2[i]);
     if(!std::isfinite(ld[i])||ld[i]<=0)stop("Smoothing factorization failed.");
+    inv_ld[i]=1.0/ld[i];
   }
+  std::vector<double> wv(n);
+  for(int i=0;i<n;++i)wv[i]=w[i]*v[i];
   int iteration=0;double primal=0,residual=0;
   for(;iteration<maxit;++iteration) {
-    last=z;uold=u;
-    for(int i=0;i<n;++i)rhs[i]=w[i]*v[i]+rho*(box[i]-box_dual[i]);
+    for(int i=0;i<n;++i)rhs[i]=wv[i]+rho*(box[i]-box_dual[i]);
     for(int j=0;j<q;++j) {
       const double a=rho*(u[j]-dual[j]);rhs[j]+=a;rhs[j+1]-=2*a;rhs[j+2]+=a;
     }
     for(int i=0;i<n;++i)forward[i]=(rhs[i]-(i?l1[i]*forward[i-1]:0)-
-      (i>=2?l2[i]*forward[i-2]:0))/ld[i];
+      (i>=2?l2[i]*forward[i-2]:0))*inv_ld[i];
     for(int i=n-1;i>=0;--i)z[i]=(forward[i]-(i+1<n?l1[i+1]*z[i+1]:0)-
-      (i+2<n?l2[i+2]*z[i+2]:0))/ld[i];
+      (i+2<n?l2[i+2]*z[i+2]:0))*inv_ld[i];
     primal=0;residual=0;
     for(int i=0;i<n;++i) {
       const double old=box[i];box[i]=std::max(-600.,z[i]+box_dual[i]);
@@ -75,9 +77,9 @@ List logconc_quadratic_cpp(NumericVector target,NumericVector weights,double smo
       residual=std::max(residual,rho*std::abs(box[i]-old));
     }
     for(int j=0;j<q;++j) {
-      const double d=z[j]-2*z[j+1]+z[j+2];u[j]=std::min(0.,d+dual[j]);
+      const double d=z[j]-2*z[j+1]+z[j+2];const double old_u=u[j];u[j]=std::min(0.,d+dual[j]);
       dual[j]+=d-u[j];primal=std::max(primal,std::abs(d-u[j]));
-      residual=std::max(residual,rho*std::abs(u[j]-uold[j]));
+      residual=std::max(residual,rho*std::abs(u[j]-old_u));
     }
     if(primal<tol&&residual<tol){++iteration;break;}
     if(iteration%100==0)checkUserInterrupt();
@@ -107,14 +109,48 @@ List logconc_profile_cpp(NumericMatrix y,NumericMatrix mean,NumericVector profil
   auto shape=[&](int j){return theta[theta.size()==1?0:j];};
   NumericVector h=clone(profile),eta(n),information(n),target(n);
   for(int i=0;i<n;++i)if(!std::isfinite(h[i])||h[i]<=0)stop("A profile needs positive finite support.");
-  for(int j=0;j<m;++j)if(!std::isfinite(spectrum[j])||spectrum[j]<0)stop("Spectra must be nonnegative.");
-  auto objective=[&](const NumericVector& value) {
-    long double total=0;
+  std::vector<int> active;
+  for(int j=0;j<m;++j) {
+    if(!std::isfinite(spectrum[j])||spectrum[j]<0)stop("Spectra must be nonnegative.");
+    if(spectrum[j]>0)active.push_back(j);
+  }
+  const int na=(int)active.size();
+  // Precompute active-channel rest, y, w in contiguous channel-major layout;
+  // zero-spectrum channels contribute a constant offset to the objective.
+  std::vector<double> rest_act((size_t)n*na), y_act((size_t)n*na), w_act((size_t)n*na);
+  std::vector<double> sp_act(na), phi_act(na), th_act(na);
+  for(int a=0;a<na;++a) {
+    const int j=active[a];
+    sp_act[a]=spectrum[j];phi_act[a]=dispersion(j);th_act[a]=shape(j);
+    const size_t off=(size_t)n*a;
     for(int i=0;i<n;++i) {
-      for(int j=0;j<m;++j)if(weight(i,j)>0) {
-        const double mu=std::max(0.,mean(i,j)-profile[i]*spectrum[j])+value[i]*spectrum[j];
-        total+=weight(i,j)*L0glmScalar::terms(y(i,j),mu,family,dispersion(j),shape(j),censor).loss;
+      y_act[off+i]=y(i,j);
+      w_act[off+i]=weight(i,j);
+      rest_act[off+i]=std::max(0.,mean(i,j)-profile[i]*sp_act[a]);
+    }
+  }
+  long double const_loss=0;
+  for(int j=0;j<m;++j)if(spectrum[j]==0) {
+    const double pj=dispersion(j), tj=shape(j);
+    for(int i=0;i<n;++i) {
+      const double wij=weight(i,j);
+      if(wij>0)const_loss+=wij*L0glmScalar::terms(y(i,j),mean(i,j),family,pj,tj,censor).loss;
+    }
+  }
+  auto objective=[&](const NumericVector& value) {
+    long double total=const_loss;
+    for(int a=0;a<na;++a) {
+      const double sa=sp_act[a], pa=phi_act[a], ta=th_act[a];
+      const size_t off=(size_t)n*a;
+      for(int i=0;i<n;++i) {
+        const double wij=w_act[off+i];
+        if(wij>0) {
+          const double mu=rest_act[off+i]+value[i]*sa;
+          total+=wij*L0glmScalar::terms(y_act[off+i],mu,family,pa,ta,censor).loss;
+        }
       }
+    }
+    for(int i=0;i<n;++i) {
       const double a=ridge[ridge.size()==1?0:i],b=prior[prior.size()==1?0:i];
       total+=.5*a*(value[i]-b)*(value[i]-b);
     }
@@ -125,18 +161,27 @@ List logconc_profile_cpp(NumericMatrix y,NumericMatrix mean,NumericVector profil
   for(;iteration<maxit;++iteration) {
     double maximum=0;
     NumericVector gradient(n);
-    for(int i=0;i<n;++i) {
-      eta[i]=std::log(h[i]);long double g=0,I=0;
-      for(int j=0;j<m;++j)if(weight(i,j)>0&&spectrum[j]>0) {
-        const double a=h[i]*spectrum[j];
-        const double mu=std::max(0.,mean(i,j)-profile[i]*spectrum[j])+a;
-        const auto d=L0glmScalar::derivatives(y(i,j),std::max(mu,L0glmScalar::tiny),
-          family,dispersion(j),shape(j),censor);
-        g+=weight(i,j)*a*d.gradient;I+=weight(i,j)*a*a*d.information;
+    std::vector<long double> g_acc(n,0.0L), I_acc(n,0.0L);
+    for(int a=0;a<na;++a) {
+      const double sa=sp_act[a], pa=phi_act[a], ta=th_act[a];
+      const size_t off=(size_t)n*a;
+      for(int i=0;i<n;++i) {
+        const double wij=w_act[off+i];
+        if(wij>0) {
+          const double sig=h[i]*sa;
+          const double mu=rest_act[off+i]+sig;
+          const auto d=L0glmScalar::derivatives(y_act[off+i],std::max(mu,L0glmScalar::tiny),
+            family,pa,ta,censor);
+          g_acc[i]+=wij*sig*d.gradient;
+          I_acc[i]+=wij*sig*sig*d.information;
+        }
       }
+    }
+    for(int i=0;i<n;++i) {
+      eta[i]=std::log(h[i]);
       const double a=ridge[ridge.size()==1?0:i],b=prior[prior.size()==1?0:i];
-      gradient[i]=(double)g+a*h[i]*(h[i]-b);
-      information[i]=(double)I+a*h[i]*h[i];maximum=std::max(maximum,information[i]);
+      gradient[i]=(double)g_acc[i]+a*h[i]*(h[i]-b);
+      information[i]=(double)I_acc[i]+a*h[i]*h[i];maximum=std::max(maximum,information[i]);
     }
     if(!(maximum>0))break;
     for(int i=0;i<n;++i) {

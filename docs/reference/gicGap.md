@@ -76,7 +76,7 @@ data.frame(true_rank = ncol(H), estimated_rank = fit$rank, rank_exact = fit$rank
 #>   true_rank estimated_rank rank_exact
 #> 1         2              2       TRUE
 round(c(default = gap$fitted_gic, truth_initialised = gap$reference_gic), 3)
-#>           default truth_initialised
-#>          1003.461          1003.461
+#>           default truth_initialised 
+#>          1003.461          1003.461 
 plot(gap, type = "GIC", main = "Two simulated peaks with a constant background")
 ```

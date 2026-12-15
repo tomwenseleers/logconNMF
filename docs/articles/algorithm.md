@@ -12,14 +12,35 @@ retained component to have its own shape, and the simultaneous model can
 share loadings across samples. Each stage uses the observation
 likelihood and a criterion for model size.
 
-This article follows the three tutorials: [PSF
+This article documents the exact statistical objectives, coordinate
+conventions, initialization stages, shape-constrained updates and
+rank-selection acceptance rules implemented in `logconNMF`. It
+accompanies the [PSF
 estimation](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.md),
-[single-sample
-factorization](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
-and [simultaneous multisample
-factorization](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md).
-It specifies the actual objectives, coordinate conventions,
-initialization and acceptance rules.
+[single-sample](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
+and
+[multi-sample](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md)
+tutorials as well as the
+[Benchmarks](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.md)
+and non-chromatographic
+[calcium-imaging](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.md)
+and
+[HPLC-DAD](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md)
+applications.
+
+### Solver overview: conditional count vs general identity-link paths
+
+[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
+dispatches automatically between two exact original-channel solvers
+depending on the noise family, weights, exposure and offset:
+
+| Aspect | Conditional count solver (default for counts) | General identity-link solver |
+|:---|:---|:---|
+| **Applicable models** | Identity-link `poisson` and `quasipoisson` with unit weights/exposure and zero offset | All 7 families (`gaussian`, `poisson`, `quasipoisson`, `nb`, `nb1`, `gammaCensored`, `gammaScale`), arbitrary weights, exposures and offsets |
+| **Effective selection dimension d\_{\rm sel}** | \sum\_{k=1}^K(\\p_k\\\_0-1)+\sum\_{s,k}d(h\_{s\cdot k}) (free positive spectral ions plus log-concave face dimensions; plus d\_\nu in reported IC) | mK + d\_\nu (single sample) or (m-1)G + L + d\_\nu (simultaneous) |
+| **GIC penalty scale \lambda\_{\rm eff}** | \kappa\log(p)\log\log(n) (single sample: PSF width p, scan count n; joint: p=n=\sum_s n_s) | Same \kappa\log(p)\log\log(n) scale |
+| **Storage & parallelism** | Tiled disk-backed observations/means + OpenMP across samples and ion stripes | In-memory (single) or disk-backed 32-channel block reads (simultaneous) + OpenMP |
+| **Profile update kernel** | Per-scan conditional Poisson root + information-weighted concave-cone projection | Chain-rule log-height quadratic with exact O(q) tridiagonal \mathrm{LDL}^\top active-set solver |
 
 ## Sparse spectra and log-concave profiles for count data
 
@@ -46,7 +67,8 @@ A single-scan support contributes one dimension and an absent profile
 contributes zero. This is the dimension of the fitted face of the
 log-concavity cone, conditional on support and knots. Searching over
 their locations adds selection uncertainty. The working GIC uses
-\lambda\_{\rm eff}=\kappa\log(p)\log\log(n). For a joint fit use
+\lambda\_{\rm eff}=\kappa\log(p)\log\log(n). For a single-sample fit, p
+is the PSF dictionary width and n is the scan count; for a joint fit,
 p=n=\sum_s n_s. The temporal information factor \kappa equals one for
 independent residuals. Backgrounds are estimated on a fixed basis and
 remain unpenalized. The fitted noise parameters add a constant charge to
@@ -159,6 +181,8 @@ and degrees of freedom. These searches establish the best criterion
 among the candidates examined. A fitted rank can still depend on which
 dictionaries contain distinguishable spectra.
 
+### Four-stage conditional count workflow
+
 1.  **Form a spectral dictionary.** Calibrate the PSF, form its banded
     design and fit a nonnegative grouped L0 regression across channels.
     For a single sample the independent log-concave fit supplies local
@@ -241,11 +265,11 @@ specification give the same objective differences.
 The blind fit converged to a solution very close to the simulated ground
 truth. It recovered **all 1,000 compounds and all 8,000 peak
 occurrences**, with a median elution-profile cosine of **0.999994** and
-a median absolute relative area error of **0.095%**. GIC showed smooth,
+a median absolute relative area error of **0.096%**. GIC showed smooth,
 monotonic descent over eight sweeps. Its final value differed by only
 **0.19%** from that of a fit initialised with the true elution profiles
 and run for the same eight sweeps. [Full-chromatogram
-benchmark](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#convergence-behaviour)
+benchmark](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#convergence-behaviour)
 
 When simulation profiles and shared identities are available,
 `truth.profiles` starts a second fit from those profiles. Both starts
@@ -638,10 +662,19 @@ On a regular grid, the shape constraint is H\_{ir}^2\geq
 H\_{i-1,r}H\_{i+1,r} at interior positive ordinates. On an irregular
 grid, successive slopes of \log H\_{\cdot r} in actual time must be
 nonincreasing. Each component has contiguous support. This accommodates
-Gaussian, exponentially modified Gaussian and asymmetric triangular or
-shark-fin-shaped chromatographic profiles. Gaussian and exponential
-profiles are log-concave, and convolution preserves this property
-([Saumard & Wellner, 2014](https://doi.org/10.1214/14-SS107)).
+Gaussian, exponentially modified Gaussian (EMG), bi-exponential
+fluorescence transients, and asymmetric triangular or shark-fin-shaped
+chromatographic profiles. Gaussian and exponential kernels are
+log-concave, and convolution preserves log-concavity by Prékopa’s
+theorem ([Saumard & Wellner, 2014](https://doi.org/10.1214/14-SS107));
+likewise a bi-exponential transient h(u)=e^{-u/\tau_d}-e^{-u/\tau_r}
+(u\>0,\\\tau_d\>\tau_r\>0) satisfies (\log h)''(u)=-\Delta^2 e^{-\Delta
+u}/(1-e^{-\Delta u})^2\<0 for \Delta=\tau_r^{-1}-\tau_d^{-1}\>0 (see the
+[two-photon calcium
+imaging](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.md)
+and
+[HPLC-DAD](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md)
+applications).
 
 Log-concavity implies unimodality and supplies additional control over
 the rising and falling slopes. It provides stronger shape information
@@ -666,8 +699,14 @@ col}^{\top}+UV^{\top}+O.
 Our model uses the identity link, U=H, V^{\top}=S, and X\_{\rm row}=B,
 B\_{\rm row}^{\top}=A for the smooth background; the column-covariate
 term is omitted. It adds nonnegativity, unit-area log-concave profiles
-and a compound-count penalty to select the rank. This gives a sparse
-log-concave nonnegative GMF with automatic rank selection.
+and a penalized-likelihood rank criterion, yielding a sparse log-concave
+nonnegative GMF with automatic rank selection. For general
+unconstrained, sparse, or nonnegative exponential-family matrix, tensor
+and reduced-rank factorizations without log-concave profile constraints,
+see the companion packages
+[bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/),
+[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) and
+[bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/).
 
 ## Deviance matrix factorization and Bregman NMF
 
@@ -893,16 +932,22 @@ residual checks trigger a rank-revealing QR fallback when needed. The
 quadratic objective and shape constraints define the numerical
 subproblem.
 
-For a piecewise-linear log profile, each row of the interpolation matrix
-has at most two nonzero entries. Its weighted Gram matrix is
-tridiagonal, so natural-order sparse Cholesky and sparse
-slope-constraint products avoid dense arithmetic on structural zeros.
-Successive scoring steps initialize the inequality solver at its
-preceding feasible solution and use a common KKT tolerance.
+For a piecewise-linear log profile on q knots, each row of the
+interpolation matrix has at most two nonzero entries, so its weighted
+Gram matrix G = C^\mathsf{T} W C is symmetric tridiagonal. The native
+C++17 profile solver (`logconcave_profile.cpp`) solves each active-set
+system directly via an exact O(q) tridiagonal \mathrm{LDL}^\top
+factorization with sparse slope-constraint products, avoiding both dense
+arithmetic and general sparse symbolic factorization. Successive scoring
+steps initialize the inequality solver at its preceding feasible
+solution and use a common KKT tolerance.
 
 For a fixed component spectrum, a zero loading makes that channel’s
-contribution constant in the profile update. Native workspaces therefore
-retain its positive-loading channels in their original order. Spectral
+contribution constant in the profile update. Native workspaces pack the
+positive-loading channels into contiguous row-major arrays and evaluate
+inline zero-skipping Poisson/quasi-Poisson change and derivative kernels
+(with thread-safe C++17 digamma/trigamma evaluations for NB1/NB2 and
+hoisted background step vectors B\Delta a during line search). Spectral
 updates and complete model comparisons still use every original channel.
 
 Small joint conditional Poisson spectral and background refits use

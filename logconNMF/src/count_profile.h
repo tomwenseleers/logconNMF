@@ -87,7 +87,9 @@ struct Window {
                     if (p[j] > 0) {
                         size_t k = (size_t)i * m + j;
                         double v = h[i] * p[j];
-                        g += y[k] * std::log1p(v / o[k]) - v;
+                        if (y[k] > 0)
+                            g += y[k] * std::log1p(v / o[k]);
+                        g -= v;
                     }
         return 2 * g / phi;
     }
@@ -109,6 +111,8 @@ struct Window {
                     for (int j = 0; j < m; ++j)
                         if (p[j] > 0) {
                             size_t k = (size_t)i * m + j;
+                            if (y[k] <= 0)
+                                continue;
                             double z = v[i] * p[j];
                             z /= o[k] + a * z;
                             g += y[k] * z;
@@ -140,17 +144,23 @@ struct Window {
             double g0 = -sp, total = 0, gscan = 0;
             const size_t off = (size_t)i * m;
             for (int j = 0; j < m; ++j) {
-                g0 += p[j] * y[off + j] / o[off + j];
-                total += y[off + j];
+                const double yj = y[off + j];
+                if (yj > 0) {
+                    g0 += p[j] * yj / o[off + j];
+                    total += yj;
+                }
             }
             if (g0 > 0 && sp > 0) {
                 double lo = 0, hi = total / sp, a = std::min(hi, std::max(h[i], .001 * hi));
                 for (int it = 0; it < 19; ++it) {
                     double g = -sp, c = 0;
                     for (int j = 0; j < m; ++j) {
+                        const double yj = y[off + j];
+                        if (yj <= 0)
+                            continue;
                         double z = p[j] / (o[off + j] + a * p[j]);
-                        g += y[off + j] * z;
-                        c += y[off + j] * z * z;
+                        g += yj * z;
+                        c += yj * z * z;
                     }
                     if (std::abs(g) < 1e-7 * sp)
                         break;
@@ -164,7 +174,10 @@ struct Window {
                 v[i] = a;
                 for (int j = 0; j < m; ++j) {
                     double term = a * p[j];
-                    gscan += y[off + j] * std::log1p(term / o[off + j]) - term;
+                    const double yj = y[off + j];
+                    if (yj > 0)
+                        gscan += yj * std::log1p(term / o[off + j]);
+                    gscan -= term;
                     info[i] += p[j] * p[j] / (o[off + j] + term);
                 }
             }

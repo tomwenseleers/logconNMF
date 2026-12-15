@@ -43,6 +43,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
   auto p=[&](int j){return pp[np==1?0:j];};
   auto th=[&](int j){return tp[nt==1?0:j];};
   std::vector<int> knots;Eigen::MatrixXd C,D;bool lo=false,hi=false;
+  std::vector<int> c_left;std::vector<double> c_w0,c_w1;
   if(smooth) {
     // Integrating nonnegative, piecewise-constant curvature twice gives a
     // smooth concave log profile. The intercept and slope remain unrestricted.
@@ -68,7 +69,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       index.insert(i);
     }
     // Include current sharp curvature points so an existing kink can relax.
-    std::vector<std::pair<double,int>> curvature;double peak=0;
+    std::vector<std::pair<double,int>> curvature;curvature.reserve(n);double peak=0;
     for(int j=1;j<n-1;++j) {
       double a=std::max(0.,-std::log(profile[j-1])+2*std::log(profile[j])-std::log(profile[j+1]));
       curvature.push_back({a,j});peak=std::max(peak,a);
@@ -82,59 +83,116 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
   if(lo){index.insert(apex_lo-1);index.insert(apex_lo);}
   if(hi){index.insert(apex_hi);index.insert(apex_hi+1);}
   knots.assign(index.begin(),index.end());q=knots.size();
-  C=Eigen::MatrixXd::Zero(n,q);D=Eigen::MatrixXd::Zero(q-2+lo+hi,q);
+  c_left.resize(n);c_w0.resize(n);c_w1.resize(n);
   int left=0;
   for(int i=0;i<n;++i) {
     while(left<q-2&&i>knots[left+1])++left;
     const double fraction=(t[i]-t[knots[left]])/(t[knots[left+1]]-t[knots[left]]);
-    C(i,left)=1-fraction;C(i,left+1)=fraction;
+    c_left[i]=left;c_w0[i]=1.0-fraction;c_w1[i]=fraction;
   }
+  D=Eigen::MatrixXd::Zero(q-2+lo+hi,q);
   for(int j=0;j<q-2;++j) {
     const double a=1.0/(t[knots[j+1]]-t[knots[j]]),b=1.0/(t[knots[j+2]]-t[knots[j+1]]);
     D(j,j)=a;D(j,j+1)=-a-b;D(j,j+2)=b;D.row(j)/=D.row(j).norm();
   }
   int next_constraint=q-2;
-  if(lo){D.row(next_constraint)=C.row(apex_lo-1)-C.row(apex_lo);D.row(next_constraint)/=D.row(next_constraint).norm();++next_constraint;}
-  if(hi){D.row(next_constraint)=C.row(apex_hi+1)-C.row(apex_hi);D.row(next_constraint)/=D.row(next_constraint).norm();}
+  auto set_c_diff=[&](int row_idx,int i1,int i2) {
+    D(row_idx,c_left[i1])+=c_w0[i1];D(row_idx,c_left[i1]+1)+=c_w1[i1];
+    D(row_idx,c_left[i2])-=c_w0[i2];D(row_idx,c_left[i2]+1)-=c_w1[i2];
+    D.row(row_idx)/=D.row(row_idx).norm();
+  };
+  if(lo){set_c_diff(next_constraint,apex_lo-1,apex_lo);++next_constraint;}
+  if(hi){set_c_diff(next_constraint,apex_hi+1,apex_hi);}
   }
-  Eigen::SparseMatrix<double> sparse_C,sparse_D;
-  if(!smooth){sparse_C=C.sparseView();sparse_D=D.sparseView();}
+  Eigen::SparseMatrix<double> sparse_D;
+  if(!smooth)sparse_D=D.sparseView();
   Eigen::VectorXd previous_qp;
-  std::vector<double> storage((size_t)n*active.size());
-  std::vector<double*> rest_data(m,nullptr);
-  for(size_t a=0;a<active.size();++a)rest_data[active[a]]=storage.data()+n*a;
+  const int na=(int)active.size();
+  const bool poisson=(family==1||family==2);
+  // Pack active channels row-major (n x na) so scan-level loops are contiguous in L1/L2 cache.
+  std::vector<double> y_act((size_t)n*na),rest_act((size_t)n*na),w_act((size_t)n*na);
+  std::vector<double> sp_act(na),phi_act(na),inv_s_act(na),th_act(na);
+  for(int a=0;a<na;++a) {
+    const int j=active[a];
+    sp_act[a]=sp[j];phi_act[a]=p(j);inv_s_act[a]=(family==2)?(1.0/phi_act[a]):1.0;th_act[a]=th(j);
+  }
+  for(int i=0;i<n;++i) {
+    const size_t row_off=(size_t)i*na;
+    const double e_init=ep[i]*initial[i];
+    for(int a=0;a<na;++a) {
+      const int j=active[a];
+      const size_t src=(size_t)n*j+i;
+      y_act[row_off+a]=yp[src];
+      rest_act[row_off+a]=std::max(0.,mp[src]-e_init*sp_act[a]);
+      w_act[row_off+a]=w(i,j);
+    }
+  }
   NumericVector h=clone(profile);
   Eigen::VectorXd eta(n),gradient(n),information(n),target(n),W(n);
   for(int i=0;i<n;++i) {
     if(!std::isfinite(h[i])||h[i]<=0)stop("Positive finite profile required.");
     eta[i]=std::log(h[i]);
   }
-  for(int j:active)for(int i=0;i<n;++i)rest_data[j][i]=std::max(0.,mp[(size_t)n*j+i]-ep[i]*initial[i]*sp[j]);
+  const bool use_omp=(nthreads>1 && family<=3 && (double)n*na>=8192.0);
   auto change=[&](const NumericVector& old,const NumericVector& next) {
     std::vector<double> sums(n);const double *old_data=old.begin(),*next_data=next.begin();
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(nthreads)
+#pragma omp parallel for schedule(static) num_threads(nthreads) if(use_omp)
 #endif
     for(int i=0;i<n;++i) {
+      const size_t row_off=(size_t)i*na;
+      const double *yi=y_act.data()+row_off,*ri=rest_act.data()+row_off,*wi=w_act.data()+row_off;
+      const double eo=ep[i]*old_data[i], en=ep[i]*next_data[i];
       long double sum=0;
-      for(int j:active)if(w(i,j)>0)
-        sum+=w(i,j)*L0glmScalar::change(yp[(size_t)n*j+i],rest_data[j][i]+ep[i]*old_data[i]*sp[j],
-          rest_data[j][i]+ep[i]*next_data[i]*sp[j],family,p(j),th(j),censor);
+      if(poisson) {
+        for(int a=0;a<na;++a)if(wi[a]>0) {
+          const double sa=sp_act[a], om=ri[a]+eo*sa, nm=ri[a]+en*sa;
+          if(om==nm)continue;
+          const double yv=yi[a];
+          if(yv==0.0) {
+            sum+=wi[a]*2.0*(nm-om)*inv_s_act[a];
+          } else if(nm<=0.0||!std::isfinite(nm)) {
+            sum=R_PosInf;break;
+          } else {
+            const double diff=nm-om, rel=diff/om;
+            const double lr=std::abs(rel)<0.5?std::log1p(rel):std::log(nm/om);
+            sum+=wi[a]*2.0*(diff-yv*lr)*inv_s_act[a];
+          }
+        }
+      } else {
+        for(int a=0;a<na;++a)if(wi[a]>0)
+          sum+=wi[a]*L0glmScalar::change(yi[a],ri[a]+eo*sp_act[a],
+            ri[a]+en*sp_act[a],family,phi_act[a],th_act[a],censor);
+      }
       sums[i]=(double)sum;
     }
     long double sum=0;for(double a:sums)sum+=a;return (double)sum;
   };
   std::vector<double> history;double residual=0;
+  std::vector<double> gd,ge,ldl_d,ldl_l;
   for(int iteration=0;iteration<maxit;++iteration) {const double* hp=h.begin();
 #ifdef _OPENMP
-#pragma omp parallel for schedule(static) num_threads(nthreads)
+#pragma omp parallel for schedule(static) num_threads(nthreads) if(use_omp)
 #endif
     for(int i=0;i<n;++i) {
+      const size_t row_off=(size_t)i*na;
+      const double *yi=y_act.data()+row_off,*ri=rest_act.data()+row_off,*wi=w_act.data()+row_off;
+      const double eh=ep[i]*hp[i];
       long double g=0,I=0;
-      for(int j:active)if(w(i,j)>0) {
-        const double signal=ep[i]*hp[i]*sp[j],mu=std::max(1e-15,rest_data[j][i]+signal);
-        const auto a=L0glmScalar::derivatives(yp[(size_t)n*j+i],mu,family,p(j),th(j),censor);
-        g+=w(i,j)*signal*a.gradient;I+=w(i,j)*signal*signal*a.information;
+      if(poisson) {
+        for(int a=0;a<na;++a)if(wi[a]>0) {
+          const double signal=eh*sp_act[a], mu=std::max(1e-15,ri[a]+signal);
+          const double scale=wi[a]*inv_s_act[a];
+          const double ratio=signal/mu;
+          g+=scale*(signal-yi[a]*ratio);
+          I+=scale*signal*ratio;
+        }
+      } else {
+        for(int a=0;a<na;++a)if(wi[a]>0) {
+          const double signal=eh*sp_act[a],mu=std::max(1e-15,ri[a]+signal);
+          const auto d=L0glmScalar::derivatives(yi[a],mu,family,phi_act[a],th_act[a],censor);
+          g+=wi[a]*signal*d.gradient;I+=wi[a]*signal*signal*d.information;
+        }
       }
       gradient[i]=(double)g;information[i]=(double)I;
     }
@@ -143,26 +201,49 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       W[i]=information[i]/top+1e-8;
       target[i]=(whole?eta[i]:0)-gradient[i]/(smooth?std::max(information[i],top*1e-8):(information[i]+top*1e-8));
     }
-    Eigen::MatrixXd G;
-    if(smooth)G=C.transpose()*W.asDiagonal()*C;
-    else G=Eigen::MatrixXd(sparse_C.transpose()*W.asDiagonal()*sparse_C);
-    G.diagonal().array()+=std::max(1e-12,1e-10*G.diagonal().maxCoeff());
     Eigen::VectorXd proposed;
     if(smooth) {
+      Eigen::MatrixXd G=C.transpose()*W.asDiagonal()*C;
+      G.diagonal().array()+=std::max(1e-12,1e-10*G.diagonal().maxCoeff());
       Eigen::VectorXd rhs=C.transpose()*W.asDiagonal()*target;
       std::vector<char> bounds(q,1);bounds[0]=bounds[1]=0;
       previous_qp=L0glm::nuisance_qp(G,rhs,bounds,true,
         previous_qp.size()?&previous_qp:nullptr);
       proposed=C*previous_qp;
     } else {
-      Eigen::VectorXd rhs=sparse_C.transpose()*(W.array()*target.array()).matrix();
-      Eigen::SimplicialLLT<Eigen::SparseMatrix<double>,Eigen::Lower,Eigen::NaturalOrdering<int>> factor;
-      factor.compute(G.sparseView());
-      if(factor.info()!=Eigen::Success)stop("Log-profile Gram failed.");
-      Eigen::VectorXd unconstrained=factor.solve(rhs);
-      Eigen::MatrixXd inverse_D=factor.solve(D.transpose());
+      // C has 2 adjacent nonzeros per row -> G = C^T W C is strictly tridiagonal.
+      // Assemble and factor G via O(q) tridiagonal LDL^T instead of sparse Cholesky.
+      gd.assign(q,0.0);ge.assign(q-1,0.0);
+      Eigen::VectorXd rhs=Eigen::VectorXd::Zero(q);
+      for(int i=0;i<n;++i) {
+        const int l=c_left[i];const double wi=W[i], a0=c_w0[i], a1=c_w1[i];
+        gd[l]+=wi*a0*a0;gd[l+1]+=wi*a1*a1;ge[l]+=wi*a0*a1;
+        const double wt=wi*target[i];
+        rhs[l]+=wt*a0;rhs[l+1]+=wt*a1;
+      }
+      double gmax=0.0;for(int j=0;j<q;++j)gmax=std::max(gmax,gd[j]);
+      const double jitter=std::max(1e-12,1e-10*gmax);
+      for(int j=0;j<q;++j)gd[j]+=jitter;
+      ldl_d.resize(q);ldl_l.resize(q-1);
+      ldl_d[0]=gd[0];
+      if(!(ldl_d[0]>0)||!std::isfinite(ldl_d[0]))stop("Log-profile Gram failed.");
+      for(int j=1;j<q;++j) {
+        ldl_l[j-1]=ge[j-1]/ldl_d[j-1];
+        ldl_d[j]=gd[j]-ldl_l[j-1]*ge[j-1];
+        if(!(ldl_d[j]>0)||!std::isfinite(ldl_d[j]))stop("Log-profile Gram failed.");
+      }
+      auto tri_solve=[&](Eigen::Ref<Eigen::VectorXd> x) {
+        for(int j=1;j<q;++j)x[j]-=ldl_l[j-1]*x[j-1];
+        for(int j=0;j<q;++j)x[j]/=ldl_d[j];
+        for(int j=q-2;j>=0;--j)x[j]-=ldl_l[j]*x[j+1];
+      };
+      Eigen::VectorXd unconstrained=rhs;
+      tri_solve(unconstrained);
+      const int ncon=D.rows();
+      Eigen::MatrixXd inverse_D=D.transpose();
+      for(int col=0;col<ncon;++col)tri_solve(inverse_D.col(col));
       Eigen::MatrixXd dual_G=sparse_D*inverse_D;dual_G=(dual_G+dual_G.transpose()).eval()*.5;
-      Eigen::VectorXd bound=Eigen::VectorXd::Zero(D.rows());
+      Eigen::VectorXd bound=Eigen::VectorXd::Zero(ncon);
       if(!whole)for(int j=0;j<q-2;++j) {
         const int k=knots[j+1];
         const double a=1.0/(t[knots[j+1]]-t[knots[j]]),b=1.0/(t[knots[j+2]]-t[knots[j+1]]);
@@ -171,12 +252,13 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       if(lo)bound[q-2]=-1e-6;
       if(hi)bound[q-2+lo]=-1e-6;
       Eigen::VectorXd dual_rhs=sparse_D*unconstrained-bound;
-      Eigen::VectorXd multiplier=L0glm::nuisance_qp(dual_G,dual_rhs,std::vector<char>(D.rows(),1),true,
+      Eigen::VectorXd multiplier=L0glm::nuisance_qp(dual_G,dual_rhs,std::vector<char>(ncon,1),true,
         previous_qp.size()?&previous_qp:nullptr);
       previous_qp=multiplier;
       Eigen::VectorXd node=unconstrained-inverse_D*multiplier;
       residual=std::max(0.,(D*node-bound).maxCoeff());
-      proposed=sparse_C*node;
+      proposed.resize(n);
+      for(int i=0;i<n;++i)proposed[i]=c_w0[i]*node[c_left[i]]+c_w1[i]*node[c_left[i]+1];
       if(!whole)proposed+=eta;
     }
     // Remove numerical inequality residuals on the full grid.

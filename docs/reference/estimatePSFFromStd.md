@@ -254,8 +254,8 @@ system.time(fit.mc <- l0glmFit(
   grouped = TRUE,
   ncores = round(parallel::detectCores(logical = FALSE))
 ))
-#>    user  system elapsed
-#>   28.00    0.35    3.73
+#>    user  system elapsed 
+#>   25.14    0.35    3.33 
 
 plotMat(gcmsData1, 
         xlab = "Elution time (min)",

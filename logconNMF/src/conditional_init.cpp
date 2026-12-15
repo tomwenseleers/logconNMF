@@ -1,6 +1,9 @@
 #include <RcppEigen.h>
 #include <cmath>
 #include <vector>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -133,7 +136,8 @@ NumericMatrix cc_scan_unmix(const Eigen::Map<Eigen::MatrixXd> &y,
     return out;
 }
 // Cyclic nonnegative least squares. Every neighbour of a coordinate occurs in
-// one sorted CSC column. Ions are independent right-hand sides within each row.
+// one sorted CSC column. Ions are independent right-hand sides solved in
+// column-major order with zero-skipping and OpenMP parallelism across ions.
 // [[Rcpp::export]]
 Eigen::MatrixXd cc_gram_nnls(const Eigen::Map<Eigen::SparseMatrix<double>> &gram,
                              const Eigen::Map<Eigen::MatrixXd> &score,
@@ -141,37 +145,58 @@ Eigen::MatrixXd cc_gram_nnls(const Eigen::Map<Eigen::SparseMatrix<double>> &gram
     if (gram.rows() != gram.cols() || gram.rows() != start.rows() || score.rows() != start.rows() ||
         score.cols() != start.cols())
         Rcpp::stop("Incompatible grouped-to-original spectrum regression dimensions.");
-    using MatrixRows = Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
-    MatrixRows b = start;
-    if (b.size() == 0)
+    const int p = start.rows(), m = start.cols();
+    Eigen::MatrixXd b = start;
+    if (p == 0 || m == 0)
         return b;
-    MatrixRows residual = MatrixRows::Zero(score.rows(), score.cols());
-    Eigen::VectorXd diagonal = Eigen::VectorXd::Zero(gram.rows());
-    for (int j = 0; j < gram.outerSize(); ++j) {
-        for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator a(gram, j); a; ++a) {
-            if (a.row() == j)
-                diagonal[j] = a.value();
-            residual.row(a.row()) += a.value() * b.row(j);
+    Eigen::VectorXd inv_diag = Eigen::VectorXd::Zero(p);
+    const int *outer = gram.outerIndexPtr();
+    const int *inner = gram.innerIndexPtr();
+    const double *vals = gram.valuePtr();
+    for (int j = 0; j < p; ++j) {
+        for (int a = outer[j]; a < outer[j + 1]; ++a) {
+            if (inner[a] == j && vals[a] > 0.0)
+                inv_diag[j] = 1.0 / vals[a];
         }
     }
-    residual = score - residual;
-    Eigen::RowVectorXd d(start.cols());
-    for (int sweep = 0; sweep < 120; ++sweep) {
-        double largest = 0.;
-        for (int j = 0; j < b.rows(); ++j) {
-            if (diagonal[j] <= 0.)
+    const double *inv_d = inv_diag.data();
+#ifdef _OPENMP
+#pragma omp parallel for schedule(dynamic, 4) if (m >= 16 && (double)gram.nonZeros() * m >= 50000.0)
+#endif
+    for (int c = 0; c < m; ++c) {
+        double *bc = b.col(c).data();
+        const double *sc = score.col(c).data();
+        std::vector<double> res(sc, sc + p);
+        for (int j = 0; j < p; ++j) {
+            const double bj = bc[j];
+            if (bj == 0.0)
                 continue;
-            d = (b.row(j) + residual.row(j) / diagonal[j]).cwiseMax(0.) - b.row(j);
-            const double change = d.cwiseAbs().maxCoeff();
-            if (change == 0.)
-                continue;
-            largest = std::max(largest, change);
-            b.row(j) += d;
-            for (Eigen::Map<Eigen::SparseMatrix<double>>::InnerIterator a(gram, j); a; ++a)
-                residual.row(a.row()) -= a.value() * d;
+            for (int a = outer[j]; a < outer[j + 1]; ++a)
+                res[inner[a]] -= vals[a] * bj;
         }
-        if (largest < 1e-8 * std::max(1., b.maxCoeff()))
-            break;
+        for (int sweep = 0; sweep < 120; ++sweep) {
+            double largest = 0.0, col_max = 0.0;
+            for (int j = 0; j < p; ++j) {
+                const double id = inv_d[j];
+                if (id == 0.0)
+                    continue;
+                const double old = bc[j];
+                const double next = std::max(0.0, old + res[j] * id);
+                if (next > col_max)
+                    col_max = next;
+                const double d = next - old;
+                if (d == 0.0)
+                    continue;
+                bc[j] = next;
+                const double ad = std::abs(d);
+                if (ad > largest)
+                    largest = ad;
+                for (int a = outer[j]; a < outer[j + 1]; ++a)
+                    res[inner[a]] -= vals[a] * d;
+            }
+            if (largest < 1e-8 * std::max(1.0, col_max))
+                break;
+        }
     }
     return b;
 }

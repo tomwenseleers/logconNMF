@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Sparse log-concave NMF with automatic best rank tuning • logconNMF</title>
+<title>Single-sample log-concave NMF • logconNMF</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -17,9 +17,9 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Sparse log-concave NMF with automatic best rank tuning">
-<meta name="description" content="Recover nonnegative profiles and loadings with flexible noise models, hard shape constraints and automatic rank selection.">
-<meta property="og:description" content="Recover nonnegative profiles and loadings with flexible noise models, hard shape constraints and automatic rank selection.">
+<meta property="og:title" content="Single-sample log-concave NMF">
+<meta name="description" content="A concise guide to decomposing a single multichannel chromatogram into log-concave elution profiles, full spectra and smooth background with automatic rank recovery.">
+<meta property="og:description" content="A concise guide to decomposing a single multichannel chromatogram into log-concave elution profiles, full spectra and smooth background with automatic rank recovery.">
 <meta property="og:image" content="https://tomwenseleers.github.io/logconNMF/reference/figures/logo.png">
 <meta property="og:image:alt" content="logconNMF hex logo with log-concave profiles and corresponding spectra">
 </head>
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,10 +45,20 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
 <li><a class="dropdown-item" href="../articles/estimate-psf.html">Estimate PSFs</a></li>
-    <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Sparse log-concave NMF with automatic best rank tuning</a></li>
-    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous log-concave NMF for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Single-sample log-concave NMF</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Multi-sample simultaneous log-concave NMF</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-applications" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Applications</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-applications">
+<li><a class="dropdown-item" href="../articles/log-concave-nmf.html">GC–MS deconvolution (single sample)</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">GC–MS multisample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/calcium-imaging.html">Two-photon calcium imaging</a></li>
+    <li><a class="dropdown-item" href="../articles/hplc-dad.html">HPLC-DAD UV-Vis spectroscopy</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/algorithm.html">Algorithm &amp; theory</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -70,7 +80,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Sparse log-concave NMF with automatic best rank tuning</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Single-sample log-concave NMF</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/vignettes/articles/log-concave-nmf.Rmd" class="external-link"><code>vignettes/articles/log-concave-nmf.Rmd</code></a></small>
@@ -79,175 +89,125 @@
 
     
     
-<p>A GC–MS chromatogram can contain several compounds at the same
-retention time. The time course of a compound is its elution profile,
-and the relative signals it produces across ions form its mass spectrum.
-Each measured scan contains a mixture of those contributions.</p>
-<p>A fixed convolution model places the same local response shape at
-each candidate position. That works well when the peaks have similar
-shapes. Broad, tailed or overloaded peaks can require several adjacent
-spikes to approximate one compound. <code><a href="../reference/logconNMF.html">logconNMF()</a></code> begins with
-such a dictionary and then estimates a separate log-concave profile and
-spectrum for every retained component. This lets the model combine
-compatible fragments and refine both the peak shapes and the
-spectra.</p>
-<div class="section level2">
-<h2 id="the-factorization">The factorization<a class="anchor" aria-label="anchor" href="#the-factorization"></a>
-</h2>
-<p>For <span class="math inline">n</span> ordered scans and <span class="math inline">m</span> channels, write the mean as</p>
+<p>A GC–MS chromatogram—or any ordered multichannel recording—can
+contain several overlapping components at the same time point.
+<code><a href="../reference/logconNMF.html">logconNMF()</a></code> decomposes an <span class="math inline">n
+\times m</span> nonnegative matrix <span class="math inline">Y</span>
+(scans or time frames in rows, channels or wavelengths in columns) into
+a low-rank product of <strong>log-concave profiles</strong> <span class="math inline">H</span>, <strong>full-channel
+loadings/spectra</strong> <span class="math inline">S</span>, and an
+optional smooth <strong>background</strong> <span class="math inline">B
+A</span>:</p>
 <p><span class="math display">
 M = H S + B A + O,\qquad
 H\in\mathbb{R}_+^{n\times K},\quad S\in\mathbb{R}_+^{K\times m}.
 </span></p>
-<p>Here <span class="math inline">K</span> is the number of components,
-<span class="math inline">BA</span> is an optional smooth background and
-<span class="math inline">O</span> is a known additive offset. Component
-<span class="math inline">k</span> contributes the outer product of
-column <span class="math inline">k</span> of <span class="math inline">H</span> and row <span class="math inline">k</span>
-of <span class="math inline">S</span>. The positive support of a profile
-is contiguous. On an evenly spaced grid, log-concavity means <span class="math inline">2\log H_{ik}\geq \log H_{i-1,k}+\log
-H_{i+1,k}</span> within that support. This includes familiar Gaussian
-and exponentially tailed peak shapes.</p>
-<p>Each column of <span class="math inline">H</span> sums to one. The
-corresponding row of <span class="math inline">S</span> then contains
-integrated channel intensities and can be normalized to a spectrum of
-relative intensities. The fit compares likelihood and rank so that
-another profile must explain enough of the signal to justify its
-inclusion.</p>
+<p>Each column of <span class="math inline">H</span> has contiguous
+positive support, sums to one, and obeys discrete log-concavity on its
+native time grid (allowing symmetric Gaussian peaks, tailed
+exponentially modified Gaussians, shark-fin overloaded peaks, and
+bi-exponential transients). The number of components <span class="math inline">K</span> is inferred automatically by penalized
+likelihood (GIC / quasi-GIC), starting from a grouped <span class="math inline">L_0</span>-penalized PSF dictionary and refining
+every component shape and spectrum on all original channels.</p>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
+<span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span></span>
+<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="fit-profiles-loadings-and-background">Fit profiles, loadings and background<a class="anchor" aria-label="anchor" href="#fit-profiles-loadings-and-background"></a>
+<h2 id="example-1-six-co-eluting-hydrocarbons-gcmsdata1">Example 1: Six co-eluting hydrocarbons (<code>gcmsData1</code>)<a class="anchor" aria-label="anchor" href="#example-1-six-co-eluting-hydrocarbons-gcmsdata1"></a>
 </h2>
-<p>The signal below contains six co-eluting components. Rows index
-ordered scans; columns index mass channels. The formulation also applies
-to other ordered multichannel measurements.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
+<p>The bundled <code>gcmsData1</code> window (119 scans × 670 mass
+channels) contains six strongly overlapping cuticular hydrocarbons on a
+flat baseline. Supply a quick starting Gaussian PSF
+(<code><a href="../reference/estimatePSF.html">estimatePSF()</a></code>), a constant background column, and fit with
+<code><a href="../reference/logconNMF.html">logconNMF()</a></code>:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span></span>
 <span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="va">gcmsData1</span></span>
-<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">65L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma<span class="op">=</span><span class="fl">9</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">psf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="va">Y</span>, time<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span><span class="op">)</span>, standard<span class="op">=</span><span class="cn">NULL</span>,</span>
-<span>  nwindows<span class="op">=</span><span class="fl">1L</span>, precluster<span class="op">=</span><span class="fl">1L</span>,</span>
-<span>  control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est<span class="op">=</span><span class="va">g</span>, maxiter<span class="op">=</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">X</span> <span class="op">&lt;-</span> <span class="va">psf</span><span class="op">$</span><span class="va">X</span></span>
-<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span>, <span class="fl">1L</span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">Y</span>, X<span class="op">=</span><span class="va">X</span>, time<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span><span class="op">)</span>, background<span class="op">=</span><span class="va">B</span>,</span>
-<span>  family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster<span class="op">=</span><span class="fl">7L</span>, correlation<span class="op">=</span><span class="st">"auto"</span>, ncores<span class="op">=</span><span class="fl">8L</span>,</span>
-<span>  control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed<span class="op">=</span><span class="cn">FALSE</span>, fusion_passes<span class="op">=</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">rank</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> applies the same boundary-aware,
-column-normalised PSF construction used by GCMSprime. Supplying the same
-observations, native times and settings reproduces the fit through
-either interface. A CDF round trip can change numerical precision.</p>
-<p>The constant background is supplied as a single column of ones. Use
-<a href="estimate-psf.html">PSF estimation</a> to build <code>X</code>
-when the initial response shape is unknown or varies with position.</p>
-</div>
-<div class="section level2">
-<h2 id="inspect-the-recovered-components">Inspect the recovered components<a class="anchor" aria-label="anchor" href="#inspect-the-recovered-components"></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, type<span class="op">=</span><span class="st">"l"</span>, lty<span class="op">=</span><span class="fl">1</span>, xlab<span class="op">=</span><span class="st">"Scan"</span>, ylab<span class="op">=</span><span class="st">"Profile"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, type<span class="op">=</span><span class="st">"h"</span>, lty<span class="op">=</span><span class="fl">1</span>, xlab<span class="op">=</span><span class="st">"Channel"</span>, ylab<span class="op">=</span><span class="st">"Loading"</span><span class="op">)</span></span>
-<span><span class="fu">L0glm</span><span class="fu">::</span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/plotMat.html" class="external-link">plotMat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, xlab<span class="op">=</span><span class="st">"Scan"</span>, ylab<span class="op">=</span><span class="st">"Channel"</span><span class="op">)</span></span>
-<span><span class="va">patterns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">fitted_signal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">seconds</span></span></code></pre></div>
+<span><span class="va">t_scan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">g</span>   <span class="op">&lt;-</span> <span class="fu"><a href="../reference/convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">65L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">psf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="va">Y</span>, time <span class="op">=</span> <span class="va">t_scan</span>, standard <span class="op">=</span> <span class="cn">NULL</span>, nwindows <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>                   precluster <span class="op">=</span> <span class="fl">1L</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est <span class="op">=</span> <span class="va">g</span>, maxiter <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">B</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span>, <span class="fl">1L</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">Y</span>, X <span class="op">=</span> <span class="va">psf</span><span class="op">$</span><span class="va">X</span>, time <span class="op">=</span> <span class="va">t_scan</span>, background <span class="op">=</span> <span class="va">B</span>,</span>
+<span>                 family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster <span class="op">=</span> <span class="fl">7L</span>,</span>
+<span>                 correlation <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">8L</span>,</span>
+<span>                 control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed <span class="op">=</span> <span class="cn">FALSE</span>, fusion_passes <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">rank</span>            <span class="co"># 6 recovered components</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>          <span class="co"># 119 x 6 unit-sum log-concave elution profiles</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>      <span class="co"># 6 x 670 integrated mass spectra</span></span>
+<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>            <span class="co"># 215,547 (quasi-GIC, ~2.25 s on 8 threads)</span></span></code></pre></div>
+<p>When the initial peak shape is unknown or varies across retention
+time, omit <code>kernel_est</code> / <code>maxiter = 0L</code> so
+<code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> learns a smoothly time-varying PSF
+automatically (see the <a href="estimate-psf.html">PSF estimation
+tutorial</a>).</p>
+<div class="section level3">
+<h3 id="inspect-the-recovered-components">Inspect the recovered components<a class="anchor" aria-label="anchor" href="#inspect-the-recovered-components"></a>
+</h3>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Scan"</span>, ylab <span class="op">=</span> <span class="st">"Profile"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"h"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Channel"</span>, ylab <span class="op">=</span> <span class="st">"Loading"</span><span class="op">)</span></span>
+<span><span class="va">spectra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>   <span class="co"># unit-L1 normalized spectra</span></span>
+<span><span class="va">bg_hat</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">background</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">alpha</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/gcms-data1-decomposition.png" alt="Background-corrected ion traces, six resolved log-concave profiles and a 2 by 3 panel of recovered spectra"><div class="figcaption">Background-corrected ion traces, six resolved
 log-concave profiles and a 2 by 3 panel of recovered spectra</div>
 </div>
-<p>All 670 channels are retained, and factors are returned in increasing
-profile-apex order. The upper panel uses a square-root display to retain
-weak grey ion traces; the six spectra use base-peak relative
-intensities. The <a href="https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html" class="external-link">GCMSprime
-tutorial</a> develops the chromatographic interpretation, file input and
-reports.</p>
+<p>All 670 channels are retained, and components are returned in
+increasing apex order.</p>
+</div>
 </div>
 <div class="section level2">
-<h2 id="a-broad-asymmetric-component">A broad asymmetric component<a class="anchor" aria-label="anchor" href="#a-broad-asymmetric-component"></a>
+<h2 id="example-2-broad-asymmetric-acid-peak-and-spline-baseline-gcmsdata2">Example 2: Broad asymmetric acid peak and spline baseline
+(<code>gcmsData2</code>)<a class="anchor" aria-label="anchor" href="#example-2-broad-asymmetric-acid-peak-and-spline-baseline-gcmsdata2"></a>
 </h2>
-<p>The beer-volatile window combines narrow overlapping peaks with a
-much broader acid contribution. A low-dimensional spline accounts for
-the smooth background:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>The bundled beer-headspace window (<code>gcmsData2</code>, 1,764
+scans × 518 ions) mixes narrow co-eluting peaks with a broad, sharply
+asymmetric shark-fin acid peak on a drifting baseline. Replacing the
+constant column <code>B</code> with a low-dimensional B-spline basis
+handles the baseline automatically while log-concave profile refinement
+adapts to both narrow and shark-fin shapes (~25.1 s on 8 threads,
+recovering <strong>36 components</strong>):</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData2</span><span class="op">)</span></span>
 <span><span class="va">Y2</span> <span class="op">&lt;-</span> <span class="va">gcmsData2</span></span>
 <span><span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">psf2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="va">Y2</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, time<span class="op">=</span><span class="va">t2</span>,</span>
-<span>  standard<span class="op">=</span><span class="cn">NULL</span>, nwindows<span class="op">=</span><span class="fl">1L</span>, precluster<span class="op">=</span><span class="fl">1L</span>, ncores<span class="op">=</span><span class="fl">8L</span>,</span>
-<span>  control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est<span class="op">=</span><span class="fu"><a href="../reference/convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">65L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma<span class="op">=</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    maxiter<span class="op">=</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">X2</span> <span class="op">&lt;-</span> <span class="va">psf2</span><span class="op">$</span><span class="va">X</span></span>
-<span><span class="va">B2</span> <span class="op">&lt;-</span> <span class="fu">splines</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/splines/bs.html" class="external-link">bs</a></span><span class="op">(</span><span class="va">t2</span>, df<span class="op">=</span><span class="fl">6L</span>, intercept<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">Y2</span>, X<span class="op">=</span><span class="va">X2</span>, time<span class="op">=</span><span class="va">t2</span>, background<span class="op">=</span><span class="va">B2</span>,</span>
-<span>  family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster<span class="op">=</span><span class="fl">32L</span>, correlation<span class="op">=</span><span class="st">"auto"</span>, ncores<span class="op">=</span><span class="fl">8L</span>,</span>
-<span>  control<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed<span class="op">=</span><span class="cn">TRUE</span>, fusion_passes<span class="op">=</span><span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">psf2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="va">Y2</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, time <span class="op">=</span> <span class="va">t2</span>,</span>
+<span>                    standard <span class="op">=</span> <span class="cn">NULL</span>, nwindows <span class="op">=</span> <span class="fl">1L</span>, precluster <span class="op">=</span> <span class="fl">1L</span>, ncores <span class="op">=</span> <span class="fl">8L</span>,</span>
+<span>                    control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est <span class="op">=</span> <span class="fu"><a href="../reference/convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">65L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                                   maxiter <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">B2</span> <span class="op">&lt;-</span> <span class="fu">splines</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/splines/bs.html" class="external-link">bs</a></span><span class="op">(</span><span class="va">t2</span>, df <span class="op">=</span> <span class="fl">6L</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">Y2</span>, X <span class="op">=</span> <span class="va">psf2</span><span class="op">$</span><span class="va">X</span>, time <span class="op">=</span> <span class="va">t2</span>, background <span class="op">=</span> <span class="va">B2</span>,</span>
+<span>                  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster <span class="op">=</span> <span class="fl">32L</span>,</span>
+<span>                  correlation <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">8L</span>,</span>
+<span>                  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed <span class="op">=</span> <span class="cn">TRUE</span>, fusion_passes <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
 <span><span class="va">fit2</span><span class="op">$</span><span class="va">rank</span></span>
 <span><span class="va">fit2</span><span class="op">$</span><span class="va">conditional_objective</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/gcms-data2-profiles-spectra.png" alt="Log-concave profiles and full-channel spectra, including the broad component"><div class="figcaption">Log-concave profiles and full-channel spectra,
 including the broad component</div>
 </div>
-<p>The table reports one direct fit of each matrix with eight OpenMP
-threads and one BLAS thread on an Intel Core i9-11950H. Constructing the
-PSF dictionary and background basis is outside the timing. These are
-single elapsed measurements.</p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Window</th>
-<th align="right">Scans</th>
-<th align="right">Channels</th>
-<th align="right">Components</th>
-<th align="right">Quasi-GIC</th>
-<th align="right">Seconds</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Hydrocarbon window</td>
-<td align="right">119</td>
-<td align="right">670</td>
-<td align="right">6</td>
-<td align="right">215,547</td>
-<td align="right">2.68</td>
-</tr>
-<tr class="even">
-<td align="left">Beer volatiles</td>
-<td align="right">1,764</td>
-<td align="right">518</td>
-<td align="right">36</td>
-<td align="right">1,010,157</td>
-<td align="right">30.75</td>
-</tr>
-</tbody>
-</table>
-<p>The <a href="https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html" class="external-link">GCMSprime
-tutorial</a> times the complete CDF-to-MSP workflow separately and
-provides diagnostic plots and downloadable spectra.</p>
 </div>
 <div class="section level2">
-<h2 id="automatic-best-rank-tuning">Automatic best rank tuning<a class="anchor" aria-label="anchor" href="#automatic-best-rank-tuning"></a>
+<h2 id="supported-noise-models-and-key-options">Supported noise models and key options<a class="anchor" aria-label="anchor" href="#supported-noise-models-and-key-options"></a>
 </h2>
-<p>The grouped PSF fit supplies candidate spectra. The conditional count
-solver compares original-ion fits under one penalty for positive
-spectral coordinates and the effective dimensions of the fitted
-log-concave profiles. The fixed background basis stays unpenalized. For
-a per-block trace, pass <code>objective.trace=TRUE</code> in the
-original call. Inspect <code>fit$conditional_objective</code> for the
-final breakdown or call <code>GIC(fit)</code> for the likelihood-based
-criterion. The <a href="algorithm.html#conditional-count-objective">derivation</a> gives
-the single- and multisample conventions.</p>
-</div>
-<div class="section level2">
-<h2 id="choose-a-noise-model">Choose a noise model<a class="anchor" aria-label="anchor" href="#choose-a-noise-model"></a>
-</h2>
-<p>All seven models use identity-link nonnegative means and the original
-observation scale. Gaussian measurements can have negative errors around
-that mean.</p>
+<p>All seven identity-link noise models work on the original observation
+scale:</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -302,43 +262,48 @@ censoring</td>
 </tr>
 </tbody>
 </table>
-<p>Here <span class="math inline">\phi</span> denotes the dispersion and
-<span class="math inline">\sigma</span> the common Gamma scale. Positive
-<code>dispersion</code> or <code>theta</code> arguments fix the
-parameter. Omitted shared parameters are estimated from temporal
-differences. A negative NB2 <code>theta</code> initializes at its
-absolute value and enables likelihood-improving updates. Quasipoisson
-uses a scaled Poisson kernel and corresponding quasi-criteria.</p>
-<p>Zero Gamma intensities represent left censoring at a detection limit,
-set by <code>control=list(censor=0.5)</code>; their contribution is the
-probability below that limit. See the <a href="algorithm.html#noise-models">noise models</a> for scores and
-parameterizations.</p>
+<ul>
+<li>
+<strong><code>precluster = 32L</code></strong> accelerates the
+initial grouped PSF screening in up to 32 aggregated channel groups
+before lifting back to every original channel for likelihood refinement
+and rank selection.</li>
+<li>
+<strong><code>correlation = "auto"</code></strong> estimates a
+lag-one temporal information adjustment <span class="math inline">\kappa</span> from high-order temporal differences
+while keeping marginal variance in the likelihood.</li>
+<li>
+<strong><code>background</code>, <code>offset</code>,
+<code>weights</code></strong> handle smooth spline baselines
+(unpenalized), known additive signals, and observation weights.</li>
+</ul>
 </div>
 <div class="section level2">
-<h2 id="faster-initialization-and-smooth-backgrounds">Faster initialization and smooth backgrounds<a class="anchor" aria-label="anchor" href="#faster-initialization-and-smooth-backgrounds"></a>
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
-<p><code>precluster=32L</code> initializes in at most 32 size-adjusted
-outcome groups, then returns to every original channel.
-<code>precluster=FALSE</code> uses the full matrix directly.
-<code>control$linkage</code> selects Ward Poisson or Bregman grouping.
-The original channel count sets the rank charge in both workflows; final
-scoring uses the original observations and specified noise model.</p>
-<p>For a longer signal, replace the constant background with a
-low-dimensional nonnegative spline basis:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu">splines</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/splines/bs.html" class="external-link">bs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span><span class="op">)</span>, df<span class="op">=</span><span class="fl">4L</span>, intercept<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Background coefficients are fitted conditionally on the component
-signal and remain unpenalized in rank selection. Known additive signals
-use <code>offset</code>; weights can be shared across channels or
-channel-specific.</p>
-<p>The default <code>correlation="auto"</code> estimates a lag-one
-working information adjustment. <code>"none"</code> uses
-independent-observation rank charges; a supplied nonnegative correlation
-fixes the adjustment. Marginal noise variance stays in the likelihood.
-The <a href="algorithm.html">mathematical article</a> develops local
-solvers, hard shape constraints, aggregation and complete pseudocode.
-Continue with <a href="simultaneous-nmf.html">simultaneous multisample
-NMF</a> for shared loadings and sample-specific profiles.</p>
+<ul>
+<li>
+<strong><a href="simultaneous-nmf.html">Multi-sample simultaneous
+log-concave NMF</a></strong> — fit shared spectra and sample-specific
+elution profiles across a batch of chromatograms.</li>
+<li>
+<strong><a href="calcium-imaging.html">Two-photon calcium
+imaging</a></strong> &amp; <strong><a href="hplc-dad.html">HPLC-DAD
+UV-Vis spectroscopy</a></strong> — non-GC–MS applications using Poisson
+photon counts and Gaussian absorbance spectra.</li>
+<li>
+<strong><a href="benchmarks.html">Benchmarks</a></strong> — timings
+and comparisons against MS-DIAL, mzmine, eRah, AMDIS, xcms+CAMERA,
+MSHub, alsace, MCR-ALS, CP and PARAFAC2.</li>
+<li>
+<strong><a href="algorithm.html">Algorithm &amp; theory</a></strong>
+— complete likelihoods, log-concave cone geometry, rank penalties and
+pseudocode.</li>
+<li>
+<strong><a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a></strong>
+— full CDF-to-MSP/Excel GC–MS pipeline with alkane RI calibration and
+NIST/MoNA library search.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

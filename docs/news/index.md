@@ -1,5 +1,12 @@
 # Changelog
 
+## logconNMF 0.1.0.9017
+
+- Test a shared donor or reference spectrum in local sample windows with
+  [`refitCandidate()`](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.md).
+  Each fitted profile is log-concave and the original-channel
+  conditional GIC decides whether to add the component.
+
 ## logconNMF 0.1.0.9016
 
 - The conditional count solver now stores original observations,

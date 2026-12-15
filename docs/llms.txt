@@ -1,6 +1,4 @@
-Log-concave NMF.\
-Automatic rank selection.
-=========================
+# logconNMF
 
 SPARSE NONNEGATIVE MATRIX FACTORIZATION · LOG-CONCAVE PROFILES
 
@@ -27,11 +25,50 @@ spectra](logo-dark.svg)
 [**Automatic rank selection**Score additions, deletions and fusions by
 penalised likelihood to obtain the most parsimonious
 rank](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
-[**Hard log-concavity**Component- and sample-specific chromatographic
+[**Hard log-concavity**Component- and sample-specific asymmetric, tailed
+or bi-exponential
 profiles](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#log-concave-profiles)
 [**Flexible noise families**Gaussian, Poisson, quasi-Poisson, Negative
 Binomial and Gamma
 models](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
+
+## Applications across ordered multichannel data
+
+Whenever an ordered signal is an additive mixture of nonnegative,
+single-peaked events plus a smooth baseline,
+[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
+recovers the number of components, their individual log-concave
+waveforms, their channel loadings and the smooth background under the
+appropriate noise likelihood:
+
+01 · GC–MS
+
+#### [Single & multisample GC–MS](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
+
+Separate co-eluting volatiles and broad shark-fin acids across 500+ mass
+channels (quasi-Poisson counts). Simultaneous multisample fits recover
+rank 1,000 across 16 full chromatograms (8,000 / 8,000 peaks, 0 false
+positives) without trilinearity.
+
+02 · NEUROSCIENCE
+
+#### [Two-photon calcium imaging](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.md)
+
+Bi-exponential calcium transients are strictly log-concave for any rise
+and decay constants. Under Poisson photon-count noise,
+[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
+separates fast and slow overlapping neural events, spatial footprints
+and photobleaching baselines (8 / 8 events in 0.6 s, cosine \> 0.99).
+
+03 · CHEMOMETRICS
+
+#### [HPLC-DAD UV-Vis spectroscopy](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md)
+
+By Prékopa’s theorem, tailed EMG chromatographic peaks are strictly
+log-concave. Under Gaussian absorbance noise,
+[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
+resolves co-eluting analytes, continuous multi-band UV-Vis spectra and
+solvent-gradient baselines (6 / 6 analytes in 1.4 s, cosine \> 0.999).
 
 ## Nonnegative matrix and tensor factorisation to separate overlapping peaks
 
@@ -404,8 +441,8 @@ retention drift and about 2% variation in scan spacing.
 called all 8,000 peaks with zero false positives**, including all 80
 acid peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took **29.03 seconds
-per sample** for the 88 million ion measurements and peaked at **6.77
+physical cores and 16 logical processors, the fit took **28.38 seconds
+per sample** for the 88 million ion measurements and peaked at **6.55
 GiB** of sampled process-tree working memory.
 
 GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
@@ -435,7 +472,7 @@ times that local default. [PARADISe protocol,
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime | 29.03 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
+| GCMSprime | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -519,8 +556,8 @@ reported peak area uses the fitted height and full width at half
 maximum.
 
 Among GCMSprime’s 8,000 matched occurrences, the median absolute peak
-area error was **0.095% \[0.041%, 0.197%\]** and ordinary adjusted R² on
-the log₁₀ scale was **0.999982**.
+area error was **0.096% \[0.041%, 0.197%\]** and ordinary adjusted R² on
+the log₁₀ scale was **0.999983**.
 
 [![Estimated and true areas in the simultaneous
 fit](reference/figures/simultaneous-benchmark-area-accuracy.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/simultaneous-benchmark-area-accuracy.png)
@@ -576,7 +613,7 @@ occurrences with zero unassigned calls, and gave a median absolute area
 error of 0.160% \[0.078%, 0.408%\]. The R interface also benchmarks
 nonnegative CANDECOMP/PARAFAC (CP), two names for the same
 decomposition, and flexible PARAFAC2. [Window results, figure and R
-examples](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html#mcr-window)
+examples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#mcr-window)
 
 ### 100-sample scalability benchmark
 
@@ -595,13 +632,20 @@ results](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5
 | Estimate a common response shape from a standard or overlapping signals | [Estimate PSFs](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.md) with [`estimatePSF()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.md). The returned sparse design can use a constant or time-varying PSF. |
 | Resolve components with individual shapes in one matrix | [Sparse log-concave NMF](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md) with [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md). The tutorial covers rank selection, backgrounds and flexible noise families. |
 | Share spectra across related samples | [Simultaneous log-concave NMF](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md) with [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md). Each sample retains its own scan grid, peak shapes and areas. Components may be absent from individual samples. |
+| Deconvolve neural calcium transients and spatial footprints | [Two-photon calcium imaging](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.md) recovers overlapping fast and slow bi-exponential transients, spatial footprints and photobleaching baselines. |
+| Separate co-eluting UV-Vis peaks with gradient drift | [HPLC-DAD UV-Vis spectroscopy](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md) resolves tailed EMG peaks, continuous multi-band absorbance spectra and solvent-gradient baselines under Gaussian noise. |
 
 For a known and common PSF,
 [L0glm](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
 fits the sparse convolution model directly.
 [GCMSprime](https://tomwenseleers.github.io/GCMSprime/) uses logconNMF
 for chromatogram files, retention-index calibration and library search.
-The [algorithm and
+For general unconstrained or sparse low-rank exponential-family
+factorisations, see
+[bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/),
+[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) and
+[bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/). The
+[algorithm and
 theory](https://tomwenseleers.github.io/logconNMF/articles/algorithm.md)
 give the objectives, shape constraints and mathematical pseudocode.
 
@@ -692,7 +736,7 @@ published, we would appreciate a citation to the package:
 
 Wenseleers T, Vanderaa C (2026). *logconNMF: Log-Concave Nonnegative
 Matrix Factorization with Automatic Rank Selection*. R package version
-0.1.0.9000, <https://tomwenseleers.github.io/logconNMF/>.
+0.1.0.9017, <https://tomwenseleers.github.io/logconNMF/>.
 
 The [Authors and Citation
 page](https://tomwenseleers.github.io/logconNMF/authors.html#citation)
@@ -762,6 +806,8 @@ responsibility for the work presented here.
   : Estimate a shared noise model for ordered multichannel signals
 - [`fitLogConcaveProfile()`](https://tomwenseleers.github.io/logconNMF/reference/fitLogConcaveProfile.md)
   : Fit a log-concave rate profile to an ordered multichannel signal
+- [`refitCandidate()`](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.md)
+  : Test a shared candidate against local count-model residuals
 - [`logConcSmooth()`](https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.md)
   : Log-concave spline smoothing of a discrete convolution kernel
   estimate
@@ -800,18 +846,43 @@ responsibility for the work presented here.
   Known convolution, blind kernel estimation and calibrated constant or
   time-varying point spread functions.
 
-- [Sparse log-concave NMF with automatic best rank
-  tuning](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md):
+- [Single-sample log-concave
+  NMF](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md):
 
-  Recover nonnegative profiles and loadings with flexible noise models,
-  hard shape constraints and automatic rank selection.
+  A concise guide to decomposing a single multichannel chromatogram into
+  log-concave elution profiles, full spectra and smooth background with
+  automatic rank recovery.
 
-- [Simultaneous log-concave NMF for large multi-sample
-  batches](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md):
+- [Multi-sample simultaneous log-concave
+  NMF](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md):
 
-  Fit shared spectra and sample-specific log-concave peaks on the
-  original scan grids. Compare automatic rank recovery in 16- and
-  100-sample batches.
+  A concise guide to fitting shared spectra and sample-specific
+  log-concave elution profiles across a batch of GC–MS chromatograms.
+
+### Applications
+
+- [Two-photon calcium imaging: neural transients and spatial
+  footprints](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.md):
+
+  Deconvolve overlapping bi-exponential calcium transients, spatial
+  neuron footprints and photobleaching baselines with automatic rank
+  recovery.
+
+- [HPLC-DAD UV-Vis spectroscopy: tailed peaks and continuous
+  spectra](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md):
+
+  Resolve co-eluting analytes with tailed EMG chromatographic profiles,
+  continuous multi-band UV-Vis absorbance spectra and a drifting
+  solvent-gradient baseline.
+
+### Benchmarks
+
+- [Benchmarks and
+  scalability](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.md):
+
+  Single-sample timings, 16-sample full-chromatogram benchmarks against
+  seven GC–MS workflows, multiset MCR and tensor comparisons, and
+  100-sample scalability.
 
 ### Algorithm and theory
 

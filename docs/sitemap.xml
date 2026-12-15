@@ -1,7 +1,10 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://tomwenseleers.github.io/logconNMF/404.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/articles/algorithm.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/articles/index.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html</loc></url>
@@ -26,6 +29,7 @@
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/logconNMF-package.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/reexports.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/simulateGCMS.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/simulateGCMSSamples.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.html</loc></url>

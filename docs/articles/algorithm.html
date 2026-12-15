@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9016</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,10 +45,20 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-tutorials" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Tutorials</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-tutorials">
 <li><a class="dropdown-item" href="../articles/estimate-psf.html">Estimate PSFs</a></li>
-    <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Sparse log-concave NMF with automatic best rank tuning</a></li>
-    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Simultaneous log-concave NMF for large multi-sample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/log-concave-nmf.html">Single-sample log-concave NMF</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">Multi-sample simultaneous log-concave NMF</a></li>
   </ul>
 </li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-applications" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Applications</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-applications">
+<li><a class="dropdown-item" href="../articles/log-concave-nmf.html">GC–MS deconvolution (single sample)</a></li>
+    <li><a class="dropdown-item" href="../articles/simultaneous-nmf.html">GC–MS multisample batches</a></li>
+    <li><a class="dropdown-item" href="../articles/calcium-imaging.html">Two-photon calcium imaging</a></li>
+    <li><a class="dropdown-item" href="../articles/hplc-dad.html">HPLC-DAD UV-Vis spectroscopy</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link" href="../articles/benchmarks.html">Benchmarks</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/algorithm.html">Algorithm &amp; theory</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -89,9 +99,75 @@ response if needed. The log-concave factorization then allows each
 retained component to have its own shape, and the simultaneous model can
 share loadings across samples. Each stage uses the observation
 likelihood and a criterion for model size.</p>
-<p>This article follows the three tutorials: <a href="estimate-psf.html">PSF estimation</a>, <a href="log-concave-nmf.html">single-sample factorization</a> and <a href="simultaneous-nmf.html">simultaneous multisample factorization</a>.
-It specifies the actual objectives, coordinate conventions,
-initialization and acceptance rules.</p>
+<p>This article documents the exact statistical objectives, coordinate
+conventions, initialization stages, shape-constrained updates and
+rank-selection acceptance rules implemented in <code>logconNMF</code>.
+It accompanies the <a href="estimate-psf.html">PSF estimation</a>, <a href="log-concave-nmf.html">single-sample</a> and <a href="simultaneous-nmf.html">multi-sample</a> tutorials as well as the
+<a href="benchmarks.html">Benchmarks</a> and non-chromatographic <a href="calcium-imaging.html">calcium-imaging</a> and <a href="hplc-dad.html">HPLC-DAD</a> applications.</p>
+<div class="section level3">
+<h3 id="solver-overview-conditional-count-vs-general-identity-link-paths">Solver overview: conditional count vs general identity-link
+paths<a class="anchor" aria-label="anchor" href="#solver-overview-conditional-count-vs-general-identity-link-paths"></a>
+</h3>
+<p><code><a href="../reference/logconNMF.html">logconNMF()</a></code> dispatches automatically between two exact
+original-channel solvers depending on the noise family, weights,
+exposure and offset:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Aspect</th>
+<th align="left">Conditional count solver (default for counts)</th>
+<th align="left">General identity-link solver</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><strong>Applicable models</strong></td>
+<td align="left">Identity-link <code>poisson</code> and
+<code>quasipoisson</code> with unit weights/exposure and zero
+offset</td>
+<td align="left">All 7 families (<code>gaussian</code>,
+<code>poisson</code>, <code>quasipoisson</code>, <code>nb</code>,
+<code>nb1</code>, <code>gammaCensored</code>, <code>gammaScale</code>),
+arbitrary weights, exposures and offsets</td>
+</tr>
+<tr class="even">
+<td align="left"><strong>Effective selection dimension <span class="math inline">d_{\rm sel}</span></strong></td>
+<td align="left">
+<span class="math inline">\sum_{k=1}^K(\|p_k\|_0-1)+\sum_{s,k}d(h_{s\cdot
+k})</span> (free positive spectral ions plus log-concave face
+dimensions; plus <span class="math inline">d_\nu</span> in reported
+IC)</td>
+<td align="left">
+<span class="math inline">mK + d_\nu</span> (single
+sample) or <span class="math inline">(m-1)G + L + d_\nu</span>
+(simultaneous)</td>
+</tr>
+<tr class="odd">
+<td align="left"><strong>GIC penalty scale <span class="math inline">\lambda_{\rm eff}</span></strong></td>
+<td align="left">
+<span class="math inline">\kappa\log(p)\log\log(n)</span> (single sample: PSF
+width <span class="math inline">p</span>, scan count <span class="math inline">n</span>; joint: <span class="math inline">p=n=\sum_s n_s</span>)</td>
+<td align="left">Same <span class="math inline">\kappa\log(p)\log\log(n)</span> scale</td>
+</tr>
+<tr class="even">
+<td align="left"><strong>Storage &amp; parallelism</strong></td>
+<td align="left">Tiled disk-backed observations/means + OpenMP across
+samples and ion stripes</td>
+<td align="left">In-memory (single) or disk-backed 32-channel block
+reads (simultaneous) + OpenMP</td>
+</tr>
+<tr class="odd">
+<td align="left"><strong>Profile update kernel</strong></td>
+<td align="left">Per-scan conditional Poisson root +
+information-weighted concave-cone projection</td>
+<td align="left">Chain-rule log-height quadratic with exact <span class="math inline">O(q)</span> tridiagonal <span class="math inline">\mathrm{LDL}^\top</span> active-set solver</td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="section level2">
 <h2 id="conditional-count-objective">Sparse spectra and log-concave profiles for count data<a class="anchor" aria-label="anchor" href="#conditional-count-objective"></a>
 </h2>
@@ -122,8 +198,10 @@ support contributes one dimension and an absent profile contributes
 zero. This is the dimension of the fitted face of the log-concavity
 cone, conditional on support and knots. Searching over their locations
 adds selection uncertainty. The working GIC uses <span class="math inline">\lambda_{\rm eff}=\kappa\log(p)\log\log(n)</span>.
-For a joint fit use <span class="math inline">p=n=\sum_s n_s</span>. The
-temporal information factor <span class="math inline">\kappa</span>
+For a single-sample fit, <span class="math inline">p</span> is the PSF
+dictionary width and <span class="math inline">n</span> is the scan
+count; for a joint fit, <span class="math inline">p=n=\sum_s n_s</span>.
+The temporal information factor <span class="math inline">\kappa</span>
 equals one for independent residuals. Backgrounds are estimated on a
 fixed basis and remain unpenalized. The fitted noise parameters add a
 constant charge to the reported information criterion for that
@@ -234,6 +312,10 @@ complete fits using its likelihood and degrees of freedom. These
 searches establish the best criterion among the candidates examined. A
 fitted rank can still depend on which dictionaries contain
 distinguishable spectra.</p>
+</div>
+<div class="section level3">
+<h3 id="four-stage-conditional-count-workflow">Four-stage conditional count workflow<a class="anchor" aria-label="anchor" href="#four-stage-conditional-count-workflow"></a>
+</h3>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Form a spectral dictionary.</strong> Calibrate the PSF, form
@@ -323,10 +405,10 @@ same objective differences.</p>
 ground truth. It recovered <strong>all 1,000 compounds and all 8,000
 peak occurrences</strong>, with a median elution-profile cosine of
 <strong>0.999994</strong> and a median absolute relative area error of
-<strong>0.095%</strong>. GIC showed smooth, monotonic descent over eight
+<strong>0.096%</strong>. GIC showed smooth, monotonic descent over eight
 sweeps. Its final value differed by only <strong>0.19%</strong> from
 that of a fit initialised with the true elution profiles and run for the
-same eight sweeps. <a href="simultaneous-nmf.html#convergence-behaviour">Full-chromatogram
+same eight sweeps. <a href="benchmarks.html#convergence-behaviour">Full-chromatogram
 benchmark</a></p>
 <p>When simulation profiles and shared identities are available,
 <code>truth.profiles</code> starts a second fit from those profiles.
@@ -735,10 +817,15 @@ quasi-information criteria through the same method names.</p>
 <p>On a regular grid, the shape constraint is <span class="math inline">H_{ir}^2\geq H_{i-1,r}H_{i+1,r}</span> at interior
 positive ordinates. On an irregular grid, successive slopes of <span class="math inline">\log H_{\cdot r}</span> in actual time must be
 nonincreasing. Each component has contiguous support. This accommodates
-Gaussian, exponentially modified Gaussian and asymmetric triangular or
-shark-fin-shaped chromatographic profiles. Gaussian and exponential
-profiles are log-concave, and convolution preserves this property (<a href="https://doi.org/10.1214/14-SS107" class="external-link">Saumard &amp; Wellner,
-2014</a>).</p>
+Gaussian, exponentially modified Gaussian (EMG), bi-exponential
+fluorescence transients, and asymmetric triangular or shark-fin-shaped
+chromatographic profiles. Gaussian and exponential kernels are
+log-concave, and convolution preserves log-concavity by Prékopa’s
+theorem (<a href="https://doi.org/10.1214/14-SS107" class="external-link">Saumard &amp;
+Wellner, 2014</a>); likewise a bi-exponential transient <span class="math inline">h(u)=e^{-u/\tau_d}-e^{-u/\tau_r}</span> (<span class="math inline">u&gt;0,\;\tau_d&gt;\tau_r&gt;0</span>) satisfies
+<span class="math inline">(\log h)''(u)=-\Delta^2 e^{-\Delta
+u}/(1-e^{-\Delta u})^2&lt;0</span> for <span class="math inline">\Delta=\tau_r^{-1}-\tau_d^{-1}&gt;0</span> (see the
+<a href="calcium-imaging.html">two-photon calcium imaging</a> and <a href="hplc-dad.html">HPLC-DAD</a> applications).</p>
 <p>Log-concavity implies unimodality and supplies additional control
 over the rising and falling slopes. It provides stronger shape
 information than the unimodality constraints commonly used in MCR-ALS
@@ -763,9 +850,12 @@ g(\mu)=X_{\rm row}B_{\rm row}^{\top}
 </span></p>
 <p>Our model uses the identity link, <span class="math inline">U=H</span>, <span class="math inline">V^{\top}=S</span>, and <span class="math inline">X_{\rm row}=B</span>, <span class="math inline">B_{\rm row}^{\top}=A</span> for the smooth
 background; the column-covariate term is omitted. It adds nonnegativity,
-unit-area log-concave profiles and a compound-count penalty to select
-the rank. This gives a sparse log-concave nonnegative GMF with automatic
-rank selection.</p>
+unit-area log-concave profiles and a penalized-likelihood rank
+criterion, yielding a sparse log-concave nonnegative GMF with automatic
+rank selection. For general unconstrained, sparse, or nonnegative
+exponential-family matrix, tensor and reduced-rank factorizations
+without log-concave profile constraints, see the companion packages <a href="https://tomwenseleers.github.io/bestrankGMF/" class="external-link">bestrankGMF</a>, <a href="https://tomwenseleers.github.io/bestrankGTF/" class="external-link">bestrankGTF</a> and
+<a href="https://tomwenseleers.github.io/bestrankGRDA/" class="external-link">bestrankGRDA</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="deviance-matrix-factorization-and-bregman-nmf">Deviance matrix factorization and Bregman NMF<a class="anchor" aria-label="anchor" href="#deviance-matrix-factorization-and-bregman-nmf"></a>
@@ -1074,17 +1164,24 @@ provide iterative corrections through the same factor. Conditioning and
 residual checks trigger a rank-revealing QR fallback when needed. The
 quadratic objective and shape constraints define the numerical
 subproblem.</p>
-<p>For a piecewise-linear log profile, each row of the interpolation
-matrix has at most two nonzero entries. Its weighted Gram matrix is
-tridiagonal, so natural-order sparse Cholesky and sparse
-slope-constraint products avoid dense arithmetic on structural zeros.
-Successive scoring steps initialize the inequality solver at its
-preceding feasible solution and use a common KKT tolerance.</p>
+<p>For a piecewise-linear log profile on <span class="math inline">q</span> knots, each row of the interpolation matrix
+has at most two nonzero entries, so its weighted Gram matrix <span class="math inline">G = C^\mathsf{T} W C</span> is symmetric
+tridiagonal. The native C++17 profile solver
+(<code>logconcave_profile.cpp</code>) solves each active-set system
+directly via an exact <span class="math inline">O(q)</span> tridiagonal
+<span class="math inline">\mathrm{LDL}^\top</span> factorization with
+sparse slope-constraint products, avoiding both dense arithmetic and
+general sparse symbolic factorization. Successive scoring steps
+initialize the inequality solver at its preceding feasible solution and
+use a common KKT tolerance.</p>
 <p>For a fixed component spectrum, a zero loading makes that channel’s
-contribution constant in the profile update. Native workspaces therefore
-retain its positive-loading channels in their original order. Spectral
-updates and complete model comparisons still use every original
-channel.</p>
+contribution constant in the profile update. Native workspaces pack the
+positive-loading channels into contiguous row-major arrays and evaluate
+inline zero-skipping Poisson/quasi-Poisson change and derivative kernels
+(with thread-safe C++17 digamma/trigamma evaluations for NB1/NB2 and
+hoisted background step vectors <span class="math inline">B\Delta
+a</span> during line search). Spectral updates and complete model
+comparisons still use every original channel.</p>
 <p>Small joint conditional Poisson spectral and background refits use
 observed-curvature Newton steps. Successive steps continue the
 constrained active set, reuse fixed gradient scales and exploit sparse

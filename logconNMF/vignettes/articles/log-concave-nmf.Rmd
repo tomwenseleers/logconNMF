@@ -1,150 +1,121 @@
 ---
-title: "Sparse log-concave NMF with automatic best rank tuning"
-description: "Recover nonnegative profiles and loadings with flexible noise models, hard shape constraints and automatic rank selection."
+title: "Single-sample log-concave NMF"
+description: "A concise guide to decomposing a single multichannel chromatogram into log-concave elution profiles, full spectra and smooth background with automatic rank recovery."
 output: rmarkdown::html_document
 ---
 
-A GC–MS chromatogram can contain several compounds at the same retention
-time. The time course of a compound is its elution profile, and the relative
-signals it produces across ions form its mass spectrum. Each measured scan
-contains a mixture of those contributions.
-
-A fixed convolution model places the same local response shape at each
-candidate position. That works well when the peaks have similar shapes.
-Broad, tailed or overloaded peaks can require several adjacent spikes to
-approximate one compound. `logconNMF()` begins with such a dictionary and
-then estimates a separate log-concave profile and spectrum for every retained
-component. This lets the model combine compatible fragments and refine both
-the peak shapes and the spectra.
-
-## The factorization
-
-For \(n\) ordered scans and \(m\) channels, write the mean as
+A GC–MS chromatogram—or any ordered multichannel recording—can contain several
+overlapping components at the same time point. `logconNMF()` decomposes an
+\(n \times m\) nonnegative matrix \(Y\) (scans or time frames in rows, channels
+or wavelengths in columns) into a low-rank product of **log-concave profiles**
+\(H\), **full-channel loadings/spectra** \(S\), and an optional smooth
+**background** \(B A\):
 
 \[
 M = H S + B A + O,\qquad
 H\in\mathbb{R}_+^{n\times K},\quad S\in\mathbb{R}_+^{K\times m}.
 \]
 
-Here \(K\) is the number of components, \(BA\) is an optional smooth
-background and \(O\) is a known additive offset. Component \(k\) contributes
-the outer product of column \(k\) of \(H\) and row \(k\) of \(S\).
-The positive support of a profile is contiguous. On an evenly spaced grid,
-log-concavity means
-\(2\log H_{ik}\geq \log H_{i-1,k}+\log H_{i+1,k}\) within that support.
-This includes familiar Gaussian and exponentially tailed peak shapes.
+Each column of \(H\) has contiguous positive support, sums to one, and obeys
+discrete log-concavity on its native time grid (allowing symmetric Gaussian
+peaks, tailed exponentially modified Gaussians, shark-fin overloaded peaks, and
+bi-exponential transients). The number of components \(K\) is inferred
+automatically by penalized likelihood (GIC / quasi-GIC), starting from a
+grouped \(L_0\)-penalized PSF dictionary and refining every component shape and
+spectrum on all original channels.
 
-Each column of \(H\) sums to one. The corresponding row of \(S\) then
-contains integrated channel intensities and can be normalized to a spectrum
-of relative intensities. The fit compares likelihood and rank so that
-another profile must explain enough of the signal to justify its inclusion.
-
-## Fit profiles, loadings and background
-
-The signal below contains six co-eluting components. Rows index ordered scans;
-columns index mass channels. The formulation also applies to other ordered
-multichannel measurements.
+## Installation
 
 ```r
-library(L0glm)
-library(logconNMF)
-data(gcmsData1)
-Y <- gcmsData1
-g <- convKernel("gaussian", 65L, list(sigma=9))
-psf <- estimatePSF(Y, time=as.numeric(rownames(Y)), standard=NULL,
-  nwindows=1L, precluster=1L,
-  control=list(kernel_est=g, maxiter=0L))
-X <- psf$X
-B <- matrix(1, nrow(Y), 1L)
-fit <- logconNMF(Y, X=X, time=as.numeric(rownames(Y)), background=B,
-  family=quasipoisson("identity"), precluster=7L, correlation="auto", ncores=8L,
-  control=list(initial_relaxed=FALSE, fusion_passes=0L))
-fit$rank
-dim(fit$H)
-dim(coef(fit))
-GIC(fit)
+install.packages("remotes")
+remotes::install_github(c(
+  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/logconNMF/logconNMF"
+))
 ```
 
-`estimatePSF()` applies the same boundary-aware, column-normalised PSF
-construction used by GCMSprime. Supplying the same observations, native times and settings reproduces the fit through either interface. A CDF round trip can change numerical precision.
+## Example 1: Six co-eluting hydrocarbons (`gcmsData1`)
 
-The constant background is supplied as a single column of ones. Use
-[PSF estimation](estimate-psf.html) to build `X` when the initial response
-shape is unknown or varies with position.
-
-## Inspect the recovered components
+The bundled `gcmsData1` window (119 scans × 670 mass channels) contains six
+strongly overlapping cuticular hydrocarbons on a flat baseline. Supply a quick
+starting Gaussian PSF (`estimatePSF()`), a constant background column, and fit
+with `logconNMF()`:
 
 ```r
-matplot(as.matrix(fit$H), type="l", lty=1, xlab="Scan", ylab="Profile")
-matplot(t(coef(fit)), type="h", lty=1, xlab="Channel", ylab="Loading")
-L0glm::plotMat(t(fitted(fit)), xlab="Scan", ylab="Channel")
-patterns <- coef(fit) / rowSums(coef(fit))
-fitted_signal <- fitted(fit)
-fit$seconds
+library(logconNMF)
+
+data(gcmsData1)
+Y <- gcmsData1
+t_scan <- as.numeric(rownames(Y))
+
+g   <- convKernel("gaussian", 65L, list(sigma = 9))
+psf <- estimatePSF(Y, time = t_scan, standard = NULL, nwindows = 1L,
+                   precluster = 1L, control = list(kernel_est = g, maxiter = 0L))
+B   <- matrix(1, nrow(Y), 1L)
+
+fit <- logconNMF(Y, X = psf$X, time = t_scan, background = B,
+                 family = quasipoisson("identity"), precluster = 7L,
+                 correlation = "auto", ncores = 8L,
+                 control = list(initial_relaxed = FALSE, fusion_passes = 0L))
+
+fit$rank            # 6 recovered components
+dim(fit$H)          # 119 x 6 unit-sum log-concave elution profiles
+dim(coef(fit))      # 6 x 670 integrated mass spectra
+GIC(fit)            # 215,547 (quasi-GIC, ~2.25 s on 8 threads)
+```
+
+When the initial peak shape is unknown or varies across retention time, omit
+`kernel_est` / `maxiter = 0L` so `estimatePSF()` learns a smoothly time-varying
+PSF automatically (see the [PSF estimation tutorial](estimate-psf.html)).
+
+### Inspect the recovered components
+
+```r
+matplot(as.matrix(fit$H), type = "l", lty = 1, xlab = "Scan", ylab = "Profile")
+matplot(t(coef(fit)), type = "h", lty = 1, xlab = "Channel", ylab = "Loading")
+spectra <- coef(fit) / rowSums(coef(fit))   # unit-L1 normalized spectra
+bg_hat  <- as.matrix(fit$background) %*% as.matrix(fit$alpha)
 ```
 
 ![Background-corrected ion traces, six resolved log-concave profiles and a 2 by 3 panel of recovered spectra](../reference/figures/gcms-data1-decomposition.png)
 
-All 670 channels are retained, and factors are returned in increasing profile-apex
-order. The upper panel uses a square-root display to retain weak grey ion traces;
-the six spectra use base-peak relative intensities. The
-[GCMSprime tutorial](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html)
-develops the chromatographic interpretation, file input and reports.
+All 670 channels are retained, and components are returned in increasing apex
+order.
 
+## Example 2: Broad asymmetric acid peak and spline baseline (`gcmsData2`)
 
-## A broad asymmetric component
-
-The beer-volatile window combines narrow overlapping peaks with a much
-broader acid contribution. A low-dimensional spline accounts for the
-smooth background:
+The bundled beer-headspace window (`gcmsData2`, 1,764 scans × 518 ions) mixes
+narrow co-eluting peaks with a broad, sharply asymmetric shark-fin acid peak on
+a drifting baseline. Replacing the constant column `B` with a low-dimensional
+B-spline basis handles the baseline automatically while log-concave profile
+refinement adapts to both narrow and shark-fin shapes (~25.1 s on 8 threads,
+recovering **36 components**):
 
 ```r
 data(gcmsData2)
 Y2 <- gcmsData2
 t2 <- as.numeric(rownames(Y2))
-psf2 <- estimatePSF(Y2, family=quasipoisson("identity"), time=t2,
-  standard=NULL, nwindows=1L, precluster=1L, ncores=8L,
-  control=list(kernel_est=convKernel("gaussian", 65L, list(sigma=6)),
-    maxiter=0L))
-X2 <- psf2$X
-B2 <- splines::bs(t2, df=6L, intercept=TRUE)
-fit2 <- logconNMF(Y2, X=X2, time=t2, background=B2,
-  family=quasipoisson("identity"), precluster=32L, correlation="auto", ncores=8L,
-  control=list(initial_relaxed=TRUE, fusion_passes=0L))
+
+psf2 <- estimatePSF(Y2, family = quasipoisson("identity"), time = t2,
+                    standard = NULL, nwindows = 1L, precluster = 1L, ncores = 8L,
+                    control = list(kernel_est = convKernel("gaussian", 65L, list(sigma = 6)),
+                                   maxiter = 0L))
+B2 <- splines::bs(t2, df = 6L, intercept = TRUE)
+
+fit2 <- logconNMF(Y2, X = psf2$X, time = t2, background = B2,
+                  family = quasipoisson("identity"), precluster = 32L,
+                  correlation = "auto", ncores = 8L,
+                  control = list(initial_relaxed = TRUE, fusion_passes = 0L))
+
 fit2$rank
 fit2$conditional_objective
 ```
 
 ![Log-concave profiles and full-channel spectra, including the broad component](../reference/figures/gcms-data2-profiles-spectra.png)
 
-The table reports one direct fit of each matrix with eight OpenMP threads
-and one BLAS thread on an Intel Core i9-11950H. Constructing the PSF dictionary
-and background basis is outside the timing. These are single elapsed measurements.
+## Supported noise models and key options
 
-| Window | Scans | Channels | Components | Quasi-GIC | Seconds |
-|:--|--:|--:|--:|--:|--:|
-| Hydrocarbon window | 119 | 670 | 6 | 215,547 | 2.68 |
-| Beer volatiles | 1,764 | 518 | 36 | 1,010,157 | 30.75 |
-
-The [GCMSprime tutorial](https://tomwenseleers.github.io/GCMSprime/articles/gcms-deconvolution.html)
-times the complete CDF-to-MSP workflow separately and provides diagnostic
-plots and downloadable spectra.
-
-## Automatic best rank tuning
-
-The grouped PSF fit supplies candidate spectra. The conditional count solver
-compares original-ion fits under one penalty for positive spectral coordinates
-and the effective dimensions of the fitted log-concave profiles. The fixed
-background basis stays unpenalized. For a per-block trace, pass
-`objective.trace=TRUE` in the original call. Inspect `fit$conditional_objective`
-for the final breakdown or call `GIC(fit)` for the likelihood-based criterion.
-The [derivation](algorithm.html#conditional-count-objective) gives the single-
-and multisample conventions.
-
-## Choose a noise model
-
-All seven models use identity-link nonnegative means and the original
-observation scale. Gaussian measurements can have negative errors around that mean.
+All seven identity-link noise models work on the original observation scale:
 
 | Model | R specification | Variance at mean \(\mu\) |
 |:--|:--|:--|
@@ -156,39 +127,14 @@ observation scale. Gaussian measurements can have negative errors around that me
 | Censored Gamma | `gammaCensored(dispersion=.2, link="identity")` | \(\phi\mu^2\) before censoring |
 | Common-scale Gamma | `gammaScale(scale=2, link="identity")` | \(\sigma\mu\) before censoring |
 
-Here \(\phi\) denotes the dispersion and \(\sigma\) the common Gamma scale.
-Positive `dispersion` or `theta` arguments fix the parameter. Omitted shared
-parameters are estimated from temporal differences. A negative NB2 `theta`
-initializes at its absolute value and enables likelihood-improving updates.
-Quasipoisson uses a scaled Poisson kernel and corresponding quasi-criteria.
+- **`precluster = 32L`** accelerates the initial grouped PSF screening in up to 32 aggregated channel groups before lifting back to every original channel for likelihood refinement and rank selection.
+- **`correlation = "auto"`** estimates a lag-one temporal information adjustment \(\kappa\) from high-order temporal differences while keeping marginal variance in the likelihood.
+- **`background`, `offset`, `weights`** handle smooth spline baselines (unpenalized), known additive signals, and observation weights.
 
-Zero Gamma intensities represent left censoring at a detection limit, set by
-`control=list(censor=0.5)`; their contribution is the probability below that limit.
-See the [noise models](algorithm.html#noise-models) for scores and parameterizations.
+## Where to go next
 
-## Faster initialization and smooth backgrounds
-
-`precluster=32L` initializes in at most 32 size-adjusted outcome groups, then
-returns to every original channel. `precluster=FALSE` uses the full matrix
-directly. `control$linkage` selects Ward Poisson or Bregman grouping. The original
-channel count sets the rank charge in both workflows; final scoring uses the
-original observations and specified noise model.
-
-For a longer signal, replace the constant background with a low-dimensional
-nonnegative spline basis:
-
-```r
-B <- splines::bs(seq_len(nrow(Y)), df=4L, intercept=TRUE)
-```
-
-Background coefficients are fitted conditionally on the component signal and
-remain unpenalized in rank selection. Known additive signals use `offset`;
-weights can be shared across channels or channel-specific.
-
-The default `correlation="auto"` estimates a lag-one working information
-adjustment. `"none"` uses independent-observation rank charges; a supplied
-nonnegative correlation fixes the adjustment. Marginal noise variance stays
-in the likelihood. The [mathematical article](algorithm.html) develops local
-solvers, hard shape constraints, aggregation and complete pseudocode.
-Continue with [simultaneous multisample NMF](simultaneous-nmf.html) for shared loadings
-and sample-specific profiles.
+- **[Multi-sample simultaneous log-concave NMF](simultaneous-nmf.html)** — fit shared spectra and sample-specific elution profiles across a batch of chromatograms.
+- **[Two-photon calcium imaging](calcium-imaging.html)** & **[HPLC-DAD UV-Vis spectroscopy](hplc-dad.html)** — non-GC–MS applications using Poisson photon counts and Gaussian absorbance spectra.
+- **[Benchmarks](benchmarks.html)** — timings and comparisons against MS-DIAL, mzmine, eRah, AMDIS, xcms+CAMERA, MSHub, alsace, MCR-ALS, CP and PARAFAC2.
+- **[Algorithm & theory](algorithm.html)** — complete likelihoods, log-concave cone geometry, rank penalties and pseudocode.
+- **[GCMSprime](https://tomwenseleers.github.io/GCMSprime/)** — full CDF-to-MSP/Excel GC–MS pipeline with alkane RI calibration and NIST/MoNA library search.

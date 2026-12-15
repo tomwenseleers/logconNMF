@@ -18,10 +18,14 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
         return {0, 0};
     double at_zero = -total, count_sum = 0, previous_gain = 0;
     for (int i = 0; i < n; ++i) {
-        count_sum += counts[i];
-        at_zero += counts[i] * h[i] / offset[i];
+        const double ci = counts[i];
+        if (ci <= 0.0)
+            continue;
+        count_sum += ci;
+        const double r0 = h[i] / offset[i];
+        at_zero += ci * r0;
         if (track && previous > 0)
-            previous_gain += counts[i] * std::log1p(previous * h[i] / offset[i]);
+            previous_gain += ci * std::log1p(previous * r0);
     }
     previous_gain = track ? previous_gain - previous * total : 0;
     if (at_zero <= 0)
@@ -40,9 +44,12 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
     for (int step = 0; step < 25; ++step) {
         double score = -total, curvature = 0;
         for (int i = 0; i < n; ++i) {
+            const double ci = counts[i];
+            if (ci <= 0.0)
+                continue;
             double r = h[i] / (offset[i] + x * h[i]);
-            score += counts[i] * r;
-            curvature += counts[i] * r * r;
+            score += ci * r;
+            curvature += ci * r * r;
         }
         if (std::abs(score) < 1e-8 * total)
             break;
@@ -54,8 +61,11 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
         x = (lower < next && next < upper) ? next : 0.5 * (lower + upper);
     }
     double gain = -x * total;
-    for (int i = 0; i < n; ++i)
-        gain += counts[i] * std::log1p(x * h[i] / offset[i]);
+    for (int i = 0; i < n; ++i) {
+        const double ci = counts[i];
+        if (ci > 0.0)
+            gain += ci * std::log1p(x * h[i] / offset[i]);
+    }
     if (2 * gain <= price)
         return {0, -previous_gain};
     return {x, track ? gain - previous_gain : 0};

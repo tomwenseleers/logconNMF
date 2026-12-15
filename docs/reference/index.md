@@ -54,6 +54,8 @@
   : Estimate a shared noise model for ordered multichannel signals
 - [`fitLogConcaveProfile()`](https://tomwenseleers.github.io/logconNMF/reference/fitLogConcaveProfile.md)
   : Fit a log-concave rate profile to an ordered multichannel signal
+- [`refitCandidate()`](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.md)
+  : Test a shared candidate against local count-model residuals
 - [`logConcSmooth()`](https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.md)
   : Log-concave spline smoothing of a discrete convolution kernel
   estimate

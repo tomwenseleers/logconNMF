@@ -432,19 +432,24 @@ static double update_profiles(std::vector<Sample> &s, NumericMatrix spectra, Int
                               NumericMatrix bands, double price, bool birth, int threads) {
     View p(spectra), b(bands);
     auto ord = indexes(order);
+    std::vector<std::vector<int>> active_ions(p.rows);
+    std::vector<Vec> active_pcs(p.rows);
+    for (int k : ord) {
+        if (!active_ions[k].empty()) continue;
+        for (int j = 0; j < p.cols; ++j)
+            if (p(k, j) > 0) {
+                active_ions[k].push_back(j);
+                active_pcs[k].push_back(p(k, j));
+            }
+    }
     Vec change(s.size());
     const int ns = s.size();
     parallel_blocks(ns, threads, [&](int si) {
         auto &x = s[si];
         const int n = x.h->n;
         for (int k : ord) {
-            std::vector<int> ion;
-            Vec pc;
-            for (int j = 0; j < p.cols; ++j)
-                if (p(k, j) > 0) {
-                    ion.push_back(j);
-                    pc.push_back(p(k, j));
-                }
+            const auto &ion = active_ions[k];
+            const auto &pc = active_pcs[k];
             if (ion.empty())
                 continue;
             Span &span=x.h->cols[k];
@@ -557,6 +562,9 @@ double span_spectral_stripe(List data, NumericMatrix spectra, IntegerVector orde
             }
         }
     }
+    Vec inv_phi(s.size());
+    for (size_t si = 0; si < s.size(); ++si)
+        inv_phi[si] = 1.0 / s[si].phi;
     Vec gains(p.cols);
     parallel_blocks(p.cols,threads,[&](int j) {
         Vec y, o, raw;
@@ -572,9 +580,10 @@ double span_spectral_stripe(List data, NumericMatrix spectra, IntegerVector orde
             for (int i = 0; i < n; ++i) {
                 auto &e = at[i];
                 auto &x = s[e.si];
-                y[i] = x.y(e.i, j) / x.phi;
+                const double ip = inv_phi[e.si];
+                y[i] = x.y(e.i, j) * ip;
                 raw[i] = std::max(1e-8, x.mean(e.i, j) - e.raw * old);
-                o[i] = raw[i] / x.phi;
+                o[i] = raw[i] * ip;
             }
             auto fit = logcon_counts::solve_ion(y.data(), o.data(), profiles[k].data(), n,
                                                 totals[k], old, price, track);
@@ -677,7 +686,9 @@ NumericVector disk_deviances(List data, int threads) {
     return result;
 }
 double loss_delta(double y,double old,double next) {
-    double delta=next-old, r=delta/old;
+    double delta=next-old;
+    if(y==0.0||delta==0.0)return delta;
+    double r=delta/old;
     return delta-y*(std::abs(r)<.5 ? std::log1p(r) : std::log(next)-std::log(old));
 }
 // Calculate all deletion costs in temporal order on each sample, then

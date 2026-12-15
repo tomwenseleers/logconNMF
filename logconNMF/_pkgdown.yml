@@ -28,7 +28,7 @@ navbar:
   bg: dark
   type: dark
   structure:
-    left: [intro, tutorials, algorithm, reference, news]
+    left: [intro, tutorials, applications, benchmarks, algorithm, reference, news]
     right: [search, github]
   components:
     intro:
@@ -39,10 +39,24 @@ navbar:
       menu:
         - text: Estimate PSFs
           href: articles/estimate-psf.html
-        - text: Sparse log-concave NMF with automatic best rank tuning
+        - text: Single-sample log-concave NMF
           href: articles/log-concave-nmf.html
-        - text: Simultaneous log-concave NMF for large multi-sample batches
+        - text: Multi-sample simultaneous log-concave NMF
           href: articles/simultaneous-nmf.html
+    applications:
+      text: Applications
+      menu:
+        - text: GC–MS deconvolution (single sample)
+          href: articles/log-concave-nmf.html
+        - text: GC–MS multisample batches
+          href: articles/simultaneous-nmf.html
+        - text: Two-photon calcium imaging
+          href: articles/calcium-imaging.html
+        - text: HPLC-DAD UV-Vis spectroscopy
+          href: articles/hplc-dad.html
+    benchmarks:
+      text: Benchmarks
+      href: articles/benchmarks.html
     algorithm:
       text: Algorithm & theory
       href: articles/algorithm.html
@@ -62,6 +76,10 @@ authors:
 articles:
   - title: Tutorials
     contents: [articles/estimate-psf, articles/log-concave-nmf, articles/simultaneous-nmf]
+  - title: Applications
+    contents: [articles/calcium-imaging, articles/hplc-dad]
+  - title: Benchmarks
+    contents: [articles/benchmarks]
   - title: Algorithm and theory
     contents: [articles/algorithm]
 reference:

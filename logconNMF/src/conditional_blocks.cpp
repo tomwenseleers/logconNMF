@@ -94,7 +94,10 @@ double cc_deviance(NumericMatrix y, NumericMatrix mu, double phi) {
 }
 namespace {
 inline double count_loss_change(double y, double mu, double old) {
-    const double change = mu - old, relative = change / old;
+    const double change = mu - old;
+    if (y == 0.0 || change == 0.0)
+        return change;
+    const double relative = change / old;
     const double log_ratio =
         std::abs(relative) < 0.5 ? std::log1p(relative) : std::log(mu) - std::log(old);
     return change - y * log_ratio;
