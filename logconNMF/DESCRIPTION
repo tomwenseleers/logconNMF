@@ -24,5 +24,5 @@ URL: https://tomwenseleers.github.io/logconNMF/, https://github.com/tomwenseleer
 BugReports: https://github.com/tomwenseleers/logconNMF/issues
 Config/testthat/edition: 3
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Remotes: tomwenseleers/L0glm/L0glm
