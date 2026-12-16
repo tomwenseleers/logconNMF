@@ -61,6 +61,9 @@ conditional_run <- function(parts, group, price, trace = FALSE, cycles = 12L, ex
 
 conditional_single <- function(fit, y, time, price, trace, reference=NULL, refinement=nmf_refinement_control(list()),
                                alternative=NULL) {
+  # Match the accumulation order used to build the single-sample start.
+  old <- options(matprod = "internal")
+  on.exit(options(old), add = TRUE)
   time <- if (is.null(time)) seq_len(nrow(y)) else as.numeric(time)
   if (length(time) != nrow(y) || any(!is.finite(time)) || any(diff(time) <= 0))
     stop("time must contain one increasing finite coordinate per scan.")

@@ -55,10 +55,10 @@ data.frame(
   seconds = round(elapsed, 2)
 )
 #>   true_rank estimated_rank rank_exact seconds
-#> 1        10             10       TRUE   53.59
+#> 1        10             10       TRUE   72.42
 ```
 
-In **53.59 seconds**,
+In **72.42 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 automatically recovers **10 / 10** shared compounds without specifying
 the rank or supplying reference spectra.
@@ -165,10 +165,13 @@ On full-length simulated batches, simultaneous
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 scales from 16 samples (**88 million** measurements; exact rank **1,000
 / 1,000**, **8,000 / 8,000** true positives, **0** false positives,
-median area error **0.096%**, **28.38 s/sample**, peak RAM **6.55 GiB**)
+median area error **0.095%**, **26.79 s/sample**, peak RAM **7.17 GiB**)
 up to 100 samples (**550 million** measurements; rank **5,003 / 5,000**,
 **50,000 / 50,000** true positives, **1** false positive, peak RAM
 **8.10 GiB**).
+
+[Compare rank, GIC, area accuracy and run time under R 4.5.0 and
+4.6.2](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#r-versions).
 
 See the
 **[Benchmarks](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.md)**

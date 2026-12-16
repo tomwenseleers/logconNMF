@@ -39,8 +39,8 @@ seconds of retention drift and about 2% variation in scan spacing.
 and called all 8,000 peaks with zero false positives**, including all 80
 acid peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took **28.38 seconds
-per sample** for the 88 million ion measurements and peaked at **6.55
+physical cores and 16 logical processors, the fit took **26.79 seconds
+per sample** for the 88 million ion measurements and peaked at **7.17
 GiB** of sampled process-tree working memory. [Stage
 times](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv)
 · [Timing and peak
@@ -54,7 +54,7 @@ denotes an unreported estimate.
 
 | Workflow | Seconds/sample | Estimated rank (true 1,000) | True compounds recovered / 1,000 | TP (sensitivity) | FP | FN | Acid TP / 80 | Median absolute area error, % \[P25, P75\] |
 |----|---:|---:|---:|---:|---:|---:|---:|---:|
-| GCMSprime (`logconNMF`) | 28.38 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.096 \[0.041, 0.197\] |
+| GCMSprime (`logconNMF`) | 26.79 | **1,000 (exact)** | 1,000 | 8,000 (100%) | 0 | 0 | 80 / 80 | 0.095 \[0.041, 0.197\] |
 | MS-DIAL | 13.39 | 1,199 (aligned groups) | 1,000 (989 aligned) | 7,728 (96.6%) | 2,168 | 272 | 77 / 80 | 11.87 \[4.39, 23.22\] |
 | mzmine GC-EI (Wavelet) | 4.24 | 1,626 (aligned groups) | 1,000 | 7,570 (94.6%) | 832 | 430 | 66 / 80 | 3.59 \[1.46, 9.56\] |
 | eRah | 25.94 | — | 1,000 | 7,172 (89.7%) | 5,615 | 828 | 70 / 80 | 12.03 \[5.62, 25.70\] |
@@ -148,7 +148,7 @@ to eight parallel sample initialisations. The benchmark enabled local
 rank search with
 `batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was **32,610,483**.
+GIC was **32,610,787.50**.
 
 Here the shared rank counts distinct compounds across injections. At a
 detection height of 1% of each peak’s own apex, the median number of
@@ -158,7 +158,7 @@ times as well as their spectra. The unrestricted nonnegative rank of the
 stacked scan-by-ion matrix is at most 550, its number of ion columns.
 
 Across all 8,000 matched peaks the median elution-profile cosine was
-**0.999994**, the median absolute peak area error was **0.096% \[0.041%,
+**0.999994**, the median absolute peak area error was **0.095% \[0.041%,
 0.197%\]**, and the ordinary adjusted R² for log₁₀ peak area was
 **0.999983**.
 
@@ -177,14 +177,52 @@ samples](../reference/figures/simultaneous-benchmark-elution-profiles.png)](http
 [Full eight-program comparison and reproduction
 code](https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html).
 
+### Reproducibility across R versions
+
+We fitted the same 16 full chromatograms twice on the same Windows
+laptop, first with R 4.5.0 and then with R 4.6.2. Both fits recovered
+**all 1,000 compounds**. Each fitted factor corresponded to exactly one
+compound and accounted for all eight of its occurrences. Neither fit
+split a compound or mixed different compounds in one factor.
+
+| Measure | R 4.5.0 | R 4.6.2 |
+|:---|---:|---:|
+| Estimated rank / true rank | 1,000 / 1,000 | 1,000 / 1,000 |
+| True positives / false positives / misses | 8,000 / 0 / 0 | 8,000 / 0 / 0 |
+| Shark-fin acid peaks recovered | 80 / 80 | 80 / 80 |
+| Original-ion GIC | 32,610,787.498358 | 32,610,787.498603 |
+| Absolute peak area error (%) | 0.09535 \[0.04136, 0.19685\] | 0.09535 \[0.04136, 0.19685\] |
+| Median absolute acid area error (%) | 0.13874 | 0.13874 |
+| Adjusted R² for log₁₀ areas | 0.99998251 | 0.99998251 |
+| Wall time (seconds per sample) | **26.79** | **27.32** |
+| Peak working set (GiB) | 7.17 | 7.39 |
+
+The two fits assigned the same peaks to the same factors. The largest
+relative difference between corresponding peak areas was **0.0000431%**,
+using the R 4.6.2 area as the denominator. The GIC values differed by
+0.000245 across all 550 ion channels. We report the median \[25th, 75th
+percentiles\] of the absolute percentage errors for the 8,000 true
+positives and the adjusted R² from a least-squares regression of log₁₀
+estimated area on log₁₀ true area.
+
+The software comparison uses the R 4.5.0 run. Both runs used eight
+workers with two threads each for initialisation. We timed calibration
+on an independent standard, reading the CDF files, fitting, rank
+selection and native export. We scored the saved fits afterwards. Peak
+memory is the largest sampled sum of working sets across R processes.
+With one run per installation and different versions of Matrix (1.7-8
+and 1.7-6, respectively), these timings cannot isolate the effect of the
+R version. [Paired results and times by
+stage](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv).
+
 ### Convergence behaviour
 
-On the 16 chromatograms the blind fit showed smooth, monotonic descent
-in the original-ion GIC over eight sweeps. Its final GIC differed by
-only **0.19%** from that of a second fit started at the true elution
-profiles and compound identities and run for the same eight sweeps. Both
-fits estimated spectra, areas, elution profiles and background from the
-observed counts.
+In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only **0.19%** from that of a second fit started
+at the true elution profiles and compound identities and run for the
+same eight sweeps. Both fits estimated spectra, areas, elution profiles
+and background from the observed counts.
 
 [![Original-ion GIC over eight sweeps of the blind fit on 16 full
 chromatograms](../reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/full-benchmark-gic-gap.png)

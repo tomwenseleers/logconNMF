@@ -529,12 +529,12 @@ fit <- splogconNMF(X, Y, background = B, family = poisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 fit
 #> Sparse log-concave NMF (poisson)
-#> 5 compounds; 8 channels; 0.25 s
+#> 5 compounds; 8 channels; 0.27 s
 #> dispersion = 1; theta = 1; lag-one correlation = 0
 #> GIC = 15438.9384
 c(compounds = fit$rank, GIC = GIC(fit), seconds = fit$seconds[["total"]])
 #> compounds       GIC   seconds 
-#>      5.00  15438.94      0.25 
+#>      5.00  15438.94      0.27
 # Broad profiles with nearly identical shapes can share complementary ion sets.
 # A conservative fusion pass runs on all original channels after preclustering.
 fit$contained_fusion
@@ -570,7 +570,7 @@ Yq <- 5 * matrix(rpois(length(mu), mu / 5), n, 8)
 fitq <- splogconNMF(X, Yq, background = B, family = quasipoisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 GIC(fitq)
-#> [1] 9845.814
+#> [1] 9845.822
 
 # Other identity-link choices include gaussian(), mgcv::nb(), Gamma(),
 # nb1(dispersion=5, link="identity"), and

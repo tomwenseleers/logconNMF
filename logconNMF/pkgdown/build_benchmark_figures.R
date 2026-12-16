@@ -81,8 +81,8 @@ graphics::title(paste(c("Peak-area accuracy",rank_label),collapse=" | "),
   col.main = navy, font.main = 2, cex.main = 1.45)
 graphics::mtext(
   sprintf(
-    "Adjusted R-squared %.6f | median absolute area-factor error %.2f%% | %d matched occurrences",
-    area$adjusted_R2, 100 * summary$area_median_error_factor, nrow(area$data)
+    "Adjusted R-squared %.6f | median absolute area error %.3f%% | %d matched occurrences",
+    area$adjusted_R2, summary$median_area_error_pct, nrow(area$data)
   ),
   side = 3, line = 1.0, col = muted, cex = 0.96
 )

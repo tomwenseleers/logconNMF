@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include <numeric>
 #include <vector>
 
 using namespace Rcpp;
@@ -75,21 +74,21 @@ List slcn_profile_landmarks(SEXP H, NumericVector time) {
 
 namespace {
 struct Axis {
-    std::vector<double> stored, norms;
+    std::vector<double> stored;
     int rows, cols;
     Axis(NumericMatrix s, bool hellinger)
-        : stored(s.size()), norms(s.nrow()), rows(s.nrow()), cols(s.ncol()) {
-        // R's rowSums accumulates in extended precision where the platform supports it.
+        : stored(s.size()), rows(s.nrow()), cols(s.ncol()) {
+        // Both metrics are Euclidean distances on normalized rows.
         for (int k = 0; k < rows; ++k) {
             long double sum = 0.;
             for (int j = 0; j < cols; ++j) {
                 double v = s(k, j);
                 sum += hellinger ? v : v * v;
             }
-            norms[k] = static_cast<double>(sum);
+            const double scale = hellinger ? static_cast<double>(sum) : std::sqrt(static_cast<double>(sum));
             for (int j = 0; j < cols; ++j)
                 stored[static_cast<size_t>(k) * cols + j] =
-                    hellinger ? std::sqrt(s(k, j) / norms[k]) : s(k, j);
+                    !(scale > 0) ? NA_REAL : (hellinger ? std::sqrt(s(k, j) / scale) : s(k, j) / scale);
         }
     }
     const double *row(int i) const { return stored.data() + static_cast<size_t>(i) * cols; }
@@ -123,11 +122,17 @@ List slcn_anchor_matches(NumericMatrix s, NumericMatrix ref, NumericVector t, Nu
             int j = *at;
             if (std::abs(t[i] - rt[j]) > window)
                 continue;
-            double prod = std::inner_product(x, x + a.cols, b.row(j), 0.);
-            if (!R_FINITE(prod))
+            // Avoid subtracting a rounded dot product from 1. In particular,
+            // positive single-ion spectra must tie exactly at distance zero.
+            const double *y = b.row(j);
+            double sq = 0.;
+            for (int k = 0; k < a.cols; ++k) {
+                const double delta = x[k] - y[k];
+                sq += delta * delta;
+            }
+            if (!R_FINITE(sq))
                 continue;
-            double d = hellinger ? std::sqrt(std::max(0., 1. - prod))
-                                 : 1. - prod / std::sqrt(a.norms[i] * b.norms[j]);
+            const double d = hellinger ? std::sqrt(.5 * sq) : .5 * sq;
             if (d < fd[i] || (d == fd[i] && j < forward[i])) {
                 fd[i] = d;
                 forward[i] = j;

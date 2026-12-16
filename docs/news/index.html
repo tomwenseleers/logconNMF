@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,11 @@
       <small>Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9018" id="logconnmf-0109018">logconNMF 0.1.0.9018<a class="anchor" aria-label="anchor" href="#logconnmf-0109018"></a></h2>
+<ul><li>Use consistent matrix products for the single-sample start and conditional fit, restoring the caller’s setting on exit. Together with the two-order dispersion calculation in L0glm, this gives the same 36 fitted peaks in <code>gcmsData2</code> under Windows R 4.5.0 and 4.6.2.</li>
+<li>Compute cosine and Hellinger distances from normalised spectral differences. If only one ion group carries signal, use the original spectra for alignment whenever both samples retain them.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9017" id="logconnmf-0109017">logconNMF 0.1.0.9017<a class="anchor" aria-label="anchor" href="#logconnmf-0109017"></a></h2>
 <ul><li>Test a shared donor or reference spectrum in local sample windows with <code><a href="../reference/refitCandidate.html">refitCandidate()</a></code>. Each fitted profile is log-concave and the original-channel conditional GIC decides whether to add the component.</li>

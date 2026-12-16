@@ -42,6 +42,23 @@ depending on the noise family, weights, exposure and offset:
 | **Storage & parallelism** | Tiled disk-backed observations/means + OpenMP across samples and ion stripes | In-memory (single) or disk-backed 32-channel block reads (simultaneous) + OpenMP |
 | **Profile update kernel** | Per-scan conditional Poisson root + information-weighted concave-cone projection | Chain-rule log-height quadratic with exact O(q) tridiagonal \mathrm{LDL}^\top active-set solver |
 
+### Numerical reproducibility
+
+Two valid difference orders determine the two lag-one moment equations.
+[`L0glm::temporalDispersion()`](https://tomwenseleers.github.io/L0glm/reference/temporalDispersion.html)
+solves them directly and checks the nonnegative boundary solutions.
+Small changes in dispersion can otherwise alter the support selected by
+the initial sparse regression. The single-sample start and conditional
+refinement use R’s internal accumulation for matrix products and restore
+the caller’s setting on exit.
+
+During alignment, the cosine distance between unit spectra is half the
+squared Euclidean distance between them. Computing it in this form keeps
+distances nonnegative for nearly identical spectra. If all the signal
+lies in a single ion group in either sample, every positive grouped
+spectrum points in the same direction. The alignment then uses the
+original ions if both samples retain them.
+
 ## Sparse spectra and log-concave profiles for count data
 
 For a count matrix with time in rows and ions in columns, write the
@@ -265,10 +282,11 @@ specification give the same objective differences.
 The blind fit converged to a solution very close to the simulated ground
 truth. It recovered **all 1,000 compounds and all 8,000 peak
 occurrences**, with a median elution-profile cosine of **0.999994** and
-a median absolute relative area error of **0.096%**. GIC showed smooth,
-monotonic descent over eight sweeps. Its final value differed by only
-**0.19%** from that of a fit initialised with the true elution profiles
-and run for the same eight sweeps. [Full-chromatogram
+a median absolute relative area error of **0.095%**. In a separate
+convergence experiment, GIC decreased monotonically over eight sweeps.
+Its final value differed by only **0.19%** from that of a fit
+initialised with the true elution profiles and run for the same eight
+sweeps. [Full-chromatogram
 benchmark](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#convergence-behaviour)
 
 When simulation profiles and shared identities are available,

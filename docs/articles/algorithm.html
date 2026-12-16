@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -167,6 +167,23 @@ information-weighted concave-cone projection</td>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="section level3">
+<h3 id="numerical-reproducibility">Numerical reproducibility<a class="anchor" aria-label="anchor" href="#numerical-reproducibility"></a>
+</h3>
+<p>Two valid difference orders determine the two lag-one moment
+equations. <code><a href="https://tomwenseleers.github.io/L0glm/reference/temporalDispersion.html" class="external-link">L0glm::temporalDispersion()</a></code> solves them directly
+and checks the nonnegative boundary solutions. Small changes in
+dispersion can otherwise alter the support selected by the initial
+sparse regression. The single-sample start and conditional refinement
+use R’s internal accumulation for matrix products and restore the
+caller’s setting on exit.</p>
+<p>During alignment, the cosine distance between unit spectra is half
+the squared Euclidean distance between them. Computing it in this form
+keeps distances nonnegative for nearly identical spectra. If all the
+signal lies in a single ion group in either sample, every positive
+grouped spectrum points in the same direction. The alignment then uses
+the original ions if both samples retain them.</p>
 </div>
 <div class="section level2">
 <h2 id="conditional-count-objective">Sparse spectra and log-concave profiles for count data<a class="anchor" aria-label="anchor" href="#conditional-count-objective"></a>
@@ -405,10 +422,10 @@ same objective differences.</p>
 ground truth. It recovered <strong>all 1,000 compounds and all 8,000
 peak occurrences</strong>, with a median elution-profile cosine of
 <strong>0.999994</strong> and a median absolute relative area error of
-<strong>0.096%</strong>. GIC showed smooth, monotonic descent over eight
-sweeps. Its final value differed by only <strong>0.19%</strong> from
-that of a fit initialised with the true elution profiles and run for the
-same eight sweeps. <a href="benchmarks.html#convergence-behaviour">Full-chromatogram
+<strong>0.095%</strong>. In a separate convergence experiment, GIC
+decreased monotonically over eight sweeps. Its final value differed by
+only <strong>0.19%</strong> from that of a fit initialised with the true
+elution profiles and run for the same eight sweeps. <a href="benchmarks.html#convergence-behaviour">Full-chromatogram
 benchmark</a></p>
 <p>When simulation profiles and shared identities are available,
 <code>truth.profiles</code> starts a second fit from those profiles.

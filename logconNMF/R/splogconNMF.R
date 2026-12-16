@@ -541,6 +541,10 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
                        precluster = NULL, weights = NULL, offset = NULL,
                        correlation = c("auto", "none", "lag1"), ncores = NULL,
                        control = list(), start = NULL, verbose = FALSE) {
+  # Small differences in dense background and profile products can change
+  # the active set. Use a fixed accumulation order during initialization.
+  old <- options(matprod = "internal")
+  on.exit(options(old), add = TRUE)
   begun <- proc.time()[["elapsed"]]
   correlation <- slcn_correlation(correlation)
   if (is.null(ncores)) {

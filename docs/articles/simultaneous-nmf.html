@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,8 +139,8 @@ a single call to <code><a href="../reference/logconNMF.html">logconNMF()</a></co
 <span>  seconds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elapsed</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   true_rank estimated_rank rank_exact seconds</span></span>
-<span><span class="co">#&gt; 1        10             10       TRUE   53.59</span></span></code></pre></div>
-<p>In <strong>53.59 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
+<span><span class="co">#&gt; 1        10             10       TRUE   72.42</span></span></code></pre></div>
+<p>In <strong>72.42 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
 automatically recovers <strong>10 / 10</strong> shared compounds without
 specifying the rank or supplying reference spectra.</p>
 </div>
@@ -249,11 +249,13 @@ library search and Excel/MSP export, use the companion package <a href="https://
 million</strong> measurements; exact rank <strong>1,000 /
 1,000</strong>, <strong>8,000 / 8,000</strong> true positives,
 <strong>0</strong> false positives, median area error
-<strong>0.096%</strong>, <strong>28.38 s/sample</strong>, peak RAM
-<strong>6.55 GiB</strong>) up to 100 samples (<strong>550
+<strong>0.095%</strong>, <strong>26.79 s/sample</strong>, peak RAM
+<strong>7.17 GiB</strong>) up to 100 samples (<strong>550
 million</strong> measurements; rank <strong>5,003 / 5,000</strong>,
 <strong>50,000 / 50,000</strong> true positives, <strong>1</strong>
 false positive, peak RAM <strong>8.10 GiB</strong>).</p>
+<p><a href="benchmarks.html#r-versions">Compare rank, GIC, area accuracy
+and run time under R 4.5.0 and 4.6.2</a>.</p>
 <p>See the <strong><a href="benchmarks.html">Benchmarks</a></strong>
 page for the full comparison against MS-DIAL, mzmine, eRah, AMDIS,
 xcms+CAMERA, GNPS/MSHub, alsace, MCR-ALS, CP and flexible PARAFAC2, and

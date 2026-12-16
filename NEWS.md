@@ -1,3 +1,13 @@
+# logconNMF 0.1.0.9018
+
+- Use consistent matrix products for the single-sample start and conditional
+  fit, restoring the caller's setting on exit. Together with the two-order
+  dispersion calculation in L0glm, this gives the same 36 fitted peaks in
+  `gcmsData2` under Windows R 4.5.0 and 4.6.2.
+- Compute cosine and Hellinger distances from normalised spectral differences.
+  If only one ion group carries signal, use the original spectra for alignment
+  whenever both samples retain them.
+
 # logconNMF 0.1.0.9017
 
 - Test a shared donor or reference spectrum in local sample windows with `refitCandidate()`. Each fitted profile is log-concave and the original-channel conditional GIC decides whether to add the component.

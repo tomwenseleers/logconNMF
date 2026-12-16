@@ -406,9 +406,12 @@ sinmf_store_alignment <- function(parts,meta,groups,axis,method,align,window) {
   if (!align) return(list(maps=lapply(meta,function(x) list(evaluate=identity,method="identity")),
                            reference=1L,method="none"))
   spectrum <- function(i) {
-    p <- readRDS(parts[[i]]$start_file)$S
-    if (!is.null(groups) && ncol(p)==length(axis)) p <- aggregateChannels(p,groups,axis)
-    list(S=p)
+    fit <- readRDS(parts[[i]]$start_file)
+    p <- fit$S
+    if (is.null(groups) || isTRUE(fit$grouped_dictionary) || ncol(p)!=length(axis))
+      return(list(S=p))
+    pooled <- aggregateChannels(p,groups,axis)
+    list(S=pooled, original=p, informative=sum(colSums(pooled)>0)>1L)
   }
   geometry <- lapply(parts,`[[`,"anchors")
   ref <- which.max(vapply(parts,`[[`,0L,"n"))
@@ -417,7 +420,14 @@ sinmf_store_alignment <- function(parts,meta,groups,axis,method,align,window) {
   maps[[ref]] <- list(evaluate=identity,method="reference")
   for (i in setdiff(seq_along(parts),ref)) {
     pair <- c(ref,i)
-    answer <- sinmf_estimate_alignment(list(reference,spectrum(i)),meta[pair],method,
+    query <- spectrum(i)
+    spectra <- list(reference,query)
+    # A single occupied group erases all spectral angles. Use the original
+    # ions for this pair when both samples still have them.
+    if (!is.null(reference$original) && !is.null(query$original) &&
+        !(reference$informative && query$informative))
+      spectra <- lapply(spectra,function(x) list(S=x$original))
+    answer <- sinmf_estimate_alignment(spectra,meta[pair],method,
                         alignment_window=window,geometry=geometry[pair])
     maps[[i]] <- answer$maps[[2L]]
     anchors[i] <- answer$anchors[2L]

@@ -148,7 +148,7 @@ knitr::kable(summary_tbl, align = "rrrrrrr")
 | 7 | 2 | 2.5 | 20.9 | 20.6 | 0.9966 | 0.9963 |
 | 8 | 3 | 1.0 | 21.9 | 22.0 | 0.9989 | 0.9991 |
 
-In **0.95 seconds**,
+In **1.00 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 recovers the exact event count (**rank 8 / 8**), minimum temporal
 waveform cosine **0.9955** across both fast and slow decay kinetics, and

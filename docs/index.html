@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -349,6 +349,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>On Windows, install <a href="https://cran.r-project.org/bin/windows/Rtools/rtools45/rtools.html" class="external-link">Rtools45</a> before building from GitHub with R 4.5 or 4.6. Restart RStudio after installing Rtools.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -408,7 +409,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <h3 id="automatic-rank-recovery-on-full-chromatograms">Automatic rank recovery on full chromatograms<a class="anchor" aria-label="anchor" href="#automatic-rank-recovery-on-full-chromatograms"></a>
 </h3>
 <p>We simulated <strong>16 full chromatograms</strong> of <strong>10,000 scans × 550 ion channels</strong> (m/z 30–579), about 50 minutes per injection. Each of the <strong>1,000 compounds</strong> occurred in eight randomly chosen samples, giving <strong>8,000 peaks</strong> in total. Of these compounds, 990 had exponentially modified Gaussian (EMG) peaks and ten had shark-fin acid peaks. Both broadened with increasing concentration. The simulation included overdispersed counts, a smooth background, up to 2.93 seconds of retention drift and about 2% variation in scan spacing.</p>
-<p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>28.38 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>6.55 GiB</strong> of sampled process-tree working memory.</p>
+<p><strong>GCMSprime recovered all 1,000 compounds at the correct shared rank and called all 8,000 peaks with zero false positives</strong>, including all 80 acid peaks. Each fitted identity matched the same compound in all eight injections in which it occurred. On a 64 GB Windows laptop with eight physical cores and 16 logical processors, the fit took <strong>26.79 seconds per sample</strong> for the 88 million ion measurements and peaked at <strong>7.17 GiB</strong> of sampled process-tree working memory.</p>
 <p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For MS-DIAL, mzmine and the windowed alsace workflow, the rank column counts aligned peak groups before library matching. A dash in the rank column denotes an unreported estimate.</p>
 <p>Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was <strong>150</strong>, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al., Figs. 1–2</a></p>
 <p>Classical chromatographic MCR-ALS, PARAFAC and PARAFAC2 workflows usually fit candidate ranks chosen by the analyst and use diagnostics to assess them. In GC–MS it is common to fit short retention windows with roughly one to ten components each. <a href="https://doi.org/10.1002/cem.801" class="external-link">Bro &amp; Kiers</a> · <a href="https://doi.org/10.1016/j.chroma.2017.04.052" class="external-link">Johnsen et al.</a> · <a href="https://doi.org/10.1016/j.chemolab.2008.10.004" class="external-link">van Stokkum et al.</a></p>
@@ -439,14 +440,14 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 <tbody>
 <tr>
 <td>GCMSprime</td>
-<td align="right">28.38</td>
+<td align="right">26.79</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.096 [0.041, 0.197]</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr>
 <td>MS-DIAL</td>
@@ -538,6 +539,7 @@ J = \sum_s D_{\rm Pois}(Y_s,\mu_s)/\phi_s +
 </tr>
 </tbody>
 </table>
+<p>We obtained the same rank and the same 8,000 peak assignments under Windows R 4.5.0 and 4.6.2. The table uses the R 4.5.0 run. The repeat under R 4.6.2 took <strong>27.32 seconds per sample</strong>. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Compare both runs</a>.</p>
 <p>Ron Wehrens and colleagues’ <strong>alsace</strong> fits multiset multivariate curve resolution by alternating least squares (MCR-ALS). We fitted a shared nonnegative spectrum for each local component and a separate unimodal elution profile in each injection using <code>ALS::als(uniC = TRUE)</code>. We joined reciprocal spectral matches across neighbouring windows, allowing retention time to drift between injections. When two windows assigned an injection conflicting peak apices, we kept the higher fitted total-ion peak. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R" class="external-link">Benchmark recipe</a></p>
 <p>A compound counts as recovered if it matched in at least one injection. Area errors are absolute percentage errors among correctly matched peaks. Brackets give their 25th and 75th percentiles.</p>
 <div class="section level4">
@@ -638,7 +640,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" alt="EMG elution profiles"></a></p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" alt="Shark-fin acid elution profiles"></a></p>
 <p>For alsace the solid curves show the unimodal concentration profile for the retained peak in each injection, scaled to total-ion counts. Its reported peak area uses the fitted height and full width at half maximum.</p>
-</details><p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.096% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999983</strong>.</p>
+</details><p>Among GCMSprime’s 8,000 matched occurrences, the median absolute peak area error was <strong>0.095% [0.041%, 0.197%]</strong> and ordinary adjusted R² on the log₁₀ scale was <strong>0.999983</strong>.</p>
 <p><a href="reference/figures/simultaneous-benchmark-area-accuracy.png"><img src="reference/figures/simultaneous-benchmark-area-accuracy.png" alt="Estimated and true areas in the simultaneous fit"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-accuracy.png"><img src="reference/figures/simultaneous-benchmark-spectral-accuracy.png" alt="Accuracy of recovered shared spectra"></a></p>
 <p><a href="reference/figures/simultaneous-benchmark-spectral-sparsity.png"><img src="reference/figures/simultaneous-benchmark-spectral-sparsity.png" alt="Recovery of ions within each spectrum"></a></p>
@@ -652,7 +654,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
-<p>On the 16 chromatograms the blind fit showed smooth, monotonic descent in the original-ion GIC over eight sweeps. Its final GIC differed by only <strong>0.19%</strong> from that of a second fit started at the true elution profiles and compound identities and run for the same eight sweeps. Both fits estimated spectra, areas, elution profiles and background from the observed counts.</p>
+<p>In a separate run on the same 16 chromatograms, the blind fit showed smooth, monotonic descent in the original-ion GIC over eight sweeps. Its final GIC differed by only <strong>0.19%</strong> from that of a second fit started at the true elution profiles and compound identities and run for the same eight sweeps. Both fits estimated spectra, areas, elution profiles and background from the observed counts.</p>
 <p><a href="reference/figures/full-benchmark-gic-gap.png"><img src="reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
 <p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final GIC values</a>.</p>
 </div>
@@ -771,7 +773,7 @@ Compare peak areas, spectra and elution profiles for all eight programs
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>An article describing the methods implemented in logconNMF is in preparation. If you use the package before the article is formally published, we would appreciate a citation to the package:</p>
-<p>Wenseleers T, Vanderaa C (2026). <em>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</em>. R package version 0.1.0.9017, <a href="https://tomwenseleers.github.io/logconNMF/" class="uri">https://tomwenseleers.github.io/logconNMF/</a>.</p>
+<p>Wenseleers T, Vanderaa C (2026). <em>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</em>. R package version 0.1.0.9018, <a href="https://tomwenseleers.github.io/logconNMF/" class="uri">https://tomwenseleers.github.io/logconNMF/</a>.</p>
 <p>The <a href="authors.html#citation">Authors and Citation page</a> also provides the citation in BibTeX format. Please also cite the methodological sources linked in the help pages where relevant.</p>
 </div>
 <div class="section level2">

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9017</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,9 +159,9 @@ recovered all 1,000 compounds at the exact shared rank and called all
 8,000 peaks with zero false positives</strong>, including all 80 acid
 peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took <strong>28.38
+physical cores and 16 logical processors, the fit took <strong>26.79
 seconds per sample</strong> for the 88 million ion measurements and
-peaked at <strong>6.55 GiB</strong> of sampled process-tree working
+peaked at <strong>7.17 GiB</strong> of sampled process-tree working
 memory. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
 times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/run-order.csv" class="external-link">Timing
 and peak memory</a></p>
@@ -196,14 +196,14 @@ denotes an unreported estimate.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime (<code>logconNMF</code>)</td>
-<td align="right">28.38</td>
+<td align="right">26.79</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.096 [0.041, 0.197]</td>
+<td align="right">0.095 [0.041, 0.197]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -438,7 +438,7 @@ allowed up to eight parallel sample initialisations. The benchmark
 enabled local rank search with
 <code>batch = list(workers = 8L, coupling = list(penalty_search = TRUE))</code>.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was <strong>32,610,483</strong>.</p>
+GIC was <strong>32,610,787.50</strong>.</p>
 <p>Here the shared rank counts distinct compounds across injections. At
 a detection height of 1% of each peak’s own apex, the median number of
 co-eluting peaks per scan was one, the 95th percentile was three and the
@@ -448,7 +448,7 @@ stacked scan-by-ion matrix is at most 550, its number of ion
 columns.</p>
 <p>Across all 8,000 matched peaks the median elution-profile cosine was
 <strong>0.999994</strong>, the median absolute peak area error was
-<strong>0.096% [0.041%, 0.197%]</strong>, and the ordinary adjusted R²
+<strong>0.095% [0.041%, 0.197%]</strong>, and the ordinary adjusted R²
 for log₁₀ peak area was <strong>0.999983</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
@@ -461,16 +461,101 @@ scoring zero.</p>
 <p><a href="../reference/figures/simultaneous-benchmark-elution-profiles.png"><img src="../reference/figures/simultaneous-benchmark-elution-profiles.png" alt="EMG and shark-fin acid profiles in all 16 samples"></a></p>
 <p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link">Full
 eight-program comparison and reproduction code</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="r-versions">Reproducibility across R versions<a class="anchor" aria-label="anchor" href="#r-versions"></a>
+</h3>
+<p>We fitted the same 16 full chromatograms twice on the same Windows
+laptop, first with R 4.5.0 and then with R 4.6.2. Both fits recovered
+<strong>all 1,000 compounds</strong>. Each fitted factor corresponded to
+exactly one compound and accounted for all eight of its occurrences.
+Neither fit split a compound or mixed different compounds in one
+factor.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Measure</th>
+<th align="right">R 4.5.0</th>
+<th align="right">R 4.6.2</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Estimated rank / true rank</td>
+<td align="right">1,000 / 1,000</td>
+<td align="right">1,000 / 1,000</td>
+</tr>
+<tr class="even">
+<td align="left">True positives / false positives / misses</td>
+<td align="right">8,000 / 0 / 0</td>
+<td align="right">8,000 / 0 / 0</td>
+</tr>
+<tr class="odd">
+<td align="left">Shark-fin acid peaks recovered</td>
+<td align="right">80 / 80</td>
+<td align="right">80 / 80</td>
+</tr>
+<tr class="even">
+<td align="left">Original-ion GIC</td>
+<td align="right">32,610,787.498358</td>
+<td align="right">32,610,787.498603</td>
+</tr>
+<tr class="odd">
+<td align="left">Absolute peak area error (%)</td>
+<td align="right">0.09535 [0.04136, 0.19685]</td>
+<td align="right">0.09535 [0.04136, 0.19685]</td>
+</tr>
+<tr class="even">
+<td align="left">Median absolute acid area error (%)</td>
+<td align="right">0.13874</td>
+<td align="right">0.13874</td>
+</tr>
+<tr class="odd">
+<td align="left">Adjusted R² for log₁₀ areas</td>
+<td align="right">0.99998251</td>
+<td align="right">0.99998251</td>
+</tr>
+<tr class="even">
+<td align="left">Wall time (seconds per sample)</td>
+<td align="right"><strong>26.79</strong></td>
+<td align="right"><strong>27.32</strong></td>
+</tr>
+<tr class="odd">
+<td align="left">Peak working set (GiB)</td>
+<td align="right">7.17</td>
+<td align="right">7.39</td>
+</tr>
+</tbody>
+</table>
+<p>The two fits assigned the same peaks to the same factors. The largest
+relative difference between corresponding peak areas was
+<strong>0.0000431%</strong>, using the R 4.6.2 area as the denominator.
+The GIC values differed by 0.000245 across all 550 ion channels. We
+report the median [25th, 75th percentiles] of the absolute percentage
+errors for the 8,000 true positives and the adjusted R² from a
+least-squares regression of log₁₀ estimated area on log₁₀ true area.</p>
+<p>The software comparison uses the R 4.5.0 run. Both runs used eight
+workers with two threads each for initialisation. We timed calibration
+on an independent standard, reading the CDF files, fitting, rank
+selection and native export. We scored the saved fits afterwards. Peak
+memory is the largest sampled sum of working sets across R processes.
+With one run per installation and different versions of Matrix (1.7-8
+and 1.7-6, respectively), these timings cannot isolate the effect of the
+R version. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Paired
+results and times by stage</a>.</p>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
 </div>
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
-<p>On the 16 chromatograms the blind fit showed smooth, monotonic
-descent in the original-ion GIC over eight sweeps. Its final GIC
-differed by only <strong>0.19%</strong> from that of a second fit
-started at the true elution profiles and compound identities and run for
-the same eight sweeps. Both fits estimated spectra, areas, elution
+<p>In a separate run on the same 16 chromatograms, the blind fit showed
+smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
+final GIC differed by only <strong>0.19%</strong> from that of a second
+fit started at the true elution profiles and compound identities and run
+for the same eight sweeps. Both fits estimated spectra, areas, elution
 profiles and background from the observed counts.</p>
 <p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
 <p>The curve joins 29 recorded updates. Several can occur within the
@@ -1088,14 +1173,14 @@ toolbox diagnostic</a></p>
 <code class="sourceCode R"><span><span class="co"># Window comparison against ALS / MCR-ALS 2.0 / CP / Flexible PARAFAC2</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/logconNMF"</span>, subdir <span class="op">=</span> <span class="st">"NMFbenchmarks"</span>,</span>
 <span>                        dependencies <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NMFbenchmarks</span><span class="op">)</span></span>
-<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">2</span>,    <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks" class="external-link">NMFbenchmarks</a></span><span class="op">)</span></span>
+<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>,    <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">one</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="va">joint</span><span class="op">$</span><span class="va">summary</span></span>
 <span></span>
-<span><span class="fu">installNMFtoolbox</span><span class="op">(</span><span class="st">"MCR-ALS"</span><span class="op">)</span>  <span class="co"># once, with MATLAB installed</span></span>
-<span><span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">2</span>, <span class="st">"MCR-ALS"</span>, rank <span class="op">=</span> <span class="fl">8</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/installNMFtoolbox.html" class="external-link">installNMFtoolbox</a></span><span class="op">(</span><span class="st">"MCR-ALS"</span><span class="op">)</span>  <span class="co"># once, with MATLAB installed</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"MCR-ALS"</span>, rank <span class="op">=</span> <span class="fl">8</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 16-sample full-chromatogram benchmark and GIC gap diagnostic</span></span>
 <span><span class="va">bench</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"benchmarks"</span>, package <span class="op">=</span> <span class="st">"GCMSbenchmark"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
