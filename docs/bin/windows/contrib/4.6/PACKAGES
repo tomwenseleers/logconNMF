@@ -1,0 +1,10 @@
+Package: logconNMF
+Version: 0.1.0.9018
+Depends: R (>= 4.1.0)
+Imports: parallel, L0glm (>= 0.2.0.9008), Matrix, Rcpp, cobs, gsignal,
+        methods, stats, graphics, grDevices, utils
+LinkingTo: L0glm (>= 0.2.0.9008), Rcpp, RcppEigen
+Suggests: ALS, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv
+License: GPL (>= 2)
+Archs: x64
+Built: R 4.6.2; x86_64-w64-mingw32; 2026-12-16 21:50:53 UTC; windows
