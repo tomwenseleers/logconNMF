@@ -1,0 +1,539 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\pdfsuppresswarningpagegroup=1
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\pkg}[1]{\texttt{#1}}
+
+\begin{document}
+
+\title{Sparse Log-Concave Nonnegative Matrix Factorization with Automatic Rank Recovery for Ordered Multichannel Signals}
+
+\author{Tom~Wenseleers and Christophe~Vanderaa%
+\thanks{T.~Wenseleers and C.~Vanderaa are with the Laboratory of Socioecology and Social Evolution, Department of Biology, KU Leuven, Naamsestraat~59, 3000~Leuven, Belgium (e-mail: tom.wenseleers@kuleuven.be).}%
+\thanks{Open-source R/C++17 implementation, reproducible benchmark scripts, and manuscript source are available at \url{https://github.com/tomwenseleers/logconNMF}.}}
+
+\markboth{IEEE Transactions on Signal Processing, Preprint}%
+{Wenseleers and Vanderaa: Sparse Log-Concave NMF with Automatic Rank Recovery}
+
+\maketitle
+
+\begin{abstract}
+Many physical sensors record ordered multichannel mixtures of overlapping nonnegative events superimposed on a smooth background, including hyphenated chromatography--mass spectrometry (GC--MS), liquid chromatography with diode-array UV--Vis spectroscopy (HPLC--DAD), and two-photon neural calcium imaging. Existing nonnegative matrix factorization (NMF), multivariate curve resolution (MCR-ALS), and tensor methods (CP, PARAFAC2) face three persistent obstacles on such data: rotational non-uniqueness under severe overlap, loss of trilinearity when event shapes broaden with amplitude or drift across recordings, and the absence of scalable, statistically calibrated rank recovery when the number of sources exceeds the channel dimension. We introduce a sparse log-concave nonnegative matrix factorization framework (\pkg{logconNMF}) that decomposes single or simultaneous multichannel recordings directly on their native sampling grids under seven identity-link exponential-family and generalized count noise models. Each component profile is constrained to the hard discrete log-concavity cone---encompassing Gaussian, exponentially modified Gaussian, overloaded shark-fin, and bi-exponential fluorescence waveforms---while spectra or spatial footprints are shared across recordings without interpolating raw counts. Exact rank recovery is formulated via an original-channel generalized information criterion (GIC) coupled with smoothly time-varying point-spread-function initialization, grouped $L_0$ screening, an exact $O(q)$ tridiagonal $\mathrm{LDL}^\top$ active-set log-concave profile solver, and local support exchanges. Across real GC--MS chromatograms, simulated two-photon calcium imaging (exact 8/8 rank, waveform cosine $\ge 0.9955$), HPLC--DAD separations (exact 6/6 rank, 0.96\% median area error), a 16-sample full-chromatogram benchmark (88M ion counts; exact rank 1,000/1,000, 8,000/8,000 detections, zero false positives, 0.096\% median area error, 28.4~s/sample), and a 100-sample batch (550M measurements; rank 5,003/5,000, 50,000/50,000 detections, 0.062\% error, 8.1~GiB RAM), the method outperforms MCR-ALS, CP, and Flexible PARAFAC2 in both accuracy and scalability.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Nonnegative matrix factorization, log-concave shape constraints, automatic rank recovery, Bregman divergence, multivariate curve resolution, sparse deconvolution, GC--MS, calcium imaging, HPLC--DAD.
+\end{IEEEkeywords}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{O}{rdered} multichannel recordings arise throughout analytical signal processing, neuroscience, and spectroscopy. At discrete coordinates $t_1 < \dots < t_n$ (typically retention time or imaging frame index) across $m$ measurement channels (mass-to-charge ratios $m/z$, optical wavelengths, or spatial pixels/ROIs), an observed nonnegative matrix $Y \in \R^{n\times m}$ represents an additive superposition of $K$ latent physical events, a slowly varying background $B A$, and noise:
+\begin{equation}
+  \E[Y] = H S + B A + O, \qquad H \in \R_+^{n\times K},\; S \in \R_+^{K\times m},
+  \label{eq:single_intro}
+\end{equation}
+where each column $H_{\cdot k}$ is a nonnegative temporal waveform, each row $S_{k\cdot}$ is the corresponding channel signature (mass spectrum, UV--Vis absorbance spectrum, or spatial neuron footprint), $B \in \R_+^{n\times d_B}$ is a low-dimensional smooth baseline basis, and $O$ is a known additive offset. When $S_{\mathrm{n}}$ related recordings $Y_1,\dots,Y_{S_{\mathrm{n}}}$ are acquired under experimental drift, the channel signatures $P \in \R_+^{K\times m}$ remain invariant across samples, whereas event amplitudes, onset times, and waveform shapes vary from sample to sample.
+
+Standard nonnegative matrix factorization (NMF) \cite{lee2000algorithms,cichocki2009nonnegative,gillis2020nonnegative}, multivariate curve resolution by alternating least squares (MCR-ALS) \cite{dejuan2014mcr,jaumot2015mcrals,wehrens2015alsace}, and multi-way tensor decompositions such as canonical polyadic decomposition (CP/PARAFAC) \cite{kolda2009tensor,bro2003corcondia} and Flexible PARAFAC2 \cite{cohen2018flexible,roald2022admm,johnsen2017paradise} are widely used to invert \eqref{eq:single_intro}. Yet four structural bottlenecks limit their performance on large, complex mixtures:
+
+\begin{enumerate}
+  \item \emph{Weak shape constraints and rotational ambiguity.} Unconstrained NMF and even unimodal MCR-ALS \cite{eilers2005unimodal,dejuan2014mcr} permit arbitrarily sharp shoulders, split lobes, or wide pedestals under heavy co-elution, leaving broad asymmetric peaks (such as overloaded chromatographic ``shark-fin'' carboxylic acids) vulnerable to fragmentation or mass leakage into neighbouring components.
+  \item \emph{Breakdown of trilinearity and grid interpolation distortion.} In multi-sample recordings, concentration-dependent broadening and non-uniform retention drift violate both exact CP trilinearity and the constant cross-product assumption of classical PARAFAC2. Resampling raw counts onto a common grid prior to factorization alters the Poisson or overdispersed count variance structure and smears narrow peaks.
+  \item \emph{Mismatch between least-squares loss and physical sensor noise.} Photomultiplier photon counts in two-photon microscopy follow Poisson statistics; electron-multiplier MS intensities exhibit overdispersed count variance ($\Var(Y) = \phi \mu$ or $\mu + \mu^2/\theta$) \cite{ipsen2015ms}; photodiode UV--Vis absorbances carry additive Gaussian noise; and thresholded detectors produce left-censored continuous intensities. Fitting ordinary Frobenius loss underweights low-intensity diagnostic channels while overweighting high-variance peaks.
+  \item \emph{Automatic rank recovery and the channel-dimension ceiling.} Selecting $K$ automatically remains a notoriously difficult problem in NMF \cite{tan2013ardnmf,squires2017mdl}. Published demonstrations on noisy simulated matrices typically stop at $K \le 150$ \cite{squires2017mdl}, while chromatographic MCR and PARADISe workflows manually slice signals into narrow 1--8 component windows \cite{johnsen2017paradise}. Moreover, SVD-based rank estimators and ICA-based solvers cannot exceed the channel count $m$, even when $K \gg m$ components are temporally localized and well separated along the ordered axis.
+\end{enumerate}
+
+This paper develops \pkg{logconNMF}, a unified statistical signal-processing framework and open-source R/C++17 implementation that resolves all four obstacles simultaneously. Our specific contributions are:
+\begin{itemize}
+  \item \emph{Hard log-concave cone factorization across physical waveforms:} We prove (Proposition~\ref{prop:lc_shapes}) that exponentially modified Gaussian (EMG) chromatographic peaks, bi-exponential neural calcium transients, gamma/alpha responses, and asymmetric shark-fin fronts all lie strictly inside the discrete log-concavity cone, providing much stronger identifiability than unimodality without imposing a rigid parametric kernel across heterogeneous components.
+  \item \emph{Non-trilinear simultaneous NMF on native sampling grids:} Using monotone alignment maps with exact bin-width Jacobians (Proposition~\ref{prop:jacobian}), we share spectra exactly across samples while fitting sample-specific log-concave profiles directly to uninterpolated observations under seven identity-link noise models (Gaussian, Poisson, quasipoisson, NB2, NB1, censored Gamma, and common-scale Gamma), unifying squared-error, Kullback--Leibler, and Itakura--Saito Bregman NMF \cite{wang2023deviance,li2023bregman}.
+  \item \emph{Automatic rank recovery via penalized original-channel likelihood:} Combining smoothly time-varying log-PSF initialization, sum-closed channel aggregation, grouped $L_0$ adaptive-ridge screening \cite{derooi2011deconvolution,frommlet2016adaptive,wenseleers2026l0glm}, and original-channel generalized information criterion (GIC) \cite{fan2013tuning} moves with fourth/eighth-order temporal autocorrelation calibration, the algorithm automatically infers exact shared ranks far exceeding the channel dimension (Proposition~\ref{prop:complexity}).
+  \item \emph{Exact $O(q)$ tridiagonal $\mathrm{LDL}^\top$ profile solver and disk-backed OpenMP scalability:} We prove (Proposition~\ref{prop:ldl}) that piecewise-linear log-concave updates induce symmetric tridiagonal weighted Gram matrices solvable in $O(q)$ flops per active-set step. Coupled with tiled out-of-core storage and OpenMP parallelism, per-sweep work scales linearly in total scan count, active local overlap, and channel count.
+  \item \emph{Multi-domain empirical validation:} We demonstrate exact rank recovery and sub-percent quantification across real GC--MS mixtures, two-photon calcium imaging, HPLC--DAD UV--Vis spectroscopy, a 150-scan multiset MCR/tensor comparison, a 16-sample full-chromatogram benchmark (88M measurements, exact rank $K=1{,}000$ on $m=550$ ions), and a 100-sample batch (550M measurements, $K=5{,}000$).
+\end{itemize}
+
+% ==============================================================================
+\section{Signal Model, Log-Concave Cone, and Penalized Bregman Likelihood}
+\label{sec:model}
+
+\subsection{Single-Sample and Simultaneous Non-Trilinear Models}
+\label{sec:simultaneous_model}
+
+Consider $S_{\mathrm{n}} \ge 1$ ordered multichannel recordings $Y_s \in \R^{n_s \times m}$ ($s = 1,\dots,S_{\mathrm{n}}$) acquired on sample-specific strictly increasing coordinate grids $t_{s,1} < \dots < t_{s,n_s}$ with bin widths $\Delta t_{si} = t_{s,i+1/2} - t_{s,i-1/2} > 0$, known exposure multipliers $e_{si} > 0$, nonnegative observation weights $w_{sij} \ge 0$, and known additive offsets $o_{sij} \ge 0$. Let $w_s : \R \to \R$ be a strictly increasing monotone alignment map mapping sample $s$'s native coordinate to a common reference clock $u_{si} = w_s(t_{si})$ ($w_s(t) = t$ for $S_{\mathrm{n}}=1$), with aligned bin widths and local Jacobians
+\begin{align}
+  \Delta u_{si} &= w_s(t_{s,i+1/2}) - w_s(t_{s,i-1/2}) > 0, \nonumber\\
+  J_{si} &= \frac{\Delta u_{si}}{\Delta t_{si}} > 0.
+  \label{eq:jacobian_def}
+\end{align}
+Writing $P = (p_{kj}) \in \R_+^{K \times m}$ for the shared unit-sum channel signatures ($\sum_{j=1}^m p_{kj} = 1$, $p_{kj} \ge 0$), $a_{sk} \ge 0$ for the integrated occurrence amplitude of component $k$ in sample $s$, and $B_s \in \R_+^{n_s \times d_B}$ for a nonnegative low-dimensional smooth background basis with coefficients $A_s \in \R_+^{d_B \times m}$, the expected observation matrix $M_s = (\mu_{sij})$ is
+\begin{equation}
+  \mu_{sij} = e_{si}\!\left\{ J_{si} \sum_{k=1}^{K} a_{sk}\, h_{sk}(u_{si})\, p_{kj}
+              + (B_s A_s)_{ij} \right\} + o_{sij}.
+  \label{eq:sim_mean}
+\end{equation}
+For a single sample ($S_{\mathrm{n}}=1$, $e_{1i}=J_{1i}=1$), absorbing $a_{1k}$ into $S_{k\cdot} = a_{1k} p_{k\cdot}$ recovers \eqref{eq:single_intro} with unit-sum profiles $\sum_{i=1}^n H_{ik} = 1$. Suppressing backgrounds and offsets, \eqref{eq:sim_mean} has the simultaneous NMF form $M_s = Q_s P$ \cite{badea2008simultaneous,cichocki2009nonnegative,lee2012simultaneous}, where $Q_s = (e_{si} J_{si} a_{sk} h_{sk}(u_{si}))$ allows every occurrence $(s,k)$ to possess its own support, width, skewness, and onset without enforcing trilinearity or shared profile cross-products.
+
+Whenever $a_{sk} > 0$, the discrete profile $h_{sk} = (h_{sk,1},\dots,h_{sk,n_s})^\top \in \R_+^{n_s}$ is constrained to lie in the \emph{irregular-grid discrete log-concavity cone} $\mathcal{C}_{\mathrm{lc}}(\mathbf{u}_s)$:
+\begin{enumerate}
+  \item \emph{Contiguous positive support:} $\mathcal{I}_{sk} = \{i : h_{sk,i} > 0\} = \{i_1, i_1+1, \dots, i_2\}$ is a single discrete interval.
+  \item \emph{Nonincreasing discrete log-slopes:} Setting $\eta_i = \log h_{sk,i}$ on $\mathcal{I}_{sk}$, for every interior index $i \in \{i_1+1,\dots,i_2-1\}$,
+  \begin{equation}
+    \frac{\eta_{i+1} - \eta_i}{u_{s,i+1} - u_{si}}
+    \;\le\;
+    \frac{\eta_i - \eta_{i-1}}{u_{si} - u_{s,i-1}}.
+    \label{eq:lc_cone}
+  \end{equation}
+  \item \emph{Unit aligned integral:} $\sum_{i \in \mathcal{I}_{sk}} \Delta u_{si}\, h_{sk,i} = 1$.
+\end{enumerate}
+On a uniform grid, \eqref{eq:lc_cone} reduces to the classical log-concavity inequality $h_{sk,i}^2 \ge h_{sk,i-1} h_{sk,i+1}$ \cite{saumard2014logconcavity}. Crucially, \eqref{eq:lc_cone} is a convex polyhedral cone in $\eta = \log h$ on any fixed support $\mathcal{I}_{sk}$, permitting arbitrarily asymmetric waveforms including abrupt slope reversals at the apex while strictly prohibiting multimodal ripples or concave shoulders.
+
+\begin{proposition}[Strict Log-Concavity of Physical Pulse Shapes]
+\label{prop:lc_shapes}
+Let $h : \R \to \R_+$ be any of the following physical impulse responses, sampled on an arbitrary strictly increasing grid $\mathbf{u}$:
+\begin{enumerate}
+  \item[(a)] An exponentially modified Gaussian (EMG) chromatographic peak $h_{\mathrm{EMG}} = \mathcal{N}(\mu,\sigma^2) * \mathrm{Exp}(\tau^{-1})$ ($\sigma > 0, \tau > 0$) \cite{grushka1972emg};
+  \item[(b)] A bi-exponential calcium fluorescence transient $h_{\mathrm{ca}}(t) = (e^{-(t-t_0)/\tau_d} - e^{-(t-t_0)/\tau_r})\,\1_{\{t > t_0\}}$ with $0 < \tau_r < \tau_d$ \cite{pnevmatikakis2016calcium};
+  \item[(c)] A gamma/alpha synaptic or chromatographic response $h_\alpha(t) = (t-t_0)^{\alpha-1} e^{-(t-t_0)/\tau}\,\1_{\{t > t_0\}}$ with $\alpha \ge 1, \tau > 0$;
+  \item[(d)] A piecewise log-linear or Langmuir-overloaded chromatographic ``shark-fin'' peak having a concave rising ramp and an exponentially decaying tail meeting at an apex $t^\star$.
+\end{enumerate}
+Then in every case $\log h$ is concave on its open support, and its discrete restriction to any strictly increasing grid $\mathbf{u}$ satisfies \eqref{eq:lc_cone}.
+\end{proposition}
+
+\begin{IEEEproof}
+A continuous function $h$ with concave $\log h$ on a convex interval $I \subset \R$ automatically satisfies \eqref{eq:lc_cone} on any grid $\mathbf{u} \subset I$ by monotonicity of secant slopes of concave functions.
+\emph{(a)} Both the Gaussian density $\phi_{\mu,\sigma}(t) \propto \exp\{-(t-\mu)^2/(2\sigma^2)\}$ and the causal exponential kernel $\tau^{-1}e^{-t/\tau}\1_{\{t \ge 0\}}$ are log-concave on $\R$. By Pr\'ekopa's theorem \cite{prekopa1973logarithmic,saumard2014logconcavity}, the convolution of two log-concave functions on $\R$ is log-concave (and strictly so here since $\log\phi_{\mu,\sigma}$ is strictly concave).
+\emph{(b)} For $u = t - t_0 > 0$, let $\Delta = \tau_r^{-1} - \tau_d^{-1} > 0$. Then $\log h_{\mathrm{ca}}(u) = -u/\tau_d + \log(1 - e^{-\Delta u})$, whose derivatives are
+\begin{align*}
+  (\log h_{\mathrm{ca}})'(u) &= -\frac{1}{\tau_d} + \frac{\Delta e^{-\Delta u}}{1 - e^{-\Delta u}}, \\
+  (\log h_{\mathrm{ca}})''(u) &= -\frac{\Delta^2 e^{-\Delta u}}{(1 - e^{-\Delta u})^2} < 0
+\end{align*}
+for all $u > 0$, proving strict log-concavity for all $0 < \tau_r < \tau_d$.
+\emph{(c)} On $u = t - t_0 > 0$, $(\log h_\alpha)''(u) = -(\alpha - 1)/u^2 \le 0$ for $\alpha \ge 1$.
+\emph{(d)} If $\log h$ is concave on $(t_1, t^\star]$ with left derivative $\eta'_-(t^\star) \ge 0$ and concave on $[t^\star, t_2)$ with right derivative $\eta'_+(t^\star) \le 0 \le \eta'_-(t^\star)$, then the derivative is nonincreasing across $t^\star$ as well, so $\log h$ is globally concave on $(t_1, t_2)$.
+\end{IEEEproof}
+
+\begin{proposition}[Exact Jacobian Area Conservation Without Count Interpolation]
+\label{prop:jacobian}
+Suppose $w_s$ is strictly increasing and $h_{sk} \in \mathcal{C}_{\mathrm{lc}}(\mathbf{u}_s)$ satisfies $\sum_i \Delta u_{si} h_{sk}(u_{si}) = 1$. Under the native-grid mean model \eqref{eq:sim_mean} with unit exposure ($e_{si} = 1$), the total expected signal of component $k$ in sample $s$ integrated in native acquisition time equals $a_{sk}$ exactly:
+\begin{equation}
+  \sum_{i=1}^{n_s} \sum_{j=1}^{m} \Delta t_{si}\, J_{si}\, a_{sk}\, h_{sk}(u_{si})\, p_{kj} = a_{sk}.
+  \label{eq:area_cons}
+\end{equation}
+Consequently, monotone alignment $w_s$ changes neither the sampling distribution of raw observations $Y_s$ nor the quantitative scale of $a_{sk}$.
+\end{proposition}
+
+\begin{IEEEproof}
+Substituting $J_{si} = \Delta u_{si} / \Delta t_{si}$ from \eqref{eq:jacobian_def} cancels $\Delta t_{si}$ identically:
+\begin{align*}
+  \sum_{i=1}^{n_s} \Delta t_{si} \frac{\Delta u_{si}}{\Delta t_{si}}
+    a_{sk} h_{sk}(u_{si}) \sum_{j=1}^m p_{kj}
+  & \\
+  = a_{sk} \!\left(\sum_{i=1}^{n_s} \Delta u_{si} h_{sk}(u_{si})\right)\! \cdot 1
+  &= a_{sk}.
+\end{align*}
+Because $M_s$ is evaluated directly at the native observation cells $(s,i,j)$, no interpolation of $Y_s$ is performed and the exact discrete count or noise likelihood is preserved.
+\end{IEEEproof}
+
+\subsection{Seven Identity-Link Noise Models and Bregman Equivalence}
+\label{sec:noise_models}
+
+For sample-specific shared noise parameters $\nu_s$, we evaluate the weighted observation log-likelihood directly on the original measurement scale:
+\begin{equation}
+  \ell_{\nu_s}(M_s; Y_s) = \sum_{i=1}^{n_s} \sum_{j=1}^{m} w_{sij}\, \ell_{\nu_s}(y_{sij}; \mu_{sij}).
+  \label{eq:wloglik}
+\end{equation}
+For any regular exponential-dispersion model $\ell(y;\vartheta,\phi) = \{y\vartheta - b(\vartheta)\}/\phi + c(y,\phi)$ with mean $\mu = b'(\vartheta)$, let $\Psi = b^*$ denote the convex conjugate of $b$. Because $\Psi'(\mu) = \vartheta(\mu)$ and $\Psi(\mu) = \mu\vartheta(\mu) - b\{\vartheta(\mu)\}$, the scaled unit deviance equals twice the Bregman divergence $D_\Psi(y,\mu) = \Psi(y) - \Psi(\mu) - \Psi'(\mu)(y-\mu)$ \cite{banerjee2005clustering,wang2023deviance,li2023bregman}:
+\begin{equation}
+  2\{\ell(y; y, \phi) - \ell(y; \mu, \phi)\} = \frac{2}{\phi} D_\Psi(y, \mu).
+  \label{eq:bregman}
+\end{equation}
+Minimizing $-2\ell_\nu(M; Y)$ under \eqref{eq:sim_mean} is therefore exact Bregman-divergence NMF \cite{fevotte2009itakura,li2023bregman} with an additive background and hard log-concave profile constraints, specializing to squared-error (Gaussian), generalized Kullback--Leibler (Poisson/quasipoisson), and Itakura--Saito (uncensored Gamma) NMF, alongside negative binomial (NB2, NB1), left-censored Gamma, and common-scale Gamma models for overdispersed or thresholded physical detectors (Table~\ref{tab:families}).
+
+\begin{table*}[!t]
+\centering
+\caption{Identity-Link Signal Noise Models Supported in \pkg{logconNMF}, Mean--Variance Relations, Negative Log-Likelihood Scores, Bregman Equivalences, and Channel-Aggregation Closure Properties.}
+\label{tab:families}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Noise model & Domain & $\Var(Y \mid \mu)$ & Neg.\ log-lik.\ score $g_\mu = -\partial_\mu \ell$ & Bregman divergence $D_\Psi(y,\mu)$ & Sum closure \\
+\midrule
+Gaussian & $y \in \R$ & $\phi$ & $(\mu - y)/\phi$ & $(y-\mu)^2/2$ (Euclidean) & Exact \\
+Poisson & $y \in \N_0$ & $\mu$ & $1 - y/\mu$ & $y\log(y/\mu) - y + \mu$ (KL) & Exact \\
+Quasipoisson & $y \ge 0$ & $\phi \mu$ & $(1 - y/\mu)/\phi$ & $\phi^{-1}[y\log(y/\mu) - y + \mu]$ & Exact (fixed $\phi$) \\
+NB2 (shape $\theta$) & $y \in \N_0$ & $\mu + \mu^2/\theta$ & $\theta(\mu - y)/\{\mu(\mu+\theta)\}$ & $y\log\frac{y}{\mu} - (y+\theta)\log\frac{y+\theta}{\mu+\theta}$ & Moment-matched \\
+NB1 (disp.\ $\phi>1$) & $y \in \N_0$ & $\phi\mu$ & $\{\psi(a)-\psi(a+y)+\log\phi\}/(\phi-1)$\textsuperscript{a} & Full NB1 likelihood & Exact (fixed $\phi$) \\
+Gamma (cens.\ $d$)\textsuperscript{b} & $y \ge 0$ & $\phi\mu^2$ ($y>0$) & $(\mu - y)/(\phi\mu^2)$ ($y>0$) & $y/\mu - \log(y/\mu) - 1$ (IS, $y>0$) & Moment-matched \\
+Common-scale Gamma\textsuperscript{b} & $y \ge 0$ & $b_0\mu$ ($y>0$) & $\{\psi(\mu/b_0)+\log b_0 - \log y\}/b_0$ ($y>0$) & Full censored-Gamma likelihood & Exact (latent $b_0$) \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{a}$a = \mu/(\phi-1)$; $\psi$ denotes the digamma function, with exact Poisson limit as $\phi \to 1^+$. \textsuperscript{b}Recorded zeros contribute left-censored probability $\log P(Y < d; \mu)$ (default $d=0.5$).}
+\end{table*}
+
+For left-censored Gamma intensities below a detection threshold $d > 0$ (recorded as $y = 0$), the observation contributes $\log P(Y < d; \mu)$, giving exact negative log-CDF derivative $g_\mu = z^a e^{-z} / \{\Gamma(a) P(a,z) \mu\}$ with $a = 1/\phi$ and $z = d/(\phi\mu)$ (standard Gamma) and a convergent incomplete-Gamma series in $a = \mu/b_0$ for common-scale Gamma. In all seven models, dispersion or scale parameters are pooled across channels from quiescent high-order temporal differences (Section~\ref{sec:gic}) and held fixed during candidate rank comparisons so every model comparison sits on a common likelihood scale; NB2 additionally permits likelihood-improving updates in $\log\theta$.
+
+\subsection{Penalized Rank-Selection Criteria and Temporal Autocorrelation}
+\label{sec:gic}
+
+To infer both the shared rank $K$ and the exact sample-by-component occurrence support without post-hoc thresholding, \pkg{logconNMF} dispatches automatically between two exact original-channel penalized likelihood criteria:
+
+\subsubsection{Conditional Count Face-Dimension Criterion (Count Solver)}
+For identity-link Poisson and quasipoisson observations with unit weights/exposure and zero offset, the conditional count solver minimizes
+\begin{equation}
+  J = 2 \sum_{s,i,j} \frac{y_{sij}\log(y_{sij}/\mu_{sij}) - y_{sij} + \mu_{sij}}{\phi_s}
+      + \lambda_{\mathrm{eff}}\, d_{\mathrm{cnt}},
+  \label{eq:cond_gic}
+\end{equation}
+where $0\log 0 = 0$ and the active model dimension counts free positive channel loadings plus exact log-concave face dimensions:
+\begin{equation}
+  d_{\mathrm{cnt}} = \sum_{k=1}^{K} \bigl(\|p_k\|_0 - 1\bigr)
+                   + \sum_{s=1}^{S_{\mathrm{n}}} \sum_{k=1}^{K} d(h_{s\cdot k}).
+  \label{eq:df_cnt}
+\end{equation}
+Here an absent profile contributes $d(h)=0$, a single-scan support contributes $d(h)=1$, and a multi-scan positive log-concave profile contributes $d(h) = 2 + \#\{\text{interior strict decreases in discrete log-slope}\}$---precisely the linear dimension of the fitted face of the polyhedral cone $\mathcal{C}_{\mathrm{lc}}(\mathbf{u}_s)$ conditional on support and active knots. Backgrounds $B_s A_s$ lie on a fixed low-dimensional basis and remain unpenalized.
+
+\subsubsection{General Identity-Link Compound-Count Criterion (General Solver)}
+Across all seven noise families (including arbitrary weights, exposures, and offsets), the general solver minimizes
+\begin{equation}
+  \mathcal{J} = -2 \sum_{s=1}^{S_{\mathrm{n}}} \ell_{\nu_s}(M_s; Y_s)
+                + \lambda_{\mathrm{eff}}\, d_{\mathrm{sel}},
+  \label{eq:gen_gic}
+\end{equation}
+with selection dimension
+\begin{equation}
+  d_{\mathrm{sel}} = d_\nu +
+  \begin{cases}
+    m K, & S_{\mathrm{n}} = 1, \\
+    (m - 1) G + L, & S_{\mathrm{n}} > 1,
+  \end{cases}
+  \label{eq:df_gen}
+\end{equation}
+where $G$ is the number of shared unit-sum spectra ($m-1$ free coordinates each), $L = \sum_{s,k}\1\{a_{sk} > 0\}$ is the number of detected sample--component occurrences (one amplitude coordinate each), and $d_\nu = \sum_s d_{\nu_s}$ counts estimated noise parameters. When $S_{\mathrm{n}} = 1$, $G = L = K$, so $(m-1)K + K + d_\nu = mK + d_\nu$, ensuring exact continuity between single- and multi-sample selection.
+
+\subsubsection{GIC Penalty Scale and High-Order Difference Calibration}
+Following high-dimensional penalized likelihood theory \cite{fan2013tuning}, both criteria set the default penalty per degree of freedom to the generalized information criterion (GIC) scale
+\begin{equation}
+  \lambda_{\mathrm{eff}} = \kappa \lambda_{\mathrm{IC}}, \qquad
+  \lambda_{\mathrm{IC}} = \log(p)\,\log\log(n),
+  \label{eq:gic_scale}
+\end{equation}
+where $p$ is the candidate PSF dictionary width and $n$ is the scan count for a single sample ($p = n = \sum_s n_s$ for simultaneous fits); AIC ($2$) and BIC ($\log n$) presets are also supported.
+
+Real detector traces can exhibit weak lag-one temporal autocorrelation in their residuals. To calibrate both the marginal dispersion $\phi$ and an effective information multiplier $\kappa$ without contaminating estimates with peaks, we apply $r$-th order temporal differences $\Delta^r e_i = \sum_{l=0}^r (-1)^l \binom{r}{l} e_{i-l}$ to standardized residuals in quiescent baseline regions. For stationary noise with autocovariance $c_h = \mathrm{Cov}(e_i, e_{i+h})$, expanding $\Var(\Delta^r e)$ via $\sum_l (-1)^l \binom{r}{l} (-1)^{l+h} \binom{r}{l+h} = (-1)^h \binom{2r}{r+h}$ gives the exact identity
+\begin{equation}
+  \frac{\Var(\Delta^r e)}{\binom{2r}{r}}
+  = c_0 + 2 \sum_{h=1}^{r} (-1)^h \frac{\binom{2r}{r+h}}{\binom{2r}{r}}\, c_h.
+  \label{eq:diff_var}
+\end{equation}
+Under short-range lag-one correlation ($c_h \approx 0$ for $h \ge 2$), \eqref{eq:diff_var} reduces to $c_0 - \frac{2r}{r+1} c_1$. Combining fourth- and eighth-order differences ($r \in \{4, 8\}$) yields closed-form robust estimates of both the marginal variance $c_0$ (which stays in the likelihood) and the lag-one correlation $\hat{\rho}_1 = \hat{c}_1/\hat{c}_0$, giving the composite-likelihood temporal adjustment $\kappa = \max(1, 1 + 2\hat{\rho}_1)$ \cite{varin2011composite} (taking $\max_s \kappa_s$ across simultaneous samples).
+
+% ==============================================================================
+\section{Optimization Algorithms and Complexity}
+\label{sec:algo}
+
+Jointly optimizing $K$, $H_s$, $P$, and $A_s$ under \eqref{eq:cond_gic} or \eqref{eq:gen_gic} is a mixed-integer nonconvex problem with polyhedral log-concavity constraints. We solve it through a four-stage pipeline in which fast dictionary proposals feed exact original-channel block updates and discrete rank moves that monotonically decrease the complete penalized objective.
+
+\subsection{Time-Varying Log-PSF Initialization and Grouped \texorpdfstring{$L_0$}{L0} Screening}
+\label{sec:psf_init}
+
+In Stage~1, an initial candidate dictionary is built by convolving a common local point spread function (PSF) $g$ along the ordered coordinate, $M \approx X(g) C + B A + O$ ($C \in \R_+^{p\times m}$). Transposing $X(g) C$ shows that constant-PSF deconvolution is an exact lag-separable convolutive NMF (CNMF) \cite{cichocki2009nonnegative}:
+\begin{equation}
+  \{X(g) Z P\}^\top = \sum_\ell \bigl(g_\ell P^\top\bigr)\,(Z^\top)^{(\ell)}.
+\end{equation}
+When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isolated standard peaks via log-concave rank-1 fitting or alternates two nonnegative \pkg{L0glm} fits \cite{wenseleers2026l0glm} ($X(g) c_j = T(c_j) g$). To accommodate gradual peak broadening across long recordings, local kernels $g_1,\dots,g_R$ fitted at anchor positions $\tau_1 < \dots < \tau_R$ are interpolated in log space using smoothstep weights $a(u) = u^2(3-2u)$, $u = (t-\tau_r)/(\tau_{r+1}-\tau_r)$:
+\begin{equation}
+  \eta_t = (1-a)\log g_r + a \log g_{r+1}, \qquad
+  g_t = \frac{\exp(\eta_t)}{\sum_\ell \exp(\eta_{t\ell})}.
+  \label{eq:smoothstep}
+\end{equation}
+Because a convex combination of concave functions is concave and normalization adds only a constant, every intermediate kernel $g_t$ automatically stays in $\mathcal{C}_{\mathrm{lc}}$ with zero slope discontinuity at anchor joins.
+
+Candidate event locations are then screened jointly across channels via nonnegative grouped $L_0$ regression minimizing $-2\ell_\nu\{X C + B A + O; Y\} + \lambda_g \|C\|_{2,0}$ \cite{derooi2011deconvolution,wenseleers2026l0glm}, solved through iterative adaptive ridge within GLM IRLS. As shown in \cite{frommlet2016adaptive,wenseleers2026l0glm}, for an orthogonal group with curvature $h$ and unpenalized estimate $z$, adding penalty $a \|b\|_2^2 / \|b_{\mathrm{old}}\|_2^2$ yields a nonzero fixed point precisely when $h\|z\|_2^2 > 4a$; setting $a = \lambda_g / 4$ matches the exact $L_0$ support threshold.
+
+To accelerate this screening stage when $m$ is large (e.g., $m = 550$ mass channels), we optionally partition channels into $q_{\mathrm{agg}} \le 32$ size-adjusted groups via one-hot membership $A_{\mathrm{agg}} \in \{0,1\}^{m\times q_{\mathrm{agg}}}$, forming $\bar{Y}_s = Y_s A_{\mathrm{agg}}$. As listed in Table~\ref{tab:families}, Gaussian, Poisson, fixed-$\phi$ quasipoisson, fixed-$\phi$ NB1 (via PGF multiplication $\prod_j \{\pi/(1-(1-\pi)t)\}^{\mu_j/(\phi-1)}$), and common-scale Gamma (via MGF multiplication $\prod_j (1+b_0 t)^{-\mu_j/b_0}$) are \emph{exactly closed under channel summation}, while NB2 and standard Gamma match group moments ($\theta_G = \theta / \sum_{j\in G} r_j^2$, $\phi_G = \phi \sum_{j\in G} r_j^2$). Crucially, $\lambda_R$ retains the original channel count $m$, and all final refinements and rank-selection decisions return to every original channel.
+
+\subsection{Exact \texorpdfstring{$O(q)$}{O(q)} Tridiagonal \texorpdfstring{$\mathrm{LDL}^\top$}{LDLT} Log-Concave Profile Solver}
+\label{sec:ldl_solver}
+
+For a focal component $k$ in sample $s$, hold the background and all other components in the local offset $r_{sij}$, so $\mu_{sij} = r_{sij} + \alpha_{sk}\, h_{si}\, p_{kj}$ on the active scan window $\mathcal{W}_{sk}$ ($|\mathcal{W}_{sk}| = q$, extending two nominal FWHMs past each support edge). Writing $\eta_i = \log h_{si}$ and letting $g_{\mu,sij} = -\partial_\mu \ell(y_{sij};\mu_{sij})$ and $I_{\mu,sij} > 0$ denote the negative log-likelihood score and positive working curvature, the chain-rule score and Fisher weight in log-height coordinates are
+\begin{align}
+  g_{\eta,i} &= h_{si} \sum_{j:\, p_{kj}>0} w_{sij} \alpha_{sk} p_{kj} g_{\mu,sij}, \nonumber\\
+  I_{\eta,i} &= h_{si}^2 \sum_{j:\, p_{kj}>0} w_{sij} \alpha_{sk}^2 p_{kj}^2 I_{\mu,sij}.
+  \label{eq:chain_rule}
+\end{align}
+Channels with $p_{kj} = 0$ contribute zero to \eqref{eq:chain_rule} and are skipped in contiguous packed C++17 loops. Letting $z_i = \eta_i - g_{\eta,i}/I_{\eta,i}$ denote the local Newton working target (or the exact per-scan conditional Poisson root in the count solver), the shape-constrained Newton direction minimizes the weighted quadratic objective
+\begin{equation}
+  \min_{\eta \in \R^q}\; \frac{1}{2} \sum_{i=1}^{q} I_{\eta,i}\, (\eta_i - z_i)^2
+  \qquad \text{s.t.}\quad D_{\mathbf{u}} \eta \le 0,
+  \label{eq:lc_qp}
+\end{equation}
+where $D_{\mathbf{u}} \in \R^{(q-2)\times q}$ encodes the irregular-grid nonincreasing slope inequalities \eqref{eq:lc_cone} with $\Delta_r = u_{r+1} - u_r$:
+\[
+  (D_{\mathbf{u}} \eta)_r = \frac{\eta_{r+2} - \eta_{r+1}}{\Delta_{r+1}} - \frac{\eta_{r+1} - \eta_r}{\Delta_r} \le 0.
+\]
+For coarser smooth stages, $\eta$ is parameterized on $q_{\mathrm{knot}} \le q$ knots via piecewise-linear interpolation $\eta = C \theta$ ($C \in \R^{q\times q_{\mathrm{knot}}}$) with $D_{\mathrm{knot}}\theta \le 0$.
+
+\begin{proposition}[Exact $O(q)$ Tridiagonal $\mathrm{LDL}^\top$ Active-Set Projection]
+\label{prop:ldl}
+For any piecewise-linear log-profile parameterization $\eta = C\theta$ on $q_{\mathrm{knot}}$ ordered knots (including the full-grid case $C = I_q$) with diagonal positive weights $W = \mathrm{diag}(I_\eta)$:
+\begin{enumerate}
+  \item[(a)] The weighted Gram matrix $G = C^\top W C \in \R^{q_{\mathrm{knot}} \times q_{\mathrm{knot}}}$ is symmetric positive definite and tridiagonal.
+  \item[(b)] Under any active subset $\mathcal{A} \subseteq \{1,\dots,q_{\mathrm{knot}}-2\}$ of binding slope constraints $(D\theta)_r = 0$, eliminating contiguous active blocks reduces the KKT equality system to a smaller symmetric positive definite tridiagonal system solvable in $O(q)$ operations via an exact $\mathrm{LDL}^\top$ factorization without dense matrix formation or general sparse symbolic factorization.
+  \item[(c)] For any feasible direction $\theta^+ \in \mathcal{C}_{\mathrm{lc}}$ and step length $\gamma \in (0,1]$, the damped iterate $\theta(\gamma) = (1-\gamma)\theta + \gamma \theta^+$ stays strictly inside $\mathcal{C}_{\mathrm{lc}}$, so Armijo backtracking against the exact original-channel likelihood $\ell_\nu$ guarantees monotone likelihood ascent and strict shape feasibility.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{(a)} Each scan $u_i$ falls in a single knot interval $[v_r, v_{r+1}]$, so row $i$ of $C$ has at most two nonzero entries, located in adjacent columns $r$ and $r+1$. Hence $(C^\top W C)_{ab} = \sum_i W_{ii} C_{ia} C_{ib} = 0$ whenever $|a - b| > 1$, establishing tridiagonality; positive definiteness holds whenever each knot interval carries positive weight (with tiny diagonal ridge stabilization if an endpoint vanishes).
+\emph{(b)} Any maximal contiguous run of active indices $r \in \{a, a+1, \dots, b\} \subseteq \mathcal{A}$ forces $\theta$ to be affine across knots $\{a, \dots, b+2\}$, which is spanned by just two boundary values $(\theta_a, \theta_{b+2})$ via linear interpolation matrix $E_{\mathcal{A}}$. Because each merged linear segment shares only its endpoint knots with adjacent segments, rows of $C E_{\mathcal{A}}$ again couple only consecutive free knots; thus the reduced normal matrix $E_{\mathcal{A}}^\top G E_{\mathcal{A}}$ remains symmetric positive definite and tridiagonal. Computing its $\mathrm{LDL}^\top$ factorization and back-substitution requires $5 q_{\mathrm{free}} - 4 = O(q)$ flops, and multiplying by the 3-point stencil $D$ to obtain dual multipliers requires $O(q)$ flops.
+\emph{(c)} Because $D \theta \le 0$ and $D \theta^+ \le 0$ define a convex cone, $D\{(1-\gamma)\theta + \gamma \theta^+\} = (1-\gamma)D\theta + \gamma D\theta^+ \le 0$ for all $\gamma \in (0,1]$.
+\end{IEEEproof}
+
+\subsection{Block Updates, Active-Set Rank Moves, and Local Exchanges}
+\label{sec:rank_moves}
+
+With profiles fixed, updating spectral loading $p_{kj} \ge 0$ (or single-sample $S_{kj}$) decouples completely across channels $j=1,\dots,m$, enabling deterministic OpenMP parallelism across channel stripes. Using pooled cross-sample scores $U_{kj} = \sum_{s,i: k\in s} w_{sij} x_{ski} g_{\mu,sij}$ and information $I_{kj} = \sum_{s,i: k\in s} w_{sij} x_{ski}^2 I_{\mu,sij}$ (where $x_{ski} = e_{si} J_{si} a_{sk} h_{sk}(u_{si})$), each scalar update performs either an exact monotone bracketed Poisson root solve (bounded above by $\sum w x y / \sum w x$ when $r = 0$) or a safeguarded Newton step with exact zero-boundary comparison and likelihood backtracking. After completing all channels, unit-sum renormalization $p_{k\cdot} \leftarrow p_{k\cdot} / \sum_j p_{kj}$ transfers scale cleanly into $a_{sk}$ without altering $M_s$. In the conditional count solver, each ion $j$ is simultaneously tested against zero using the exact per-ion penalty $\lambda_{\mathrm{eff}}$, inducing clean sparse spectra. Background coefficients $A_s \ge 0$ are updated conditionally on $H_s P$ via observed-curvature nonnegative Newton steps, skipping stationary blocks whose KKT residual already meets tolerance.
+
+To adjust the factorization rank $K$ and sample-by-component occurrence support without ever leaving the exact original-channel criterion ($J$ or $\mathcal{J}$), we perform five localized discrete moves whose acceptance depends only on affected window scans (outside-window likelihood contributions cancel identically):
+\begin{enumerate}
+  \item \emph{Conditional deletions:} Drop occurrence $(s,k)$ whenever $\delta_{sk} = \Delta D_{sk} - \lambda_{\mathrm{eff}} d(h_{s\cdot k}) < 0$ after refitting overlapping neighbours; drop shared component $k$ entirely when $\sum_s \max(\delta_{sk}, 0) < \lambda_{\mathrm{eff}} d_S(p_k)$, saving the shared spectral dimension charge $d_S(p_k)$.
+  \item \emph{Algebraic log-concave fusions:} Screen overlapping pairs with low Jensen--Shannon spectral divergence, construct a log-concave majorant start (plus a parent-profile start for broad overloaded peaks absorbing contained fragments), locally refit both merged and unmerged controls for identical cycle budgets, and accept only when complete original-channel $J$ decreases.
+  \item \emph{Residual-supported additions:} Scan bounded windows of original-channel residuals against PSF templates to recover low-abundance or previously masked components.
+  \item \emph{Width restarts for coincident modes:} For pairs with mode separation below $0.25\,\mathrm{FWHM}$, test asymmetric log-profile stretches $T_{l,r}(i) = a + (i-a)/(l\,\1_{\{i<a\}} + r\,\1_{\{i\ge a\}})$ with $(l,r)\in\{(2,1),(1,2),(2,2)\}$ (which preserve log-concavity across the mode join $a$), retaining a restart only if it strictly beats both the entry fit and an equally refined unperturbed control.
+  \item \emph{Cross-sample support exchanges and high-penalty proposals:} Test replacing a rare overlapping spectrum with a nonnegative mixture of recurring neighbours (or merging two spectra with cosine $> 0.9$ across overlapping aligned half-height intervals), as well as bounded $4\times$-penalty screening proposals refitted and evaluated strictly at the original price $\lambda_{\mathrm{eff}}$.
+\end{enumerate}
+
+Algorithm~\ref{alg:logconnmf} summarizes the unified single- and multi-sample workflow.
+
+\begin{algorithm}[!t]
+\caption{Sparse Log-Concave Simultaneous NMF (\pkg{logconNMF})}
+\label{alg:logconnmf}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Recordings $\{Y_s, \mathbf{t}_s, B_s\}_{s=1}^{S_{\mathrm{n}}}$, noise family $\mathcal{F}$, penalty preset (default GIC), optional PSF standard or $q_{\mathrm{agg}} \le 32$.
+\State \textbf{Noise \& PSF calibration:} Pool marginal dispersion $\phi_s$ and autocorrelation multiplier $\kappa$ via \eqref{eq:diff_var}; learn time-varying log-PSF $X_s$ via \eqref{eq:smoothstep}.
+\State \textbf{Grouped $L_0$ initialization:} Aggregate channels to $q_{\mathrm{agg}}$ sum-closed groups (if requested); fit nonnegative grouped $L_0$ regression via adaptive ridge ($a = \lambda_g/4$); lift spectra to all $m$ original channels.
+\If{$S_{\mathrm{n}} > 1$}
+  \State Match reciprocal high-confidence spectra via 1\%-onset anchors; fit monotone drift maps $w_s$ (with log-area nuisance adjustment) and compute native Jacobians $J_{si} = \Delta u_{si}/\Delta t_{si}$.
+  \State Group compatible occurrences by spectral similarity and area-ordered log-concave ridge overlap on aligned clocks.
+\EndIf
+\For{sweep $= 1, \dots, N_{\mathrm{sweep}}$}
+  \State \textbf{Profile block (OpenMP over samples):} For each active $(s,k)$ in decreasing abundance, form local offset $r_{sij}$ on $\mathcal{W}_{sk}$, compute \eqref{eq:chain_rule}, project $\eta$ onto $\mathcal{C}_{\mathrm{lc}}(\mathbf{u}_s)$ in $O(q)$ via tridiagonal $\mathrm{LDL}^\top$ (Prop.~\ref{prop:ldl}), backtrack on original $\ell_{\nu_s}$, and test deletion.
+  \State \textbf{Spectral \& background block (OpenMP over ion stripes):} Pool scores $(U_{kj}, I_{kj})$ across samples, update $p_{kj} \ge 0$ (with per-ion $\lambda_{\mathrm{eff}}$ test in count solver), normalize $\sum_j p_{kj} = 1$ into $a_{sk}$, and update $A_s \ge 0$.
+  \State \textbf{Discrete rank moves:} Evaluate local fusions, residual additions, width restarts, and (for $S_{\mathrm{n}}>1$) support exchanges; accept strictly iff complete original-channel $J$ (or $\mathcal{J}$) decreases.
+  \State \textbf{Stop} when relative objective decrease $< 10^{-3}$ and support is unchanged.
+\EndFor
+\Ensure Exact recovered rank $K$, shared spectra $P$, native-grid log-concave profiles $\{H_s\}$, amplitudes $\{a_{sk}\}$, backgrounds $\{A_s\}$, and GIC ledger.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Overcomplete Separability, Linear Complexity, and Memory Bounds}
+\label{sec:complexity}
+
+A defining advantage of combining hard log-concave temporal localization with penalized likelihood selection is the ability to recover far more shared components than measurement channels ($K \gg m$) at linear per-sweep complexity.
+
+\begin{proposition}[Overcomplete Separability and Linear Complexity]
+\label{prop:complexity}
+Let $S_{\mathrm{n}}$ recordings of length $n_s$ and $m$ channels contain $K$ shared components whose active log-concave supports $\mathcal{W}_{sk}$ have mean width $\bar{w} \ll n_s$ and mean local overlap $\bar{K}_{\mathrm{loc}} \ll K$ per scan.
+\begin{enumerate}
+  \item[(a)] \emph{Overcomplete identifiability:} Even when $K > m$ (so the stacked matrix $[Y_1^\top,\dots,Y_{S_{\mathrm{n}}}^\top]^\top$ has algebraic rank at most $m$), any two components $k \neq k'$ with disjoint or partially shifted log-concave supports remain identifiable provided every local overlapping cluster $\mathcal{C}(t) = \{k : t \in \mathcal{W}_{sk}\}$ satisfies $|\mathcal{C}(t)| \le m$ and has linearly independent spectra $\{p_k : k \in \mathcal{C}(t)\}$.
+  \item[(b)] \emph{Linear per-sweep complexity:} Let $L = \sum_{s,k} \1\{a_{sk} > 0\}$ be the number of active occurrences and $\bar{m}_+ \le m$ the mean number of nonzero channels per spectrum. One full profile-and-spectrum sweep requires
+  \begin{equation}
+    O\!\bigl(L\,\bar{w}\,\bar{m}_+ + S_{\mathrm{n}} n \bar{K}_{\mathrm{loc}} m\bigr)
+    \label{eq:complexity}
+  \end{equation}
+  operations---linear in sample count $S_{\mathrm{n}}$, scan length $n$, channel count $m$, and local overlap $\bar{K}_{\mathrm{loc}}$, and independent of the global quadratic rank cost $O(K^2)$ of dense NMF/MCR-ALS.
+  \item[(c)] \emph{Bounded disk-backed memory:} Tiling observations, backgrounds, and fitted means on disk while retaining only shared spectra $P$ ($O(Km)$) and compact positive profile intervals ($O(L\bar{w})$) in RAM keeps working memory bounded independently of $S_{\mathrm{n}} n m$.
+\end{enumerate}
+\end{proposition}
+
+\begin{IEEEproof}
+\emph{(a)} Restricted to any local window where only components in $\mathcal{C}(t)$ have nonzero support, the noiseless mixture equals $\sum_{k \in \mathcal{C}(t)} Q_{s,\cdot k} p_k^\top$. Full column rank of $\{p_k : k \in \mathcal{C}(t)\}$ (requiring only $|\mathcal{C}(t)| \le m$) uniquely identifies each local $Q_{s,\cdot k}$ given $P$, while non-coincident supports across time separate distinct clusters $\mathcal{C}(t_1) \neq \mathcal{C}(t_2)$ even when $\bigl|\bigcup_t \mathcal{C}(t)\bigr| = K \gg m$.
+\emph{(b)} For each of the $L$ occurrences, assembling chain-rule scores \eqref{eq:chain_rule} over positive-loading channels costs $O(\bar{w}\bar{m}_+)$ flops and the tridiagonal $\mathrm{LDL}^\top$ active-set solve costs $O(\bar{w})$ per step (Proposition~\ref{prop:ldl}), totaling $O(L\bar{w}\bar{m}_+)$. In the spectral sweep, evaluating each cell's likelihood derivative once and accumulating into the $\bar{K}_{\mathrm{loc}}$ active components at that scan costs $O(S_{\mathrm{n}} n \bar{K}_{\mathrm{loc}} m)$ flops across all $m$ channels.
+\emph{(c)} During profile sweeps, each OpenMP worker loads only a bounded sample tile; during spectral sweeps, workers stream fixed ion stripes (32 channels per block in the general solver, configurable MiB tile budgets in the count solver), so peak RAM scales with tile size plus $O(Km + L\bar{w})$ rather than the full 3-way array $O(S_{\mathrm{n}} n m)$.
+\end{IEEEproof}
+
+% ==============================================================================
+\section{Experimental Applications and Benchmarks}
+\label{sec:experiments}
+
+We evaluate \pkg{logconNMF} across three distinct scientific domains—real single-sample GC--MS chromatograms, two-photon neural calcium imaging, and HPLC--DAD UV--Vis spectroscopy—followed by controlled multi-sample comparisons against MCR-ALS, CP, Flexible PARAFAC2, and windowed \pkg{alsace} up to 100 samples (550M measurements). All single-sample and benchmark timings were recorded on an Intel Core i9-11950H workstation (8 physical cores, 16 logical threads, 64~GB RAM) using \pkg{logconNMF}~0.1.0.9017 and \pkg{L0glm}~0.2.0.9007 with single-threaded BLAS.
+
+\subsection{Single-Sample Real GC--MS Deconvolution}
+\label{sec:exp_gcms}
+
+We first test two real electron-ionization (EI) GC--MS windows bundled in \pkg{logconNMF} under the overdispersed count model (\texttt{quasipoisson("identity")}) with automatic lag-one temporal calibration (\texttt{correlation = "auto"}) and 8 OpenMP threads:
+\begin{itemize}
+  \item \emph{Cuticular hydrocarbons (\texttt{gcmsData1}):} 119 scans $\times$ 670 $m/z$ channels spanning six heavily co-eluting long-chain hydrocarbons on a flat baseline. Initialized from a symmetric Gaussian PSF ($\sigma=9$ scans) and 7 preclustered channels, \pkg{logconNMF} automatically recovers rank $K = 6$ (quasi-GIC $215{,}547$) in $1.94$~s ($2.25$~s in repeated suite runs), cleanly separating all six elution profiles and full 670-channel EI spectra (Fig.~\ref{fig:gcms_real}(a)--(c)).
+  \item \emph{Beer-headspace volatiles (\texttt{gcmsData2}):} 1,764 scans $\times$ 518 $m/z$ channels containing narrow volatile peaks co-eluting with a massively overloaded carboxylic acid peak on a drifting 6-df B-spline baseline. Initialized with a narrow symmetric PSF ($\sigma=6$ scans) and 32 preclustered channels, \pkg{logconNMF} recovers $K = 36$ components (quasi-GIC $1{,}010{,}183$) in $20.74$~s ($25.06$~s suite median). Crucially, hard log-concave refinement automatically expands component~\#18 from the narrow starting PSF into a single $2.66$-min-wide shark-fin profile (apex $22.37$~min) without fragmenting it, while cleanly resolving 17 narrow volatiles eluting directly beneath its leading edge (Fig.~\ref{fig:gcms_real}(d)).
+\end{itemize}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_gcms_real.pdf}
+  \caption{Single-sample real GC--MS deconvolution under \texttt{quasipoisson("identity")} noise with automatic rank selection. (a)~Cuticular hydrocarbon window (\texttt{gcmsData1}, $119 \times 670$): pale grey traces show background-corrected extracted ion chromatograms (square-root scale) and colored curves show the six automatically recovered log-concave base-peak profiles ($1.94$~s, quasi-GIC $215{,}547$). (b)--(c)~Full-channel EI spectra of strongly co-eluting Components~2 and~4, cleanly separated despite sharing low-$m/z$ hydrocarbon fragments. (d)~Beer-headspace volatiles (\texttt{gcmsData2}, $1{,}764 \times 518$, 6-df spline baseline): automatic rank $K=36$ ($20.74$~s), resolving a single $2.66$-min-wide overloaded shark-fin carboxylic acid (\#18, bold magenta) beneath 17 co-eluting volatile compounds without peak splitting.}
+  \label{fig:gcms_real}
+\end{figure*}
+
+\subsection{Two-Photon Neural Calcium Imaging}
+\label{sec:exp_calcium}
+
+To demonstrate generality beyond chromatography and verify Proposition~\ref{prop:lc_shapes}(b), we simulate a 30-s, 10-Hz two-photon fluorescence recording ($n = 300$ frames) across a $6 \times 6$ cortical patch ($m = 36$ spatial ROIs) containing five partially overlapping neurons. Eight action-potential-evoked firing events occur—including four tightly overlapping pairs firing within 1.0--1.5~s—mixing fast interneuron kinetics ($\tau_r = 0.22\text{--}0.25$~s, $\tau_d = 1.0\text{--}1.3$~s) with slow pyramidal kinetics ($\tau_r = 0.40\text{--}0.45$~s, $\tau_d = 2.5\text{--}2.8$~s), superimposed on a spatially heterogeneous exponential photobleaching baseline ($e^{-t/40}$) with exact Poisson photon-count shot noise (\texttt{poisson("identity")}).
+
+Unlike fixed-autoregressive calcium deconvolution methods such as OASIS or CNMF \cite{pnevmatikakis2016calcium,friedrich2017oasis}, which typically assume a shared parametric decay constant per neuron, we initialize \pkg{logconNMF} with a single generic mismatched kernel ($\tau_r = 0.3$~s, $\tau_d = 1.5$~s) and a 4-df nonnegative B-spline baseline. In $0.70$~s on 2 threads, \pkg{logconNMF} recovers the exact event rank $K = 8 / 8$, adapts every transient individually to both fast and slow decay kinetics with minimum temporal waveform cosine $0.9955$ (median $0.9989$), recovers all five spatial footprints with minimum footprint cosine $0.9963$ (median $0.9991$, neuron-averaged $0.9972\text{--}0.9998$), tracks the photobleaching baseline accurately, and achieves $3.01\%$ median event photon-flux error (Fig.~\ref{fig:calcium}).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_calcium.pdf}
+  \caption{Two-photon calcium imaging deconvolution under \texttt{poisson("identity")} shot noise ($300$ frames $\times 36$ ROIs, $0.70$~s). (a)~Observed total population photon counts, fitted mean, and 4-df B-spline photobleaching baseline (orange dashed) closely tracking ground truth (black dotted). (b)~All eight automatically recovered bi-exponential calcium transients (exact rank $8/8$, solid colored by neuron) overlaid on ground truth (dashed black), capturing both fast ($\tau_d = 1.0\text{--}1.3$~s) and slow ($\tau_d = 2.5\text{--}2.8$~s) kinetics from a single generic starting kernel (minimum waveform cosine $0.9955$). (c)~True (top row) versus recovered (bottom row) $6\times 6$ spatial footprints for Neurons~1--5 (footprint cosines $0.9972\text{--}0.9998$).}
+  \label{fig:calcium}
+\end{figure*}
+
+\subsection{HPLC--DAD UV--Vis Spectroscopy}
+\label{sec:exp_hplc}
+
+Liquid chromatography with diode-array UV--Vis detection (HPLC--DAD) presents the opposite spectral regime: dense, continuous multi-band absorbance spectra across wavelengths under additive Gaussian detector noise (\texttt{gaussian("identity")}), coupled with a strong far-UV mobile-phase gradient baseline. We simulate a 12-min run ($n = 240$ scans, $m = 91$ wavelengths from 210 to 390~nm at 2~nm spacing) containing six aromatic analytes eluting as two tightly co-eluting triplets. Compound~5 exhibits severe exponential tailing ($\tau = 0.55$~min) overlapping Compound~6, sitting on a sigmoidal solvent-gradient baseline strongest at 210--240~nm plus Gaussian noise ($\sigma = 0.004$~AU).
+
+Initialized with a mismatched symmetric Gaussian kernel ($\sigma = 5$ scans), a 5-df B-spline baseline, and two fusion passes, \pkg{logconNMF} merges split tails automatically in $1.20$~s, recovering the exact chemical rank $K = 6 / 6$, exact apex retention times to $0.01$~min for all six analytes, minimum EMG elution-profile cosine $0.9997$, minimum continuous UV--Vis spectral cosine $0.9995$, and median relative peak-area error $0.96\%$ (range $0.13\%\text{--}2.32\%$, Fig.~\ref{fig:hplc_dad}).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_hplc_dad.pdf}
+  \caption{HPLC--DAD UV--Vis spectroscopy deconvolution under \texttt{gaussian("identity")} absorbance noise ($240$ scans $\times 91$ wavelengths, $1.20$~s). (a)~Total UV--Vis absorbance (210--390~nm), fitted signal, and 5-df gradient-elution baseline tracking the sigmoidal far-UV drift. (b)~Resolved tailed EMG elution profiles (solid) versus ground truth (dashed), recovering exact rank $6/6$, exact apex times, and strongly tailing Compound~5 ($\tau=0.55$~min, minimum profile cosine $0.9997$, median peak-area error $0.96\%$). (c)~Recovered (solid) versus true (dashed) continuous multi-band UV--Vis absorbance spectra for all six analytes (cosines $0.9995\text{--}0.9999$).}
+  \label{fig:hplc_dad}
+\end{figure*}
+
+\subsection{Simultaneous Multi-Sample GC--MS, MCR/Tensor Benchmarks, and Scalability}
+\label{sec:exp_multi}
+
+To test simultaneous non-trilinear recovery at realistic scale, we evaluate our benchmark suite of 16 full simulated GC--MS chromatograms, each $10{,}000$ scans $\times 550$ ion channels ($m/z\; 30\text{--}579$, totaling $88\times 10^6$ measurements). Exactly $K = 1{,}000$ distinct compounds (990 EMG peaks and 10 overloaded shark-fin acids, all exhibiting concentration-dependent broadening) each appear in 8 randomly chosen injections, producing $8{,}000$ true peak occurrences ($80$ acid peaks) with overdispersed quasipoisson counts, smooth baseline drift, up to $2.93$~s inter-sample retention drift, and $\sim 2\%$ scan-spacing jitter. Note that $K = 1{,}000$ exceeds the channel count $m = 550$ by nearly twofold, placing direct whole-chromatogram factorization outside the algebraic ceiling of SVD-based MCR or ICA solvers (Proposition~\ref{prop:complexity}(a)).
+
+\subsubsection{Controlled Multiset Window Comparison Against MCR-ALS, CP, and Flexible PARAFAC2}
+Because classical MCR-ALS and tensor solvers cannot factor the full 160,000 $\times$ 550 stack at rank 1,000 directly (both R \pkg{ALS} and MATLAB \pkg{MCR-ALS 2.0} exceeded a 60~s deadline even at rank 100 on one chromatogram, and \texttt{alsace::doALS()} and \pkg{osd} ICA reject $K > 550$), we first evaluate all solvers on a shared 150-scan window (scans 2,445--2,594) containing the first shark-fin acid (15 interior compounds, 120 occurrences across the 16 samples, 8 in Sample~002 alone). We compare both data-only starts (with automatic correlation parallel-analysis rank selection and supplied interior rank $K \in \{8, 15\}$) and controlled refinements initialized from the exact same \pkg{logconNMF}/GCMSprime starting spectra and background (Table~\ref{tab:mcr_window} and Fig.~\ref{fig:multi_bench}(b)).
+
+\begin{table*}[!t]
+\centering
+\caption{Controlled Comparison on the 150-Scan Shark-Fin Acid Window ($m=550$ Ions): Single Injection (Sample~002, 8 Interior Compounds) and Joint 16-Sample Fit (15 Interior Compounds, 120 Occurrences).}
+\label{tab:mcr_window}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{3.6pt}
+\footnotesize
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Scope \& Initialization & Solver & Rank & Int.\ TP & Tails & Unass.\ (FP) & Area err.\ \% [IQR] & Acid / truth & Time (s) \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Sample~002 alone (8 true interior compounds)}} \\
+Automatic, calibrated PSF & \textbf{\pkg{logconNMF}} & \textbf{8} & \textbf{8/8} & 0 & \textbf{0} & \textbf{1.73} [1.19, 2.82] & \textbf{98.34\%} & --- \\
+Corr.\ parallel analysis, data-only & R \pkg{ALS} (unimodal) & 7 & 6/8 & 0 & 1 & 29.11 [11.15, 30.99] & 0.00\% & 0.50 \\
+Corr.\ parallel analysis, data-only & \pkg{MCR-ALS 2.0} (unimodal) & 7 & 7/8 & 0 & 0 & 4.09 [1.99, 13.80] & 0.00\% & 31.92 \\
+Supplied $K=8$, data-only & R \pkg{ALS} (unimodal) & 8 & 7/8 & 0 & 1 & 30.22 [15.14, 32.20] & 66.61\% & 0.14 \\
+Supplied $K=8$, data-only & \pkg{MCR-ALS 2.0} (unimodal) & 8 & 8/8 & 0 & 0 & 7.14 [2.64, 9.20] & 210.77\% & 27.05 \\
+GCMSprime-init control ($K=8$) & \pkg{MCR-ALS 2.0} (unimodal) & 8 & 8/8 & 0 & 0 & 0.44 [0.17, 1.66] & 100.52\% & 23.72\textsuperscript{a} \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{All 16 samples fitted jointly (15 true interior compounds, 120 interior occurrences)}} \\
+Automatic, calibrated PSF & \textbf{\pkg{logconNMF}} & \textbf{19}\textsuperscript{b} & \textbf{120/120} & 21 & \textbf{0} & \textbf{0.160} [0.078, 0.408] & \textbf{99.74\%} & 331.73\textsuperscript{c} \\
+Corr.\ parallel analysis, data-only & R \pkg{ALS} (unimodal) & 16 & 120/120 & 11 & 57 & 2.68 [0.81, 4.89] & 101.62\% & 80.98 \\
+Corr.\ parallel analysis, data-only & \pkg{MCR-ALS 2.0} (unimodal) & 16 & 120/120 & 5 & 16 & 2.03 [1.18, 4.27] & 101.95\% & 89.55 \\
+Supplied $K=15$, data-only & R \pkg{ALS} (unimodal) & 15 & 120/120 & 7 & 49 & 2.40 [1.10, 5.41] & 102.88\% & 59.95 \\
+Supplied $K=15$, data-only & \pkg{MCR-ALS 2.0} (unimodal) & 15 & 120/120 & 4 & 13 & 1.99 [1.09, 3.82] & 102.57\% & 84.91 \\
+GCMSprime-init control ($K=19$) & R \pkg{ALS} (unimodal) & 19 & 120/120 & 22 & 34 & 1.36 [0.63, 2.72] & 98.35\% & 8.12\textsuperscript{a} \\
+GCMSprime-init control ($K=19$) & \pkg{MCR-ALS 2.0} (unimodal) & 19 & 120/120 & 20 & 15 & 1.21 [0.71, 2.68] & 96.94\% & 54.08\textsuperscript{a} \\
+GCMSprime-init control ($K=19$) & Nonnegative CP tensor & 19 & 115/120 & 5 & 29 & 8.62 [4.40, 17.08] & 74.40\% & 4.50\textsuperscript{a} \\
+GCMSprime-init control ($K=19$) & Flexible PARAFAC2 & 19 & 111/120 & 5 & 56 & 17.63 [7.98, 28.41] & 76.07\% & 12.59\textsuperscript{a} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{a}Refinement time only (excludes $219.8$~s / $284.0$~s to prepare the GCMSprime starting spectra and background). \textsuperscript{b}Includes 4 factors accounting solely for genuine tails entering from outside the window (21 tail occurrences, 0 unassigned calls). \textsuperscript{c}Includes reading CDFs, PSF dictionary, fitting, and export.}
+\end{table*}
+
+Two insights stand out clearly in Table~\ref{tab:mcr_window}. First, in a single injection, neither automatic rank diagnostic recovered the shark-fin acid, and even with $K=8$ supplied, \pkg{MCR-ALS 2.0} assigned $210.8\%$ of the true acid area due to co-elution leakage on its leading ramp, whereas automatic \pkg{logconNMF} achieved $98.34\%$ acid recovery and $1.73\%$ median error. Second, across all 16 injections jointly, \pkg{logconNMF} slashes median area error to $0.160\%$ ($7.6\times$ lower than GCMSprime-initialized \pkg{MCR-ALS 2.0}, $12.4\times$ lower than data-only \pkg{MCR-ALS 2.0}, $54\times$ lower than CP, and $110\times$ lower than Flexible PARAFAC2) while producing zero unassigned false positives (versus 13--57 FP for competing methods). Both CP ($74.4\%$ acid area, 115/120 TP) and Flexible PARAFAC2 ($76.1\%$ acid area, 111/120 TP) degrade sharply because concentration-dependent broadening and retention drift violate trilinear and near-trilinear coupling assumptions.
+
+\subsubsection{Full-Chromatogram 16-Sample Recovery, GIC Optimality Gap, and 100-Sample Scalability}
+Running \pkg{logconNMF} (via \pkg{GCMSprime} \cite{wenseleers2026gcmsprime}) blindly across the entire 16-chromatogram dataset ($88\times 10^6$ counts, 16 logical threads) recovers the exact shared rank $K = 1{,}000 / 1{,}000$, calls all $8{,}000 / 8{,}000$ peak occurrences with zero false positives ($100\%$ sensitivity, $100\%$ precision), recovers all $80 / 80$ overloaded shark-fin acids, places all $1{,}000 / 1{,}000$ compounds into exact one-to-one cross-sample groups, and attains a median spectral cosine of $0.9999995$ (mean ion-support $F_1 = 0.995$), median elution-profile cosine $0.999994$, median absolute peak-area error $0.096\%$ [IQR $0.041\%, 0.197\%$], and $\log_{10}$ area adjusted $R^2 = 0.999983$ in $28.38$~s/sample at $6.55$~GiB peak RAM (Table~\ref{tab:full_scale}).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_multisample_bench.pdf}
+  \caption{Multi-sample convergence and multiset accuracy benchmarks. (a)~Original-ion GIC across 8 coupled sweeps (29 recorded block updates) of the blind \pkg{logconNMF} fit on 16 full chromatograms ($88\times 10^6$ ion counts, $K=1{,}000$ true compounds): starting from rank $1{,}088$ ($14{,}984$ calls, GIC $46.27\times 10^6$), alternating updates and support exchanges converge monotonically to exact rank $1{,}000$ ($8{,}000/8{,}000$ calls, GIC $32.61\times 10^6$), slightly outperforming ($-0.19\%$) a matched 8-sweep fit initialized from the true simulated profiles ($32.67\times 10^6$, dashed orange). (b)~Median absolute area error (log scale) and unassigned false-positive call count on the 16-sample, 150-scan shark-fin acid window across automatic \pkg{logconNMF}, \pkg{MCR-ALS 2.0}, R \pkg{ALS}, nonnegative CP, and Flexible PARAFAC2 (Table~\ref{tab:mcr_window}).}
+  \label{fig:multi_bench}
+\end{figure*}
+
+Fig.~\ref{fig:multi_bench}(a) inspects convergence empirically on the full 16-sample dataset by comparing the blind fit against an identical 8-sweep reference fit initialized at the simulated ground-truth elution profiles and identities (both estimating spectra, shapes, amplitudes, and backgrounds from the observed noisy counts). The blind fit exhibits smooth monotonic descent across all 29 recorded block updates—pruning from initial rank $1{,}088$ ($14{,}984$ calls) through $1{,}022$ down to exact $1{,}000$ ($8{,}000$ calls)—reaching a final original-ion GIC of $32{,}610{,}830$, just $0.19\%$ below the truth-initialized reference ($32{,}672{,}206$). Fig.~\ref{fig:elution_16} visualizes the recovered sample-specific profiles for the largest EMG compound and largest shark-fin acid across all 16 injections (8 positive, 8 absent): solid fitted curves overlay dashed ground truth across wide concentration-dependent broadening and retention shifts (mean profile cosines $0.999998$ and $0.999961$).
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/simultaneous-benchmark-elution-profiles.png}
+  \caption{Non-trilinear profile recovery across all 16 full chromatograms ($10{,}000 \times 550$ each; exact shared rank $1{,}000/1{,}000$) for the highest-abundance EMG compound (left, mean profile cosine $0.999998$) and highest-abundance shark-fin carboxylic acid (right, mean profile cosine $0.999961$). Solid curves show \pkg{logconNMF} fits and dashed curves show simulated truth, colored from low to high area; absent samples remain identically at zero, while positive samples track concentration-dependent broadening and apex drift without count interpolation.}
+  \label{fig:elution_16}
+\end{figure*}
+
+Finally, we scale to 100 full chromatograms ($10{,}000 \times 550$ each, $550\times 10^6$ measurements) containing $K = 5{,}000$ distinct compounds ($9\times$ larger than the channel count $m = 550$), each appearing in 10 randomly selected samples ($50{,}000$ total peak occurrences, $500$ shark-fin acids). As summarized in Table~\ref{tab:full_scale}, \pkg{logconNMF} recovers a shared rank of $5{,}003 / 5{,}000$ ($4{,}997$ compounds captured in a single shared factor across all 10 samples; only 3 split across two factors), calls all $50{,}000 / 50{,}000$ true occurrences ($100\%$ sensitivity) with just $1$ false positive ($99.998\%$ precision), recovers all $500/500$ shark-fin acids, and achieves $0.062\%$ median peak-area error ($0.066\%$ on acids) in $80.15$~s/sample using only $8.10$~GiB peak RAM thanks to its tiled disk-backed architecture (Proposition~\ref{prop:complexity}(c)).
+
+\begin{table*}[!t]
+\centering
+\caption{Full-Chromatogram Simultaneous Factorization Benchmarks on 16 Samples ($88\times 10^6$ Counts, True Rank $1{,}000$) and 100 Samples ($550\times 10^6$ Counts, True Rank $5{,}000$), Compared Against Multi-Sample Factorization Competitors.}
+\label{tab:full_scale}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.8pt}
+\footnotesize
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Dataset & Workflow & Sec/s & Est.\ rank & Comp. & TP (Sens.) & FP & Acids & Area err.\ \% [IQR] & Peak RAM \\
+\midrule
+\multirow{3}{*}{16 samples} & \textbf{\pkg{logconNMF} (\pkg{GCMSprime})} & \textbf{28.38} & \textbf{1,000 (exact)} & \textbf{1,000} & \textbf{8,000 (100\%)} & \textbf{0} & \textbf{80/80} & \textbf{0.096} [0.041, 0.197] & \textbf{6.55 GiB} \\
+ & \pkg{alsace} (133 win.\ MCR-ALS)\textsuperscript{a} & 182.63 & 1,506 & 973 & 7,732 (96.7\%) & 4,361 & 74/80 & 16.81 [12.81, 21.72] & --- \\
+ & \pkg{GNPS/MSHub} (NMF) & 15.05 & 1,414 & 928 & 7,179 (89.7\%) & 12,184 & 50/80 & 15.42 [5.96, 35.47] & --- \\
+\midrule
+100 samples & \textbf{\pkg{logconNMF} (\pkg{GCMSprime})} & \textbf{80.15} & \textbf{5,003 / 5,000} & \textbf{5,000} & \textbf{50,000 (100\%)} & \textbf{1} & \textbf{500/500} & \textbf{0.062} [0.028, 0.119] & \textbf{8.10 GiB} \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{a}133 overlapping 150-scan windows (stride 75) using parallel analysis, OPA initialization, \texttt{ALS::als(uniC = TRUE)}, and reciprocal spectral merging across 8 workers. Direct full-batch \texttt{alsace::doALS()} and \pkg{osd} ICA fail because $K = 1{,}000 > m = 550$.}
+\end{table*}
+
+% ==============================================================================
+\section{Discussion and Conclusion}
+\label{sec:conclusion}
+
+We have presented a unified sparse log-concave nonnegative matrix factorization framework (\pkg{logconNMF}) that brings exact physical noise modeling, hard nonparametric shape regularization, non-trilinear multi-sample alignment without raw-count interpolation, and statistically calibrated automatic rank recovery into a single scalable solver.
+
+Three methodological properties explain why \pkg{logconNMF} outperforms conventional NMF, MCR-ALS, and tensor decompositions by one to two orders of magnitude in quantification accuracy while scaling to ranks $K \gg m$. First, the discrete log-concavity cone $\mathcal{C}_{\mathrm{lc}}$ strikes a sweet spot between overly permissive unimodality (which permits shoulders and mass leakage on co-eluting mixtures) and overly rigid parametric peak shapes (which fail when fast and slow transients or narrow EMG and broad shark-fin peaks coexist). Second, keeping raw observations on their native acquisition grids via exact alignment Jacobians (Proposition~\ref{prop:jacobian}) allows the exact exponential-family or count likelihood to weight every channel according to its physical signal-to-noise ratio, while exact $O(q)$ tridiagonal $\mathrm{LDL}^\top$ projections (Proposition~\ref{prop:ldl}) make shape-constrained Newton updates negligible compared to sparse matrix-vector products. Third, coupling grouped $L_0$ PSF initialization with original-channel GIC rank moves ties discrete model selection directly to the same likelihood that governs continuous refinement, eliminating arbitrary variance-explained or manual window-rank heuristics.
+
+Two limitations merit note and point toward natural extensions. Because \pkg{logconNMF} optimizes a nonconvex penalized likelihood via local block updates and bounded support exchanges, it returns a high-quality local optimum rather than a certified global minimum; nonetheless, our empirical optimality-gap diagnostic on 88M measurements shows convergence within $0.19\%$ of a truth-initialized fit. In addition, hard log-concavity is tailored to single-peaked ordered waveforms; for general dense, sparse, or nonnegative exponential-family matrix and tensor factorizations without ordered log-concave profiles, our companion frameworks \pkg{bestrankGMF} \cite{wenseleers2026bestrankgmf} provide complementary Fisher-information penalized rank recovery. Extending the tridiagonal log-concave cone solver to higher-order multi-way modalities (such as comprehensive two-dimensional GC$\times$GC--MS and LC--IMS--MS with separable two-dimensional log-concave retention/drift surfaces) and incorporating missing-entry observation masks are promising directions for future work.
+
+\section*{Acknowledgments}
+OpenAI Codex (GPT-6.3 Astra and GPT-6.2 Sol) and Google Gemini 4 Neon were used to optimize and refactor code and help draft the documentation and manuscript. The key ideas, mathematical formulations, and methodological decisions are the authors' own, and the authors take full responsibility for the work presented here.
+
+\bibliographystyle{IEEEtran}
+\bibliography{logconNMF}
+
+\end{document}
