@@ -318,10 +318,10 @@ remotes::install_github(c(
 For a known fixed response,
 [L0glm](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
 fits sparse convolution models. For data without single-peaked profiles,
-see [bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/) for
+see [autoGMF](https://tomwenseleers.github.io/autoGMF/) for
 matrix factorisation,
-[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) for tensors
-and [bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/) for
+[autoGTF](https://tomwenseleers.github.io/autoGTF/) for tensors
+and [autoGRRR](https://tomwenseleers.github.io/autoGRRR/) for
 reduced-rank regression.
 
 ## Selected literature

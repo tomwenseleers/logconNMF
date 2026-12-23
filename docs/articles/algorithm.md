@@ -722,9 +722,9 @@ nonnegative GMF with automatic rank selection. For general
 unconstrained, sparse, or nonnegative exponential-family matrix, tensor
 and reduced-rank factorizations without log-concave profile constraints,
 see the companion packages
-[bestrankGMF](https://tomwenseleers.github.io/bestrankGMF/),
-[bestrankGTF](https://tomwenseleers.github.io/bestrankGTF/) and
-[bestrankGRDA](https://tomwenseleers.github.io/bestrankGRDA/).
+[autoGMF](https://tomwenseleers.github.io/autoGMF/),
+[autoGTF](https://tomwenseleers.github.io/autoGTF/) and
+[autoGRRR](https://tomwenseleers.github.io/autoGRRR/).
 
 ## Deviance matrix factorization and Bregman NMF
 
