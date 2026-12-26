@@ -66,7 +66,7 @@ slcn_fusion_spectra <- function(f, Y, H, S, fixed, rows, sweeps = 3L) {
     W <- sweep(W, 2L, rep_len(f$spec$dispersion, m), "/")
     z <- if (f$spec$kind == 0L) nuisance_gaussian_cpp(as.matrix(H), Y[rows, , drop = FALSE],
       fixed, W, S, rep(1L, ncol(H)), as.integer(f$ncores)) else
-      nuisance_poisson_cpp(as.matrix(H), Y[rows, , drop = FALSE], fixed, W, S,
+      nuisance_poisson_checked_cpp(as.matrix(H), Y[rows, , drop = FALSE], fixed, W, S,
         80L, 1e-8, as.integer(f$ncores))
     return(list(S = z$coefficients, mu = fixed + z$background))
   }

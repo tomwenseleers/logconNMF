@@ -14,7 +14,7 @@ conditional_workers <- function(samples, ncores) {
 }
 
 conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, elapsed, begun, parallel, reference=NULL,
-                              refinement=nmf_refinement_control(list())) {
+                              refinement=nmf_refinement_control(list()), alpha = 0.05) {
   dirs <- store$manifest$directory
   meta <- lapply(dirs, function(d) readRDS(file.path(d, "metadata.rds")))
   if (is.null(ctl$alignment_window)) {
@@ -35,7 +35,7 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
   alternate <- if (!is.null(meta[[1L]]$alternate_initial)) registered("alternate_initial")$parts
   N <- sum(store$manifest$n)
   infl <- max(vapply(parts, function(a) a$spec$information_factor, 0))
-  price <- infl * if (is.character(lambda)) L0glm::presetLambda(lambda, p = N, n = N) else lambda
+  price <- infl * if (is.character(lambda)) presetLambda(lambda, p = N, n = N, alpha = alpha) else lambda
   result <- conditional_run(parts, group, price, trace, ctl$cycles, ncores=ncores, reference=reference,
                             refinement=refinement, alternative=alternate)
   P <- result$P

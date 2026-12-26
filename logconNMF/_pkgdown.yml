@@ -84,12 +84,12 @@ articles:
     contents: [articles/algorithm]
 reference:
   - title: Estimate point spread functions and deconvolve signals
-    contents: [convKernel, convMatrix, estimatePSF, estimatePSFFromStd, l0glmBlindDeco, l0glmSparseDeco, l0glmDecoEstKernel]
+    contents: [convKernel, convMatrix, shiftKernel, estimatePSF, estimatePSFFromStd, blindDeco, sparseDeco, estimateKernel]
   - title: Sparse and simultaneous factorization
     contents: [logconNMF, gicGap, splogconNMF, channelGroups, aggregateChannels]
-  - title: Noise calibration and profile constraints
-    contents: [estimateSignalNoise, fitLogConcaveProfile, refitCandidate, logConcSmooth]
+  - title: Noise calibration, criteria, and profile constraints
+    contents: [estimateSignalNoise, temporalDispersion, signal_families, GIC, presetLambda, fitLogConcaveProfile, refitCandidate, logConcSmooth, logconThreads, plotMat]
   - title: Simulations and experimental data
-    contents: [simulateGCMS, simulateGCMSSamples, gcmsData1, gcmsData2]
-  - title: Shared tools and package overview
-    contents: [reexports, logconNMF-package]
+    contents: [simulateGCMS, simulateGCMSSamples, gcmsData1, gcmsData2, simulatedSpectra]
+  - title: Package overview
+    contents: [logconNMF-package]

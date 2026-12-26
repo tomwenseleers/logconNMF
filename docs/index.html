@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</title>
+<title>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection • logconNMF</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="logconnmf">logconNMF<a class="anchor" aria-label="anchor" href="#logconnmf"></a>
+</h1>
+</div>
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
@@ -137,18 +140,18 @@ Peak profiles and area recovery in the 16-sample benchmark
 = B_s A_s + \sum_{k=1}^{K} q_{sk} p_k^{\mathsf T}.
 </span></p>
 <p>The rows of <span class="math inline">P</span> are shared nonnegative loadings scaled to sum to one. Each column <span class="math inline">q_{sk}</span> of <span class="math inline">Q_s</span> gives a nonnegative profile on the sample’s own time grid. It may shift, broaden, change amplitude or vanish entirely. <span class="math inline">B_s A_s</span> is an optional smooth background. Chemometricians call this model <strong>multiset multivariate curve resolution</strong> (MCR).</p>
-<p>Each nonzero profile is positive on a single interval. Within it, the slope of its logarithm can only decrease or stay constant. This allows different rise and decay rates, including sharp asymmetric peaks. A signal with several separate bursts needs several components. The <a href="articles/algorithm.html#noise-models">noise model</a> can be Gaussian, Poisson, quasi-Poisson, negative binomial or Gamma.</p>
+<p>Each nonzero profile is positive on a single interval. Within it, the slope of its logarithm can only decrease or stay constant. This allows different rise and decay rates, including sharp asymmetric peaks. A signal with several separate bursts needs several components. The <a href="articles/algorithm.html#noise-models">noise model</a> can be Gaussian, Poisson, quasi-Poisson, negative binomial (NB2 or NB1), Gamma (standard/censored or common-scale), or inverse Gaussian.</p>
 <p><span id="rank-selection-objective"></span> <span id="what-logconnmf-adds-to-constrained-factorisation"></span></p>
 <div class="section level3">
 <h3 id="how-the-fit-selects-the-rank">How the fit selects the rank<a class="anchor" aria-label="anchor" href="#how-the-fit-selects-the-rank"></a>
 </h3>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Select candidates jointly across channels</strong> by fitting shifted copies of an <a href="articles/estimate-psf.html">estimated or supplied response</a> with grouped L₀ regression in <a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a>.</li>
+<strong>Select candidates jointly across channels</strong> by fitting shifted copies of an <a href="articles/estimate-psf.html">estimated or supplied response</a> with native banded grouped L₀ adaptive-ridge screening (or <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a> via <code><a href="reference/sparseDeco.html">sparseDeco()</a></code> / <code><a href="reference/blindDeco.html">blindDeco()</a></code>), optionally accelerated by <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a> channel preclustering.</li>
 <li>
 <strong>Match candidates across samples</strong> and alternate updates of the shared loadings and individual log-concave profiles. Local updates and disk-backed storage limit memory use.</li>
 <li>
-<strong>Update the active set</strong> by adding, dropping or merging components when the generalised information criterion (GIC) decreases on the original channels. The batch benchmarks enabled the optional <a href="reference/logconNMF.html">local search</a> with <code>control = list(penalty_search = TRUE)</code>.</li>
+<strong>Update the active set</strong> by adding, dropping or merging components when the penalised deviance decreases on the original channels, supporting unified <code>ic = "prediction"</code> (minimax predictive risk) and <code>ic = "support"</code> (FWER-calibrated support recovery) alongside <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, and <code>"aic"</code>. The batch benchmarks enabled the optional <a href="reference/logconNMF.html">local search</a> with <code>control = list(penalty_search = TRUE)</code>.</li>
 </ol>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span> <span id="convergence-behaviour"></span></p>
 <details><summary>
@@ -240,33 +243,17 @@ Starting values, tensor fits and commercial GC–MS software
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p><span id="windows-x64-with-r-45-or-46"></span></p>
-<details><summary>
-Windows x64 with R 4.5 or 4.6 · No Rtools required
-</summary><p>Run this once in a fresh R session. R will select the binaries for your version.</p>
+<p><span id="building-from-source"></span></p>
+<p>Install <code>logconNMF</code> together with its companion <code>autoSelect</code> and <code>autoCluster</code> packages from GitHub (Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span><span class="op">)</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/L0glm"</span>,</span>
-<span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
-<span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
-<p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/logconNMF/">library(logconNMF)</a></code>.</p>
-<p>If you already have the dependencies, you can also download logconNMF 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.5/logconNMF_0.1.0.9018.zip" class="external-link">R 4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.6/logconNMF_0.1.0.9018.zip" class="external-link">R 4.6.x ZIP</a></p>
-</details><p><span id="building-from-source"></span></p>
-<details><summary>
-Build from source on macOS, Linux or Windows
-</summary><p>Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a> (Rtools45 for R 4.5 and 4.6).</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
+<span>  <span class="st">"tomwenseleers/autoSelect/autoSelect"</span>,</span>
+<span>  <span class="st">"tomwenseleers/autoCluster/autoCluster"</span>,</span>
 <span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</details><p>For a known fixed response, <a href="https://tomwenseleers.github.io/L0glm/articles/deconvolution.html" class="external-link">L0glm</a> fits sparse convolution models. For data without single-peaked profiles, see <a href="https://tomwenseleers.github.io/autoGMF/" class="external-link">autoGMF</a> for matrix factorisation, <a href="https://tomwenseleers.github.io/autoGTF/" class="external-link">autoGTF</a> for tensors and <a href="https://tomwenseleers.github.io/autoGRRR/" class="external-link">autoGRRR</a> for reduced-rank regression.</p>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
+<p>For general sparse best-subset selection and fixed-PSF deconvolution, see <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a>. For exponential-family clustering and channel aggregation, see <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a>. For data without single-peaked profiles, see <a href="https://tomwenseleers.github.io/autoGMF/" class="external-link">autoGMF</a> for matrix factorisation, <a href="https://tomwenseleers.github.io/autoGTF/" class="external-link">autoGTF</a> for tensors and <a href="https://tomwenseleers.github.io/autoGRRR/" class="external-link">autoGRRR</a> for reduced-rank regression.</p>
 </div>
 <div class="section level2">
 <h2 id="selected-literature">Selected literature<a class="anchor" aria-label="anchor" href="#selected-literature"></a>
@@ -340,7 +327,7 @@ Show references on factorisation, rank selection and chemometrics
 <div class="section level2">
 <h2 id="acknowledgements">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements"></a>
 </h2>
-<p>OpenAI Codex, using GPT-6 Astra and GPT-6.1 Sol, was used to optimize and refactor code and help draft the documentation. The key ideas and methodological decisions are the authors’ own, and the authors take full responsibility for the work presented here.</p>
+<p>Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used to optimize and refactor code and help draft the documentation. The key ideas and methodological decisions are the authors’ own, and the authors take full responsibility for the work presented here.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

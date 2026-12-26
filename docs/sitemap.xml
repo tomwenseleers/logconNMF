@@ -11,9 +11,11 @@
 <url><loc>https://tomwenseleers.github.io/logconNMF/authors.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/index.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/news/index.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/blindDeco.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/channelGroups.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/convKernel.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/convMatrix.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/estimatePSFFromStd.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/estimateSignalNoise.html</loc></url>
@@ -22,16 +24,20 @@
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/gcmsData2.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/gicGap.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/index.html</loc></url>
-<url><loc>https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.html</loc></url>
-<url><loc>https://tomwenseleers.github.io/logconNMF/reference/l0glmDecoEstKernel.html</loc></url>
-<url><loc>https://tomwenseleers.github.io/logconNMF/reference/l0glmSparseDeco.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/logconNMF-package.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/logconNMF.html</loc></url>
-<url><loc>https://tomwenseleers.github.io/logconNMF/reference/reexports.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/logconThreads.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/model_criteria.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/plotMat.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/presetLambda.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/signal_families.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/simulatedSpectra.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/simulateGCMS.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/simulateGCMSSamples.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.html</loc></url>
 <url><loc>https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.html</loc></url>
+<url><loc>https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.html</loc></url>
 </urlset>
 

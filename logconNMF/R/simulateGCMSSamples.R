@@ -76,7 +76,7 @@ simulateGCMSSamples <- function(samples=3L,n=600L,k=26L,S=NULL,
   if((family=="nb1"&&dispersion<1)||samples<1||k<2||any(rep_len(n,samples)<50)||presence<0||presence>1||
     irregular<0||irregular>.5||dispersion<=0||theta<=0) stop("Invalid simulation parameters.")
   set.seed(seed);ns<-as.integer(rep_len(n,samples));duration<-max(ns)
-  if(is.null(S)) {e<-new.env();data("simulatedSpectra",package="L0glm",envir=e);S<-e$simulatedSpectra}
+  if(is.null(S)) {e<-new.env();data("simulatedSpectra",package="logconNMF",envir=e);S<-e$simulatedSpectra}
   if(!is.null(retentionMap) && is.null(retentionIndex)) retentionIndex<-attr(S,"RI")
   S<-as.matrix(S)
   if(!is.null(retentionMap)) {

@@ -129,7 +129,11 @@ The curve joins 29 recorded updates. Several can occur within the same sweep as 
 
 ### Earlier attempts at automatic NMF or NTF best rank recovery
 
-`logconNMF` estimates the rank from the ion data in two stages. First, `L0glm` regresses each chromatogram on shifted copies of the time-varying PSF. It selects peak positions jointly across ions with a grouped $L_0$ penalty, solving a sequence of convex, adaptively weighted ridge subproblems. After alignment, `logconNMF` alternates updates of the shared spectra and the sample-specific log-concave profiles. Its active-set search can drop a weak component, add a residual-supported candidate or fuse overlapping neighbours. A change is accepted only if it lowers the generalised information criterion (GIC) on the original ion channels. Each shared spectrum incurs a charge for its free positive ion proportions and each positive profile for the dimension of its fitted log-concave shape, including scale. The background spline basis is fixed. [Rank-selection objective](algorithm.html#conditional-count-objective)
+`logconNMF` estimates the rank from the ion data in two stages. First, native
+banded grouped $L_0$ screening (or `autoSelect::gselect()` via `sparseDeco()`)
+regresses each chromatogram on shifted copies of the time-varying PSF. It
+selects peak positions jointly across ions with a grouped $L_0$ penalty, solving
+a sequence of convex, adaptively weighted ridge subproblems. After alignment, `logconNMF` alternates updates of the shared spectra and the sample-specific log-concave profiles. Its active-set search can drop a weak component, add a residual-supported candidate or fuse overlapping neighbours. A change is accepted only if it lowers the generalised information criterion (GIC) on the original ion channels. Each shared spectrum incurs a charge for its free positive ion proportions and each positive profile for the dimension of its fitted log-concave shape, including scale. The background spline basis is fixed. [Rank-selection objective](algorithm.html#conditional-count-objective)
 
 Among the published tests of conventional NMF on noisy simulated data that we reviewed, the largest rank recovered exactly was **150**, which Squires et al. selected by minimum description length on a 1,000 × 2,000 matrix. [Squires et al., Figs. 1–2](https://doi.org/10.1162/NECO_a_00980)
 

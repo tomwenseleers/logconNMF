@@ -15,7 +15,7 @@ occurrence."><meta property="og:image" content="https://tomwenseleers.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,7 +87,9 @@ occurrence.</p>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  time <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  objective.trace <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  truth.profiles <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  truth.profiles <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ic <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">conditionalSolverAvailable</span><span class="op">(</span><span class="op">)</span></span>
@@ -133,8 +135,8 @@ description or let the simultaneous initializer estimate it.</p></dd>
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
 <dd><p>Identity-link noise family: <code>gaussian</code>, <code>poisson</code>,
-<code>quasipoisson</code>, <code><a href="https://rdrr.io/pkg/mgcv/man/negbin.html" class="external-link">mgcv::nb</a></code>, <code>Gamma</code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">nb1()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaScale()</a></code> or
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaCensored()</a></code>. The corresponding names, including <code>"nb"</code>, <code>"nb1"</code>
+<code>quasipoisson</code>, <code><a href="https://rdrr.io/pkg/mgcv/man/negbin.html" class="external-link">mgcv::nb</a></code>, <code>Gamma</code>, <code><a href="signal_families.html">nb1()</a></code>, <code><a href="signal_families.html">gammaScale()</a></code> or
+<code><a href="signal_families.html">gammaCensored()</a></code>. The corresponding names, including <code>"nb"</code>, <code>"nb1"</code>
 and <code>"Gamma_scale"</code>, are also accepted. Count likelihoods require integer
 counts; quasipoisson accepts nonnegative intensities. Gaussian observations
 may be negative; their fitted latent signals remain nonnegative.</p></dd>
@@ -159,7 +161,7 @@ unpenalized. <code>NULL</code> fits without a background.</p></dd>
 <dd><p>Known common Gaussian variance, quasipoisson scale,
 Gamma dispersion, NB1 variance-to-mean ratio or common Gamma scale.
 <code>NULL</code> estimates a pooled value from temporal differences and freezes it.
-Parameters supplied in a <a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">signal_families</a> object are used when this
+Parameters supplied in a <a href="signal_families.html">signal_families</a> object are used when this
 argument is omitted. Poisson and NB2 use unit dispersion.</p></dd>
 
 
@@ -317,6 +319,18 @@ in GIC relative to the truth-initialised fit and plot both trajectories with
 <code>fit$gic_gap</code> and <code>plot(fit$gic_gap)</code>. See <code><a href="gicGap.html">gicGap()</a></code>.</p></dd>
 
 
+<dt id="arg-ic">ic<a class="anchor" aria-label="anchor" href="#arg-ic"></a></dt>
+<dd><p>Optional unified information criterion (<code>"prediction"</code> for minimax
+predictive risk, <code>"support"</code> for FWER-calibrated support recovery at level
+<code>alpha</code>, or <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, <code>"aic"</code>). Overrides
+<code>lambda</code> when supplied.</p></dd>
+
+
+<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
+<dd><p>Nominal FWER level in <code>(0, 1)</code> used when <code>ic = "support"</code> or
+<code>lambda = "support"</code> (default <code>0.05</code>).</p></dd>
+
+
 <dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
 <dd><p>A fitted model returned by <code>logconNMF()</code>.
 <code>sampleNMF()</code> takes a simultaneous model.</p></dd>
@@ -352,7 +366,7 @@ returns unit-sum rows.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A fitted object with estimated <code>rank</code>, the number of single-sample
-components or shared components. Use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC()</a></code> in
+components or shared components. Use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="model_criteria.html">GIC()</a></code> in
 either mode. <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> returns one sample on its original grid. A
 simultaneous fit includes consensus spectra <code>P</code>, sample-by-compound <code>areas</code>,
 <code>compounds</code>, <code>alignment</code>, <code>paths</code>, <code>store</code>, <code>channel_groups</code> and
@@ -384,7 +398,7 @@ coordinates and each occurrence contributes one amplitude. Setting
 \(G=L=K\) gives the single-sample count. Profiles have contiguous
 support and a concave logarithm on the positive interval. Profile shapes
 and smooth backgrounds carry no additional rank charge.</p>
-<p>The simultaneous <code>objective</code> and reported information criteria such as <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC()</a></code>
+<p>The simultaneous <code>objective</code> and reported information criteria such as <code><a href="model_criteria.html">GIC()</a></code>
 also count estimated noise parameters. The single-sample <code>objective</code>
 drops that constant charge for a fixed noise specification. Local
 refinement and fusion, deletion or addition of candidate components
@@ -456,7 +470,7 @@ The view contains unit-sum original-grid profiles in <code>H</code>, matching
 amplitude-scaled spectra in <code>S</code>, its fitted background, integrated areas
 in <code>integrated_area</code>, and consensus IDs in <code>compound_id</code>. Alignment and
 exposure are included in the profiles and spectra. Use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>,
-<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC()</a></code> on the returned view. The view carries no observed
+<code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="model_criteria.html">GIC()</a></code> on the returned view. The view carries no observed
 matrix.</p>
     </div>
     <div class="section level2">

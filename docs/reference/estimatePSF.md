@@ -38,11 +38,11 @@ estimatePSF(
   Identity-link family supported by
   [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md),
   including Gaussian, Poisson, quasipoisson, negative binomial,
-  [`nb1()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html),
+  [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
   ordinary
-  [`gammaCensored()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   and common-scale
-  [`gammaScale()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
   Character names are also accepted. Gaussian observations may be
   negative.
 
@@ -87,7 +87,7 @@ estimatePSF(
   32 groups. The default uses the total-ion signal. Poisson distances
   use channel totals as size factors and native OpenMP Ward or Bregman
   clustering; see
-  [`glmCluster()`](https://tomwenseleers.github.io/L0glm/reference/glmCluster.html).
+  [`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html).
 
 - dispersion, theta:
 
@@ -115,7 +115,7 @@ estimatePSF(
   `maxiter=8L` and `tol=1e-3` control blind iterations; `maxiter=0L`
   returns the supplied kernel design directly. `fit` is a named list of
   additional
-  [`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md)
+  [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
   fitting options, such as `IC`. Standard controls include
   `n_peaks=NULL`, `baseline_df=NULL`, `baseline_tau=0.05`, `peak_snr=5`,
   `peak_height=NULL`, `peak_min_distance=NULL`,
@@ -139,7 +139,7 @@ diagnostics, optional `calibration`, blind `windows`, `iterations`,
 `X=psf$X` to
 [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md)
 or
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html).
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
 No observed matrix is retained.
 
 ## Details
@@ -164,7 +164,7 @@ interpolation share helpers with
 [`estimatePSFFromStd()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSFFromStd.md).
 
 **Blind refinement.**
-[`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md)
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
 alternates sparse nonnegative spike fitting with PSF estimation.
 Completed candidates are compared using the requested information
 criterion and the best checkpoint is retained. The unpenalized
@@ -211,17 +211,17 @@ trains with the L0 penalty. *Analytica Chimica Acta* 705, 218–226.
 ## See also
 
 [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html),
-[`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md),
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md),
 [`estimatePSFFromStd()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSFFromStd.md),
 [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md),
-[`glmCluster()`](https://tomwenseleers.github.io/L0glm/reference/glmCluster.html),
+[`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html),
 [`convKernel()`](https://tomwenseleers.github.io/logconNMF/reference/convKernel.md),
 [`convMatrix()`](https://tomwenseleers.github.io/logconNMF/reference/convMatrix.md)
 
 ## Examples
 
 ``` r
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 500L
 time <- seq_len(n) / 60

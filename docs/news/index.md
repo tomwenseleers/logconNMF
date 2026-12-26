@@ -1,5 +1,52 @@
 # Changelog
 
+## logconNMF 0.2.0
+
+- **Harmonised `auto`-suite integration and removal of `L0glm`
+  dependency:** `logconNMF` is now completely independent of `L0glm`.
+  Sparse fixed-PSF and blind deconvolution are powered by
+  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+  via the cleaned-up functions
+  [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md),
+  [`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md),
+  and
+  [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
+  (replacing the former `l0glm*` names), and channel preclustering
+  delegates to
+  `autoCluster::gcluster(margin = 2L, engine = "agglomerative", offset = "size")`.
+- **Unified penalised-deviance criteria (`prediction` vs `support`):**
+  [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md),
+  [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md),
+  [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md),
+  [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md),
+  and
+  [`presetLambda()`](https://tomwenseleers.github.io/logconNMF/reference/presetLambda.md)
+  now accept `ic = "prediction"` (minimax predictive risk `2 + log(p)`)
+  and `ic = "support"` (FWER-calibrated chi-squared threshold at nominal
+  `alpha = 0.05`) alongside classic `"gic"`, `"bic"`, `"ebic"`,
+  `"mbic"`, and `"aic"`.
+- **Eight identity-link noise families:** Added
+  `inverse.gaussian("identity")` across factorization, PSF estimation,
+  noise calibration, residuals, and deconvolution, and added direct
+  family interoperability with
+  [`autoSelect::select_nb()`](https://tomwenseleers.github.io/autoSelect/reference/select_nb.html),
+  [`autoCluster::cluster_nb()`](https://tomwenseleers.github.io/autoCluster/reference/cluster_nb.html),
+  [`mgcv::nb()`](https://rdrr.io/pkg/mgcv/man/negbin.html), and
+  [`MASS::negative.binomial()`](https://rdrr.io/pkg/MASS/man/negative.binomial.html).
+- **Self-contained C++17 optimisations:** Added a lean OpenMP banded
+  adaptive-ridge Poisson initializer (`slcn_banded_init_cpp`, with
+  matrix-free CG fallback and optional
+  `initial_solver = list(solver = "autoSelect")`), precomputed CSR/CSC
+  background Newton updates (`nuisance_bg.cpp`), cached Poisson
+  log-factorials, IC-checked geometric over-relaxation in
+  [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md),
+  native
+  [`temporalDispersion()`](https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.md),
+  [`logconThreads()`](https://tomwenseleers.github.io/logconNMF/reference/logconThreads.md),
+  [`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)/[`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)/[`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md),
+  [`plotMat()`](https://tomwenseleers.github.io/logconNMF/reference/plotMat.md),
+  and bundled `simulatedSpectra`.
+
 ## logconNMF 0.1.0.9018
 
 - Use consistent matrix products for the single-sample start and

@@ -45,7 +45,7 @@ test_that("window fits learn varying PSFs and refit every original channel", {
   mu <- as.matrix(X %*% A) + 100
   Y <- matrix(rpois(length(mu), mu), n, 3)
   start <- convKernel("gaussian", L, list(sigma = 6))
-  fit <- l0glmBlindDeco(Y, kernel_est = start,
+  fit <- blindDeco(Y, kernel_est = start,
     baseline = "intercept", nwindows = 10L, maxiter = 6L)
   expect_equal(dim(fit$g_hat), c(10L, L))
   expect_equal(rowSums(fit$g_hat), rep(1, 10), ignore_attr = TRUE, tolerance = 1e-12)
@@ -53,7 +53,7 @@ test_that("window fits learn varying PSFs and refit every original channel", {
   expect_identical(fit$X, fit$X_spikes)
   expect_equal(fit$fitted_values, fit$X %*% fit$a_hat + fit$fitted_baseline,
                ignore_attr = TRUE, tolerance = 1e-10)
-  expect_equal(fit$deviance, logconNMF:::L0glm_deco_deviance(Y, fit$fitted_values, poisson(identity)))
+  expect_equal(fit$deviance, logconNMF:::deco_deviance(Y, fit$fitted_values, poisson(identity)))
   truth <- t(vapply(fit$psf_timepoints, function(t) {
     h <- exp(logconNMF:::.psf_interp_log_kernel(t, centers, log(kernels), smooth = TRUE))
     h / sum(h)
@@ -62,7 +62,7 @@ test_that("window fits learn varying PSFs and refit every original channel", {
   expect_true(all(cosine > .97))
   expect_true(which.max(fit$g_hat[1L, ]) %in% 15:17)
   expect_lt(sum(fit$g_hat[10L, ]^2), sum(fit$g_hat[1L, ]^2))
-  shared <- l0glmBlindDeco(Y, kernel_est = start, baseline = "intercept", maxiter = 6L)
+  shared <- blindDeco(Y, kernel_est = start, baseline = "intercept", maxiter = 6L)
   f1 <- function(a) {selected <- Matrix::rowSums(a) > 0; 2 * sum(selected[at]) / (sum(selected) + length(at))}
   expect_gt(f1(fit$a_hat), f1(shared$a_hat))
   expect_lt(fit$deviance, shared$deviance)
@@ -76,11 +76,11 @@ test_that("blind deconvolution retains its best completed IC checkpoint", {
   g <- convKernel("gaussian", 21L, list(sigma = 2))
   a <- numeric(200); a[c(30, 80, 120, 170)] <- 10000
   d <- list(kernel = g, Y = rpois(200, as.numeric(convMatrix(g, 200) %*% a) + 500))
-  fit <- l0glmBlindDeco(d$Y, kernel_est = d$kernel,
+  fit <- blindDeco(d$Y, kernel_est = d$kernel,
     baseline = "intercept", maxiter = 4L)
   expect_equal(fit$selection_score, min(fit$selection_trace))
   expect_equal(fit$best_iteration, which.min(fit$selection_trace) - 1L)
-  check <- l0glmSparseDeco(d$Y, kernel = fit$g_hat, baseline = "intercept")
+  check <- sparseDeco(d$Y, kernel = fit$g_hat, baseline = "intercept")
   expect_equal(fit$selection_score, GIC(check$fit, mu_floor = 1e-8))
   expect_equal(fit$a_hat, check$coef_spikes)
 })
@@ -90,7 +90,7 @@ test_that("blind proposal selection retains a calibrated broad PSF", {
   n <- 500L;g <- dnorm(-50:50, sd = 12);g <- g / sum(g)
   a <- numeric(n);a[c(70, 160, 250, 340, 430)] <- c(5, 8, 6, 3, 7) * 1e5
   y <- rpois(n, as.numeric(convMatrix(g, n) %*% a) + 5)
-  fit <- l0glmBlindDeco(y, kernel_est = g, baseline = "intercept", maxiter = 2L)
+  fit <- blindDeco(y, kernel_est = g, baseline = "intercept", maxiter = 2L)
   width <- function(h) diff(range(which(h >= max(h) / 2)))
   expect_lte(abs(width(fit$g_hat) - width(g)), 2)
   expect_gt(sum(g * fit$g_hat) / sqrt(sum(g^2) * sum(fit$g_hat^2)), .995)
@@ -102,10 +102,10 @@ test_that("blind proposal selection retains a calibrated broad PSF", {
 test_that("local starts and window counts are validated", {
   Y <- matrix(0, 150, 2)
   g <- convKernel("gaussian", 21L)
-  expect_error(l0glmBlindDeco(Y, kernel_est = g, nwindows = 0L), "nwindows")
-  expect_error(l0glmBlindDeco(Y, kernel_est = g, nwindows = 20L), "at least L")
-  expect_error(l0glmBlindDeco(Y, kernel_est = rbind(g, g), nwindows = 3L), "one row per window")
-  fit <- suppressWarnings(l0glmBlindDeco(Y, kernel_est = rbind(g, g, g),
+  expect_error(blindDeco(Y, kernel_est = g, nwindows = 0L), "nwindows")
+  expect_error(blindDeco(Y, kernel_est = g, nwindows = 20L), "at least L")
+  expect_error(blindDeco(Y, kernel_est = rbind(g, g), nwindows = 3L), "one row per window")
+  fit <- suppressWarnings(blindDeco(Y, kernel_est = rbind(g, g, g),
     L = 5L, nwindows = 3L, maxiter = 1L, kernel_smoothfun = NULL))
   expect_equal(fit$g_hat, matrix(rep(g, each = 3L), 3), ignore_attr = TRUE)
   expect_true(all(fit$a_hat == 0))
@@ -118,7 +118,7 @@ test_that("time-varying Gaussian fits retain their individual channels", {
   A <- matrix(0, 240, 2); A[c(35, 95, 155, 210), ] <- 20000
   mu <- as.matrix(convMatrix(g, 240) %*% A) + 200
   Y <- mu + matrix(rnorm(length(mu), sd = 5), 240, 2)
-  fit <- l0glmBlindDeco(Y, family = gaussian(identity), kernel_est = g,
+  fit <- blindDeco(Y, family = gaussian(identity), kernel_est = g,
     baseline = "intercept", nwindows = 2L, maxiter = 2L, ncores = 1L)
   expect_equal(dim(fit$a_hat), c(240L, 2L))
   expect_true(all(is.finite(fit$g_hat)))

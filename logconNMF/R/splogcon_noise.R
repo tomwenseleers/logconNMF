@@ -9,23 +9,32 @@ slcn_family <- function(family, dispersion = NULL, theta = NULL) {
   if (is.function(family)) family <- family(link = "identity")
   character_family <- is.character(family)
   if (is.character(family)) {
-    family <- switch(tolower(family), gaussian = gaussian("identity"), poisson = poisson("identity"),
-      quasipoisson = quasipoisson("identity"), gamma = Gamma("identity"),
+    family <- switch(tolower(family),
+      gaussian = gaussian("identity"),
+      poisson = poisson("identity"),
+      quasipoisson = quasipoisson("identity"),
+      gamma = Gamma("identity"),
       nb1 = list(family = "nb1", link = "identity"),
       gamma_scale = list(family = "Gamma_scale", link = "identity"),
-      nb = mgcv::nb(link = "identity"), negative.binomial = mgcv::nb(link = "identity"),
+      nb = list(family = "Negative Binomial", link = "identity"),
+      negbin = list(family = "Negative Binomial", link = "identity"),
+      negative.binomial = list(family = "Negative Binomial", link = "identity"),
+      inverse.gaussian = inverse.gaussian("identity"),
+      ig = inverse.gaussian("identity"),
       stop("Unsupported noise family."))
   }
-  if (!is.list(family) || !identical(family$link, "identity")) stop("Use a supported identity-link family.")
+  if (!is.list(family) || (!identical(family$link, "identity") && is.null(attr(family, "ac_fid"))))
+    stop("Use a supported identity-link family.")
   name <- tolower(family$family)
-  if (grepl("^negative[ .]?binomial", name, ignore.case = TRUE)) name <- "nb"
+  if (grepl("^negative[ .]?binomial|^nb2?$|^negbin", name, ignore.case = TRUE) && name != "nb1") name <- "nb"
   if (name == "gamma_censored") name <- "gamma"
   if (name == "gamma") name <- "Gamma"
   if (name == "gamma_scale") name <- "Gamma_scale"
+  if (name %in% c("inverse.gaussian", "inverse gaussian", "ig")) name <- "inverse.gaussian"
   if (!character_family && !is.null(family$scalar) && is.null(dispersion))
     dispersion <- family$scalar$parameter
-  kind <- match(name, c("gaussian", "poisson", "quasipoisson", "nb", "Gamma", "nb1", "Gamma_scale")) - 1L
-  if (is.na(kind)) stop("Supported families: gaussian, poisson, quasipoisson, nb, Gamma, nb1 and Gamma_scale.")
+  kind <- match(name, c("gaussian", "poisson", "quasipoisson", "nb", "Gamma", "nb1", "Gamma_scale", "inverse.gaussian")) - 1L
+  if (is.na(kind)) stop("Supported families: gaussian, poisson, quasipoisson, nb, Gamma, nb1, Gamma_scale and inverse.gaussian.")
   valid <- function(x) is.null(x) || (is.numeric(x) && length(x) == 1L && is.finite(x) && x != 0)
   if (!valid(dispersion) || (!is.null(dispersion) && dispersion < 0) || !valid(theta))
     stop("dispersion must be NULL or positive; theta must be NULL or a finite nonzero scalar.")
@@ -33,6 +42,10 @@ slcn_family <- function(family, dispersion = NULL, theta = NULL) {
   if (name == "nb1" && !is.null(dispersion) && dispersion < 1) stop("nb1 dispersion must be at least one.")
   if (name %in% c("poisson", "nb") && !is.null(dispersion) && dispersion != 1)
     stop("Poisson/NB2 dispersion is one; use quasipoisson for extra Poisson scale, or theta for NB2.")
+  if (name == "nb" && is.null(theta) && !is.null(attr(family, "as_theta")))
+    theta <- as.numeric(attr(family, "as_theta"))
+  if (name == "nb" && is.null(theta) && !is.null(attr(family, "ac_theta")))
+    theta <- as.numeric(attr(family, "ac_theta"))
   if (name == "nb" && is.null(theta) && !is.null(family$n.theta) && family$n.theta == 0L)
     theta <- family$getTheta(TRUE)
   if (name == "nb" && is.null(theta) && is.null(family$n.theta) && is.function(family$variance))
@@ -41,7 +54,7 @@ slcn_family <- function(family, dispersion = NULL, theta = NULL) {
     dispersion = if (is.null(dispersion)) NULL else abs(dispersion),
     theta = if (is.null(theta)) NULL else abs(theta),
     theta_update = !is.null(theta) && theta < 0,
-    dispersion_estimated = is.null(dispersion) && name %in% c("gaussian", "quasipoisson", "Gamma", "nb1", "Gamma_scale"),
+    dispersion_estimated = is.null(dispersion) && name %in% c("gaussian", "quasipoisson", "Gamma", "nb1", "Gamma_scale", "inverse.gaussian"),
     theta_estimated = name == "nb" && (is.null(theta) || theta < 0))
 }
 
@@ -107,6 +120,11 @@ slcn_noise <- function(Y, spec, W, ncores, correlation, censor) {
   }
   if (spec$name == "Gamma" && is.null(scale)) {
     q <- temporalDispersion(Y, family = Gamma("identity"), order = c(4L, 8L), mu = level, rows = eligible,
+      minimum_mean = cut, correlation = "lag1", method = "moment", ncores = ncores)
+    scale <- unname(q$pooled[["dispersion"]])
+  }
+  if (spec$name == "inverse.gaussian" && is.null(scale)) {
+    q <- temporalDispersion(Y, family = inverse.gaussian("identity"), order = c(4L, 8L), mu = level, rows = eligible,
       minimum_mean = cut, correlation = "lag1", method = "moment", ncores = ncores)
     scale <- unname(q$pooled[["dispersion"]])
   }

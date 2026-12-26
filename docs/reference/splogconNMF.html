@@ -13,7 +13,7 @@ and shark-fin peaks while retaining all original outcome channels."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,7 +89,9 @@ and shark-fin peaks while retaining all original outcome channels.</p>
 <span>  ncores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ic <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'splogconNMF'</span></span>
@@ -111,13 +113,13 @@ and shark-fin peaks while retaining all original outcome channels.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'splogconNMF'</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'splogconNMF'</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">EBIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="model_criteria.html">EBIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'splogconNMF'</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">MBIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="model_criteria.html">MBIC</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'splogconNMF'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -153,15 +155,15 @@ and shark-fin peaks while retaining all original outcome channels.</p>
 
 <dt id="arg-x">X<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>Nonnegative scans-by-candidates matrix, typically shifted copies of
-a point-spread function from <code><a href="convMatrix.html">convMatrix()</a></code> or <code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code>. Columns
+a point-spread function from <code><a href="convMatrix.html">convMatrix()</a></code> or <code><a href="blindDeco.html">blindDeco()</a></code>. Columns
 must have contiguous log-concave positive support. Dense and sparse inputs
 are accepted and stored sparsely; columns are normalized to unit sum.</p></dd>
 
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
 <dd><p>Identity-link noise family: <code>gaussian</code>, <code>poisson</code>,
-<code>quasipoisson</code>, <code><a href="https://rdrr.io/pkg/mgcv/man/negbin.html" class="external-link">mgcv::nb</a></code>, <code>Gamma</code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">nb1()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaScale()</a></code> or
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaCensored()</a></code>. The corresponding names, including <code>"nb"</code>, <code>"nb1"</code>
+<code>quasipoisson</code>, <code><a href="https://rdrr.io/pkg/mgcv/man/negbin.html" class="external-link">mgcv::nb</a></code>, <code>Gamma</code>, <code><a href="signal_families.html">nb1()</a></code>, <code><a href="signal_families.html">gammaScale()</a></code> or
+<code><a href="signal_families.html">gammaCensored()</a></code>. The corresponding names, including <code>"nb"</code>, <code>"nb1"</code>
 and <code>"Gamma_scale"</code>, are also accepted. Count likelihoods require integer
 counts; quasipoisson accepts nonnegative intensities. Gaussian observations
 may be negative; their fitted latent signals remain nonnegative.</p></dd>
@@ -182,7 +184,7 @@ a nonnegative numeric compound penalty. See Details for its scale.</p></dd>
 <dd><p>Known common Gaussian variance, quasipoisson scale,
 Gamma dispersion, NB1 variance-to-mean ratio or common Gamma scale.
 <code>NULL</code> estimates a pooled value from temporal differences and freezes it.
-Parameters supplied in a <a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">signal_families</a> object are used when this
+Parameters supplied in a <a href="signal_families.html">signal_families</a> object are used when this
 argument is omitted. Poisson and NB2 use unit dispersion.</p></dd>
 
 
@@ -252,13 +254,17 @@ The entire support of every updated component is included in the local
 fit, with the remaining components and background held in an offset.
 <code>original_cleanup=TRUE</code> enables a final original-channel deletion, local
 fusion and residual-discovery pass. Set it to <code>FALSE</code> to skip that pass.
-<code>initial_solver</code> supplies named <code><a href="https://tomwenseleers.github.io/L0glm/reference/controlSolverGen.html" class="external-link">L0glm::controlSolverGen()</a></code> arguments for
-the initial component-selection fit, including <code>solver</code>, <code>method</code>,
-<code>precond</code>, <code>tol</code>, <code>maxit</code> and <code>max.memory</code> (GiB). For example,
+<code>initial_solver</code> supplies named linear-solver arguments for
+the initial component-selection fit, including <code>solver</code> (<code>"eigen"</code> or
+<code>"autoSelect"</code>), <code>method</code> (<code>1L</code> for banded sparse Cholesky, <code>3L</code> for
+matrix-free diagonally preconditioned conjugate gradients), <code>precond</code>,
+<code>tol</code>, <code>maxit</code> and <code>max.memory</code> (GiB). For example,
 <code>list(initial_solver=list(solver="eigen", method=3L, precond=1L))</code>
-requests Eigen conjugate gradients with diagonal preconditioning.
-The default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-workspace budget, <code>initial_fallback=TRUE</code> retries with diagonally
+requests Eigen conjugate gradients with diagonal preconditioning, while
+<code>list(initial_solver=list(solver="autoSelect"))</code> delegates initialization
+to <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>.
+The default is native banded Eigen Cholesky. If that fit exceeds the
+Gram/factor workspace budget, <code>initial_fallback=TRUE</code> retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory
 limit, data, weights, background, penalty and component-selection settings.
 Other errors and failures of explicitly selected iterative solvers propagate.
@@ -278,6 +284,18 @@ and preclustering; nonnegative spectral entries can reopen during refitting.</p>
 <dd><p>Print stage timings, objective changes and compound counts.</p></dd>
 
 
+<dt id="arg-ic">ic<a class="anchor" aria-label="anchor" href="#arg-ic"></a></dt>
+<dd><p>Optional unified information criterion (<code>"prediction"</code> for minimax
+predictive risk, <code>"support"</code> for FWER-calibrated support recovery at level
+<code>alpha</code>, or <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, <code>"aic"</code>). Overrides
+<code>lambda</code> when supplied.</p></dd>
+
+
+<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
+<dd><p>Nominal FWER level in <code>(0, 1)</code> used when <code>ic = "support"</code> or
+<code>lambda = "support"</code> (default <code>0.05</code>).</p></dd>
+
+
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
 <dd><p>Complexity multiplier for <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC()</a></code>.</p></dd>
 
@@ -292,7 +310,7 @@ offsets and weights, <code>objective</code>, <code>loglik</code>, stage ledger <
 <code>contained_fusion</code> and <code>profile_starts</code> diagnostics, controls and
 timings <code>seconds</code>.
 <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns spectra and <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> the full mean matrix. <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code>,
-<code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">EBIC()</a></code> and <code><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">MBIC()</a></code> score the returned model.
+<code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>, <code><a href="model_criteria.html">GIC()</a></code>, <code><a href="model_criteria.html">EBIC()</a></code> and <code><a href="model_criteria.html">MBIC()</a></code> score the returned model.
 Columns of <code>H</code> and the matching rows of <code>S</code> are ordered by increasing apex
 scan, also returned in <code>apex_scan</code>. Their labels identify the same compounds.</p>
     </div>
@@ -328,7 +346,8 @@ This is a compound-count model-selection convention. The IC methods use
 \(mK\) plus the number of estimated shared noise parameters as their
 complexity count; it is distinct from counting every free profile ordinate.</p>
 <p><strong>Initialization and local updates.</strong> A variance-matched grouped Poisson
-working fit supplies candidate components, using <code><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit()</a></code> with criterion-checked support
+working fit supplies candidate components, using native banded adaptive-ridge
+IRLS (or <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when requested) with criterion-checked support
 refitting and compulsory background columns. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
 coefficient or profile ordinate, the conditional mean is
@@ -428,7 +447,7 @@ each accepted move. Component indices refer to the factors entering this pass.</
 \(\phi\mu\); NB2 variance is \(\mu+\mu^2/\theta\); standard Gamma
 variance is \(\phi\mu^2\). NB1 has variance \(\phi\mu\), while
 common-scale Gamma has shape \(\mu/b\) and scale \(b\), hence variance
-\(b\mu\). Their exact scores and densities are given in <a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">signal_families</a>.
+\(b\mu\). Their exact scores and densities are given in <a href="signal_families.html">signal_families</a>.
 A censored Gamma zero contributes a log CDF at the detection limit, and a
 positive observation contributes its log density. For quasipoisson,
 \(\ell_Q=\{y\log\mu-\mu-\log\Gamma(y+1)\}/\phi\); <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik()</a></code> marks
@@ -441,14 +460,15 @@ $$U_\theta=\sum_{ij}w_{ij}\left\{\psi(y_{ij}+\theta)-\psi(\theta)
 -\frac{y_{ij}+\theta}{\theta+\mu_{ij}}\right\}.$$
 Bounded Newton proposals in \(\log\theta\) are backtracked against the
 pooled likelihood. One common shape is retained across original channels.</p>
-<p><strong>Temporal calibration and aggregation.</strong> <code><a href="https://tomwenseleers.github.io/L0glm/reference/temporalDispersion.html" class="external-link">temporalDispersion()</a></code> uses
+<p><strong>Temporal calibration and aggregation.</strong> <code><a href="temporalDispersion.html">temporalDispersion()</a></code> uses
 fourth and eighth differences in quieter parts of a smoothed pilot signal.
 This estimates the marginal noise scale; an optional lag-one working
 correction multiplies the rank penalty by
 \(\kappa=1+2\widehat\rho_1\). It leaves the fitted variance parameter on
 its marginal scale. This local covariance approximation is recorded in
 <code>spec</code>; use <code>correlation="none"</code> for independent simulated data.</p>
-<p>Preclustering uses <code><a href="https://tomwenseleers.github.io/L0glm/reference/glmCluster.html" class="external-link">glmCluster()</a></code> with <code>size_fac=colSums(pmax(y,0))</code>,
+<p>Preclustering uses <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code> with <code>margin = 2L</code>,
+<code>engine = "agglomerative"</code>, and <code>offset = "size"</code>,
 removing differences in total ion intensity when comparing channel shapes.
 Poisson and common-parameter NB1 latent signals add exactly; independent
 common-scale Gamma latent signals also add. Standard NB2 and Gamma use
@@ -495,12 +515,12 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/glmCluster.html" class="external-link">glmCluster()</a></code></p></div>
+    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="blindDeco.html">blindDeco()</a></code>, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>, <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">300L</span></span></span>
 <span class="r-in"><span><span class="va">psf</span> <span class="op">&lt;-</span> <span class="fu"><a href="convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">21L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -516,12 +536,12 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span>  precluster <span class="op">=</span> <span class="fl">4L</span>, correlation <span class="op">=</span> <span class="st">"none"</span>, ncores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Sparse log-concave NMF (poisson)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.27 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.13 s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dispersion = 1; theta = 1; lag-one correlation = 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> GIC = 15438.9384</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> GIC = 15440.6562</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> compounds       GIC   seconds </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15438.94      0.27 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15440.66      0.13 </span>
 <span class="r-in"><span><span class="co"># Broad profiles with nearly identical shapes can share complementary ion sets.</span></span></span>
 <span class="r-in"><span><span class="co"># A conservative fusion pass runs on all original channels after preclustering.</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">contained_fusion</span></span></span>
@@ -556,8 +576,8 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span><span class="va">Yq</span> <span class="op">&lt;-</span> <span class="fl">5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mu</span><span class="op">)</span>, <span class="va">mu</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span>, <span class="va">n</span>, <span class="fl">8</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fitq</span> <span class="op">&lt;-</span> <span class="fu">splogconNMF</span><span class="op">(</span><span class="va">X</span>, <span class="va">Yq</span>, background <span class="op">=</span> <span class="va">B</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  precluster <span class="op">=</span> <span class="fl">4L</span>, correlation <span class="op">=</span> <span class="st">"none"</span>, ncores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fitq</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9845.822</span>
+<span class="r-in"><span><span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fitq</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 9845.808</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Other identity-link choices include gaussian(), mgcv::nb(), Gamma(),</span></span></span>
 <span class="r-in"><span><span class="co"># nb1(dispersion=5, link="identity"), and</span></span></span>
@@ -577,7 +597,7 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span>  correlation <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">8L</span>,</span></span>
 <span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed <span class="op">=</span> <span class="cn">FALSE</span>, fusion_passes <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">f1</span><span class="op">$</span><span class="va">rank</span> <span class="op">==</span> <span class="fl">6L</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">f1</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">f1</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">f1</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">f1</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">f1</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">f1</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">f1</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  xlab <span class="op">=</span> <span class="st">"Retention time (min)"</span>, ylab <span class="op">=</span> <span class="st">"Unit-area elution profile"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
@@ -595,8 +615,8 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster <span class="op">=</span> <span class="fl">32L</span>,</span></span>
 <span class="r-in"><span>  correlation <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">8L</span>,</span></span>
 <span class="r-in"><span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed <span class="op">=</span> <span class="cn">TRUE</span>, fusion_passes <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">f2</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">f2</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">f2</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/plotMat.html" class="external-link">plotMat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">f2</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"Retention time (min)"</span>, ylab <span class="op">=</span> <span class="st">"Mass (m/z)"</span>,</span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">f2</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">f2</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">f2</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="plotMat.html">plotMat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">f2</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"Retention time (min)"</span>, ylab <span class="op">=</span> <span class="st">"Mass (m/z)"</span>,</span></span>
 <span class="r-in"><span>  main <span class="op">=</span> <span class="st">"Fitted GC/MS chromatogram"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># gcmsDeco() adds CDF input, MSP/Excel export, and traces/heatmaps/profile plots.</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>

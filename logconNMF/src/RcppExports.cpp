@@ -11,56 +11,27 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// nuisance_poisson_cpp
-SEXP nuisance_poisson_cpp(SEXP B, SEXP Y, SEXP Signal, SEXP Prior, SEXP Start, int maxit, double tol, int nthreads);
-RcppExport SEXP _logconNMF_nuisance_poisson_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP PriorSEXP, SEXP StartSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP nthreadsSEXP) {
+// slcn_banded_init_cpp
+Rcpp::List slcn_banded_init_cpp(const Eigen::Map<Eigen::SparseMatrix<double>>& X_in, const Eigen::Map<Eigen::MatrixXd>& Y, const Eigen::Map<Eigen::MatrixXd>& W, const Eigen::Map<Eigen::MatrixXd>& O, const Rcpp::IntegerVector& always_idx, double lambda, int group_maxit, int maxit, bool relaxed, bool use_cg, double thresh, double tol, int nthreads, Rcpp::Nullable<Rcpp::NumericMatrix> start_in);
+RcppExport SEXP _logconNMF_slcn_banded_init_cpp(SEXP X_inSEXP, SEXP YSEXP, SEXP WSEXP, SEXP OSEXP, SEXP always_idxSEXP, SEXP lambdaSEXP, SEXP group_maxitSEXP, SEXP maxitSEXP, SEXP relaxedSEXP, SEXP use_cgSEXP, SEXP threshSEXP, SEXP tolSEXP, SEXP nthreadsSEXP, SEXP start_inSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< SEXP >::type B(BSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Y(YSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Signal(SignalSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Prior(PriorSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Start(StartSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::SparseMatrix<double>>& >::type X_in(X_inSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type W(WSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type O(OSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector& >::type always_idx(always_idxSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda(lambdaSEXP);
+    Rcpp::traits::input_parameter< int >::type group_maxit(group_maxitSEXP);
     Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< bool >::type relaxed(relaxedSEXP);
+    Rcpp::traits::input_parameter< bool >::type use_cg(use_cgSEXP);
+    Rcpp::traits::input_parameter< double >::type thresh(threshSEXP);
     Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
     Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(nuisance_poisson_cpp(B, Y, Signal, Prior, Start, maxit, tol, nthreads));
-    return rcpp_result_gen;
-END_RCPP
-}
-// nuisance_poisson_checked_cpp
-SEXP nuisance_poisson_checked_cpp(SEXP B, SEXP Y, SEXP Signal, SEXP Prior, SEXP Start, int maxit, double tol, int nthreads);
-RcppExport SEXP _logconNMF_nuisance_poisson_checked_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP PriorSEXP, SEXP StartSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP nthreadsSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< SEXP >::type B(BSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Y(YSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Signal(SignalSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Prior(PriorSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Start(StartSEXP);
-    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
-    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
-    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(nuisance_poisson_checked_cpp(B, Y, Signal, Prior, Start, maxit, tol, nthreads));
-    return rcpp_result_gen;
-END_RCPP
-}
-// nuisance_gaussian_cpp
-SEXP nuisance_gaussian_cpp(SEXP B, SEXP Y, SEXP Signal, SEXP Prior, SEXP Start, SEXP constrained, int nthreads);
-RcppExport SEXP _logconNMF_nuisance_gaussian_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP PriorSEXP, SEXP StartSEXP, SEXP constrainedSEXP, SEXP nthreadsSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< SEXP >::type B(BSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Y(YSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Signal(SignalSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Prior(PriorSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type Start(StartSEXP);
-    Rcpp::traits::input_parameter< SEXP >::type constrained(constrainedSEXP);
-    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(nuisance_gaussian_cpp(B, Y, Signal, Prior, Start, constrained, nthreads));
+    Rcpp::traits::input_parameter< Rcpp::Nullable<Rcpp::NumericMatrix> >::type start_in(start_inSEXP);
+    rcpp_result_gen = Rcpp::wrap(slcn_banded_init_cpp(X_in, Y, W, O, always_idx, lambda, group_maxit, maxit, relaxed, use_cg, thresh, tol, nthreads, start_in));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -722,6 +693,59 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// nuisance_poisson_cpp
+Rcpp::List nuisance_poisson_cpp(const Eigen::Map<Eigen::MatrixXd>& B, const Eigen::Map<Eigen::MatrixXd>& Y, const Eigen::Map<Eigen::MatrixXd>& Signal, const Eigen::Map<Eigen::MatrixXd>& Prior, const Eigen::Map<Eigen::MatrixXd>& Start, int maxit, double tol, int nthreads);
+RcppExport SEXP _logconNMF_nuisance_poisson_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP PriorSEXP, SEXP StartSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type B(BSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Signal(SignalSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Prior(PriorSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Start(StartSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(nuisance_poisson_cpp(B, Y, Signal, Prior, Start, maxit, tol, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// nuisance_poisson_checked_cpp
+Rcpp::List nuisance_poisson_checked_cpp(const Eigen::Map<Eigen::MatrixXd>& B, const Eigen::Map<Eigen::MatrixXd>& Y, const Eigen::Map<Eigen::MatrixXd>& Signal, const Eigen::Map<Eigen::MatrixXd>& Prior, const Eigen::Map<Eigen::MatrixXd>& Start, int maxit, double tol, int nthreads);
+RcppExport SEXP _logconNMF_nuisance_poisson_checked_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP PriorSEXP, SEXP StartSEXP, SEXP maxitSEXP, SEXP tolSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type B(BSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Signal(SignalSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Prior(PriorSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Start(StartSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(nuisance_poisson_checked_cpp(B, Y, Signal, Prior, Start, maxit, tol, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// nuisance_gaussian_cpp
+Rcpp::List nuisance_gaussian_cpp(const Eigen::Map<Eigen::MatrixXd>& B, const Eigen::Map<Eigen::MatrixXd>& Y, const Eigen::Map<Eigen::MatrixXd>& Signal, const Eigen::Map<Eigen::MatrixXd>& W, const Eigen::Map<Eigen::MatrixXd>& Start, Rcpp::LogicalVector constrained, int nthreads);
+RcppExport SEXP _logconNMF_nuisance_gaussian_cpp(SEXP BSEXP, SEXP YSEXP, SEXP SignalSEXP, SEXP WSEXP, SEXP StartSEXP, SEXP constrainedSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type B(BSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Signal(SignalSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type W(WSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type Start(StartSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type constrained(constrainedSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(nuisance_gaussian_cpp(B, Y, Signal, W, Start, constrained, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // slcn_fit_profile
 Rcpp::NumericVector slcn_fit_profile(Rcpp::NumericMatrix y, Rcpp::IntegerVector channels, int first, Rcpp::NumericVector offset, Rcpp::NumericVector weights, Rcpp::NumericVector start, Rcpp::NumericVector spectrum, Rcpp::NumericVector time, Rcpp::NumericVector exposure, int family, Rcpp::NumericVector phi, Rcpp::NumericVector theta, double censor, int maxit, int nthreads, bool require_improvement);
 RcppExport SEXP _logconNMF_slcn_fit_profile(SEXP ySEXP, SEXP channelsSEXP, SEXP firstSEXP, SEXP offsetSEXP, SEXP weightsSEXP, SEXP startSEXP, SEXP spectrumSEXP, SEXP timeSEXP, SEXP exposureSEXP, SEXP familySEXP, SEXP phiSEXP, SEXP thetaSEXP, SEXP censorSEXP, SEXP maxitSEXP, SEXP nthreadsSEXP, SEXP require_improvementSEXP) {
@@ -826,6 +850,46 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< IntegerVector >::type channels(channelsSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type rows(rowsSEXP);
     rcpp_result_gen = Rcpp::wrap(slcn_read_block(path, n, channels, rows));
+    return rcpp_result_gen;
+END_RCPP
+}
+// logcon_scalar_terms_cpp
+NumericMatrix logcon_scalar_terms_cpp(NumericVector y, NumericVector mu, int family, double phi, double censor, bool deviance);
+RcppExport SEXP _logconNMF_logcon_scalar_terms_cpp(SEXP ySEXP, SEXP muSEXP, SEXP familySEXP, SEXP phiSEXP, SEXP censorSEXP, SEXP devianceSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type mu(muSEXP);
+    Rcpp::traits::input_parameter< int >::type family(familySEXP);
+    Rcpp::traits::input_parameter< double >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< double >::type censor(censorSEXP);
+    Rcpp::traits::input_parameter< bool >::type deviance(devianceSEXP);
+    rcpp_result_gen = Rcpp::wrap(logcon_scalar_terms_cpp(y, mu, family, phi, censor, deviance));
+    return rcpp_result_gen;
+END_RCPP
+}
+// slcn_kernel_fit_cpp
+NumericVector slcn_kernel_fit_cpp(const Eigen::Map<Eigen::MatrixXd>& X, const Eigen::Map<Eigen::VectorXd>& y, const Eigen::Map<Eigen::VectorXd>& offset, const Eigen::Map<Eigen::VectorXd>& wt, const Eigen::Map<Eigen::VectorXd>& start, const Eigen::Map<Eigen::VectorXd>& prior_mean, const Eigen::Map<Eigen::VectorXd>& ridge_pen, bool has_prior, int family, double phi, double theta, double censor, int maxit, double tol);
+RcppExport SEXP _logconNMF_slcn_kernel_fit_cpp(SEXP XSEXP, SEXP ySEXP, SEXP offsetSEXP, SEXP wtSEXP, SEXP startSEXP, SEXP prior_meanSEXP, SEXP ridge_penSEXP, SEXP has_priorSEXP, SEXP familySEXP, SEXP phiSEXP, SEXP thetaSEXP, SEXP censorSEXP, SEXP maxitSEXP, SEXP tolSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type X(XSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type wt(wtSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type start(startSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type prior_mean(prior_meanSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::VectorXd>& >::type ridge_pen(ridge_penSEXP);
+    Rcpp::traits::input_parameter< bool >::type has_prior(has_priorSEXP);
+    Rcpp::traits::input_parameter< int >::type family(familySEXP);
+    Rcpp::traits::input_parameter< double >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< double >::type theta(thetaSEXP);
+    Rcpp::traits::input_parameter< double >::type censor(censorSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    rcpp_result_gen = Rcpp::wrap(slcn_kernel_fit_cpp(X, y, offset, wt, start, prior_mean, ridge_pen, has_prior, family, phi, theta, censor, maxit, tol));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1112,11 +1176,38 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// difference_scale_cpp
+Rcpp::List difference_scale_cpp(Rcpp::NumericMatrix residual, Rcpp::NumericMatrix variance, Rcpp::NumericMatrix level, Rcpp::LogicalMatrix eligible, Rcpp::NumericVector coefficient, double minimum_mean, int nthreads);
+RcppExport SEXP _logconNMF_difference_scale_cpp(SEXP residualSEXP, SEXP varianceSEXP, SEXP levelSEXP, SEXP eligibleSEXP, SEXP coefficientSEXP, SEXP minimum_meanSEXP, SEXP nthreadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type residual(residualSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type variance(varianceSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type level(levelSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalMatrix >::type eligible(eligibleSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type coefficient(coefficientSEXP);
+    Rcpp::traits::input_parameter< double >::type minimum_mean(minimum_meanSEXP);
+    Rcpp::traits::input_parameter< int >::type nthreads(nthreadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(difference_scale_cpp(residual, variance, level, eligible, coefficient, minimum_mean, nthreads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// logcon_threads_cpp
+Rcpp::List logcon_threads_cpp(int blas, int openmp);
+RcppExport SEXP _logconNMF_logcon_threads_cpp(SEXP blasSEXP, SEXP openmpSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type blas(blasSEXP);
+    Rcpp::traits::input_parameter< int >::type openmp(openmpSEXP);
+    rcpp_result_gen = Rcpp::wrap(logcon_threads_cpp(blas, openmp));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_logconNMF_nuisance_poisson_cpp", (DL_FUNC) &_logconNMF_nuisance_poisson_cpp, 8},
-    {"_logconNMF_nuisance_poisson_checked_cpp", (DL_FUNC) &_logconNMF_nuisance_poisson_checked_cpp, 8},
-    {"_logconNMF_nuisance_gaussian_cpp", (DL_FUNC) &_logconNMF_nuisance_gaussian_cpp, 7},
+    {"_logconNMF_slcn_banded_init_cpp", (DL_FUNC) &_logconNMF_slcn_banded_init_cpp, 14},
     {"_logconNMF_cc_log_shape", (DL_FUNC) &_logconNMF_cc_log_shape, 2},
     {"_logconNMF_cc_matrix_faces", (DL_FUNC) &_logconNMF_cc_matrix_faces, 3},
     {"_logconNMF_cc_local_profile", (DL_FUNC) &_logconNMF_cc_local_profile, 8},
@@ -1166,12 +1257,17 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_interval_region", (DL_FUNC) &_logconNMF_interval_region, 2},
     {"_logconNMF_impossible_one_component", (DL_FUNC) &_logconNMF_impossible_one_component, 3},
     {"_logconNMF_slcn_log_profile", (DL_FUNC) &_logconNMF_slcn_log_profile, 19},
+    {"_logconNMF_nuisance_poisson_cpp", (DL_FUNC) &_logconNMF_nuisance_poisson_cpp, 8},
+    {"_logconNMF_nuisance_poisson_checked_cpp", (DL_FUNC) &_logconNMF_nuisance_poisson_checked_cpp, 8},
+    {"_logconNMF_nuisance_gaussian_cpp", (DL_FUNC) &_logconNMF_nuisance_gaussian_cpp, 7},
     {"_logconNMF_slcn_fit_profile", (DL_FUNC) &_logconNMF_slcn_fit_profile, 16},
     {"_logconNMF_logconc_quadratic_cpp", (DL_FUNC) &_logconNMF_logconc_quadratic_cpp, 5},
     {"_logconNMF_logconc_profile_cpp", (DL_FUNC) &_logconNMF_logconc_profile_cpp, 14},
     {"_logconNMF_slcn_profile_landmarks", (DL_FUNC) &_logconNMF_slcn_profile_landmarks, 2},
     {"_logconNMF_slcn_anchor_matches", (DL_FUNC) &_logconNMF_slcn_anchor_matches, 6},
     {"_logconNMF_slcn_read_block", (DL_FUNC) &_logconNMF_slcn_read_block, 4},
+    {"_logconNMF_logcon_scalar_terms_cpp", (DL_FUNC) &_logconNMF_logcon_scalar_terms_cpp, 6},
+    {"_logconNMF_slcn_kernel_fit_cpp", (DL_FUNC) &_logconNMF_slcn_kernel_fit_cpp, 14},
     {"_logconNMF_slcn_pooled_terms", (DL_FUNC) &_logconNMF_slcn_pooled_terms, 9},
     {"_logconNMF_slcn_pooled_spectra", (DL_FUNC) &_logconNMF_slcn_pooled_spectra, 11},
     {"_logconNMF_slcn_state", (DL_FUNC) &_logconNMF_slcn_state, 2},
@@ -1189,6 +1285,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_slcn_project_design_cpp", (DL_FUNC) &_logconNMF_slcn_project_design_cpp, 3},
     {"_logconNMF_spolo_connected_cpp", (DL_FUNC) &_logconNMF_spolo_connected_cpp, 7},
     {"_logconNMF_spolo_extract_cpp", (DL_FUNC) &_logconNMF_spolo_extract_cpp, 6},
+    {"_logconNMF_difference_scale_cpp", (DL_FUNC) &_logconNMF_difference_scale_cpp, 7},
+    {"_logconNMF_logcon_threads_cpp", (DL_FUNC) &_logconNMF_logcon_threads_cpp, 2},
     {NULL, NULL, 0}
 };
 

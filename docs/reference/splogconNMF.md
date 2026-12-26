@@ -35,7 +35,9 @@ splogconNMF(
   ncores = NULL,
   control = list(),
   start = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  ic = NULL,
+  alpha = 0.05
 )
 
 # S3 method for class 'splogconNMF'
@@ -101,7 +103,7 @@ print(x, ...)
   point-spread function from
   [`convMatrix()`](https://tomwenseleers.github.io/logconNMF/reference/convMatrix.md)
   or
-  [`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md).
+  [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md).
   Columns must have contiguous log-concave positive support. Dense and
   sparse inputs are accepted and stored sparsely; columns are normalized
   to unit sum.
@@ -110,10 +112,10 @@ print(x, ...)
 
   Identity-link noise family: `gaussian`, `poisson`, `quasipoisson`,
   [`mgcv::nb`](https://rdrr.io/pkg/mgcv/man/negbin.html), `Gamma`,
-  [`nb1()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html),
-  [`gammaScale()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   or
-  [`gammaCensored()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
   The corresponding names, including `"nb"`, `"nb1"` and
   `"Gamma_scale"`, are also accepted. Count likelihoods require integer
   counts; quasipoisson accepts nonnegative intensities. Gaussian
@@ -137,7 +139,7 @@ print(x, ...)
   NB1 variance-to-mean ratio or common Gamma scale. `NULL` estimates a
   pooled value from temporal differences and freezes it. Parameters
   supplied in a
-  [signal_families](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [signal_families](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   object are used when this argument is omitted. Poisson and NB2 use
   unit dispersion.
 
@@ -214,19 +216,23 @@ print(x, ...)
   background held in an offset. `original_cleanup=TRUE` enables a final
   original-channel deletion, local fusion and residual-discovery pass.
   Set it to `FALSE` to skip that pass. `initial_solver` supplies named
-  [`L0glm::controlSolverGen()`](https://tomwenseleers.github.io/L0glm/reference/controlSolverGen.html)
-  arguments for the initial component-selection fit, including `solver`,
-  `method`, `precond`, `tol`, `maxit` and `max.memory` (GiB). For
-  example,
+  linear-solver arguments for the initial component-selection fit,
+  including `solver` (`"eigen"` or `"autoSelect"`), `method` (`1L` for
+  banded sparse Cholesky, `3L` for matrix-free diagonally preconditioned
+  conjugate gradients), `precond`, `tol`, `maxit` and `max.memory`
+  (GiB). For example,
   `list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
-  requests Eigen conjugate gradients with diagonal preconditioning. The
-  default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-  workspace budget, `initial_fallback=TRUE` retries with diagonally
-  preconditioned CG and reports the switch. The retry retains the memory
-  limit, data, weights, background, penalty and component-selection
-  settings. Other errors and failures of explicitly selected iterative
-  solvers propagate. Set `initial_fallback=FALSE` to require the
-  requested solver.
+  requests Eigen conjugate gradients with diagonal preconditioning,
+  while `list(initial_solver=list(solver="autoSelect"))` delegates
+  initialization to
+  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+  The default is native banded Eigen Cholesky. If that fit exceeds the
+  Gram/factor workspace budget, `initial_fallback=TRUE` retries with
+  diagonally preconditioned CG and reports the switch. The retry retains
+  the memory limit, data, weights, background, penalty and
+  component-selection settings. Other errors and failures of explicitly
+  selected iterative solvers propagate. Set `initial_fallback=FALSE` to
+  require the requested solver.
 
 - start:
 
@@ -241,6 +247,18 @@ print(x, ...)
 - verbose:
 
   Print stage timings, objective changes and compound counts.
+
+- ic:
+
+  Optional unified information criterion (`"prediction"` for minimax
+  predictive risk, `"support"` for FWER-calibrated support recovery at
+  level `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`).
+  Overrides `lambda` when supplied.
+
+- alpha:
+
+  Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+  `lambda = "support"` (default `0.05`).
 
 - k:
 
@@ -261,10 +279,10 @@ diagnostics, controls and timings `seconds`.
 matrix. [`logLik()`](https://rdrr.io/r/stats/logLik.html),
 [`AIC()`](https://rdrr.io/r/stats/AIC.html),
 [`BIC()`](https://rdrr.io/r/stats/AIC.html),
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html),
-[`EBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md),
+[`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 and
-[`MBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 score the returned model. Columns of `H` and the matching rows of `S`
 are ordered by increasing apex scan, also returned in `apex_scan`. Their
 labels identify the same compounds.
@@ -307,26 +325,27 @@ estimated shared noise parameters as their complexity count; it is
 distinct from counting every free profile ordinate.
 
 **Initialization and local updates.** A variance-matched grouped Poisson
-working fit supplies candidate components, using
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html)
-with criterion-checked support refitting and compulsory background
-columns. The subsequent updates use the specified family's exact score
-and likelihood. For a spectral coefficient or profile ordinate, the
-conditional mean is \\\mu_i=r_i+x_i b\\, with the other components fixed
-in \\r_i\\. If \\g_i\\ and \\I_i\>0\\ are the negative log-likelihood
-score and a positive working curvature, a nonnegative quadratic proposal
-is \$\$b^+=\max\left\\0,b-\frac{\sum_i w_i x_i g_i} {\sum_i w_i x_i^2
-I_i}\right\\.\$\$ Backtracking checks the actual loss, with an explicit
-zero-boundary check. Poisson and quasipoisson use a specialized
-bracketed scalar likelihood solve. Background terms use small
-constrained quadratic solves, and all channels run independently through
-OpenMP. Initial local profile proposals can use an adaptive ridge tether
-centred on the current profile. Fine refinement instead uses constrained
-Fisher scoring in log-profile coordinates, starting from the current
-profile and spectrum. It enforces hard log concavity within the
-quadratic update and checks the original-scale loss by backtracking.
-This refinement adds no penalty toward zero or toward the initial PSF; a
-small diagonal stabilizes the quadratic solve.
+working fit supplies candidate components, using native banded
+adaptive-ridge IRLS (or
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+when requested) with criterion-checked support refitting and compulsory
+background columns. The subsequent updates use the specified family's
+exact score and likelihood. For a spectral coefficient or profile
+ordinate, the conditional mean is \\\mu_i=r_i+x_i b\\, with the other
+components fixed in \\r_i\\. If \\g_i\\ and \\I_i\>0\\ are the negative
+log-likelihood score and a positive working curvature, a nonnegative
+quadratic proposal is \$\$b^+=\max\left\\0,b-\frac{\sum_i w_i x_i g_i}
+{\sum_i w_i x_i^2 I_i}\right\\.\$\$ Backtracking checks the actual loss,
+with an explicit zero-boundary check. Poisson and quasipoisson use a
+specialized bracketed scalar likelihood solve. Background terms use
+small constrained quadratic solves, and all channels run independently
+through OpenMP. Initial local profile proposals can use an adaptive
+ridge tether centred on the current profile. Fine refinement instead
+uses constrained Fisher scoring in log-profile coordinates, starting
+from the current profile and spectrum. It enforces hard log concavity
+within the quadratic update and checks the original-scale loss by
+backtracking. This refinement adds no penalty toward zero or toward the
+initial PSF; a small diagonal stabilizes the quadratic solve.
 
 Spectral clustering proposes fusions without fitting a model. It
 compares normalized spectra through Jensen–Shannon information loss and
@@ -420,7 +439,7 @@ is \\\phi\mu\\; NB2 variance is \\\mu+\mu^2/\theta\\; standard Gamma
 variance is \\\phi\mu^2\\. NB1 has variance \\\phi\mu\\, while
 common-scale Gamma has shape \\\mu/b\\ and scale \\b\\, hence variance
 \\b\mu\\. Their exact scores and densities are given in
-[signal_families](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+[signal_families](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
 A censored Gamma zero contributes a log CDF at the detection limit, and
 a positive observation contributes its log density. For quasipoisson,
 \\\ell_Q=\\y\log\mu-\mu-\log\Gamma(y+1)\\/\phi\\;
@@ -437,7 +456,7 @@ proposals in \\\log\theta\\ are backtracked against the pooled
 likelihood. One common shape is retained across original channels.
 
 **Temporal calibration and aggregation.**
-[`temporalDispersion()`](https://tomwenseleers.github.io/L0glm/reference/temporalDispersion.html)
+[`temporalDispersion()`](https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.md)
 uses fourth and eighth differences in quieter parts of a smoothed pilot
 signal. This estimates the marginal noise scale; an optional lag-one
 working correction multiplies the rank penalty by
@@ -446,19 +465,20 @@ its marginal scale. This local covariance approximation is recorded in
 `spec`; use `correlation="none"` for independent simulated data.
 
 Preclustering uses
-[`glmCluster()`](https://tomwenseleers.github.io/L0glm/reference/glmCluster.html)
-with `size_fac=colSums(pmax(y,0))`, removing differences in total ion
-intensity when comparing channel shapes. Poisson and common-parameter
-NB1 latent signals add exactly; independent common-scale Gamma latent
-signals also add. Standard NB2 and Gamma use moment-matched aggregate
-parameters. Censored Gamma sums and differing channel weights give
-working approximations in the reduced space. The returned model always
-contains all original channels, their offsets and their original-channel
-likelihood. The compound penalty uses the original channel count
-throughout aggregation. Selection and initial fusion run in the reduced
-space. Lifting the spectra to the original channels is followed by a
-spectral/background refit and local shape refinement, with no repetition
-of the reduced-space search. Worked full-channel fits to
+[`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html)
+with `margin = 2L`, `engine = "agglomerative"`, and `offset = "size"`,
+removing differences in total ion intensity when comparing channel
+shapes. Poisson and common-parameter NB1 latent signals add exactly;
+independent common-scale Gamma latent signals also add. Standard NB2 and
+Gamma use moment-matched aggregate parameters. Censored Gamma sums and
+differing channel weights give working approximations in the reduced
+space. The returned model always contains all original channels, their
+offsets and their original-channel likelihood. The compound penalty uses
+the original channel count throughout aggregation. Selection and initial
+fusion run in the reduced space. Lifting the spectra to the original
+channels is followed by a spectral/background refit and local shape
+refinement, with no repetition of the reduced-space search. Worked
+full-channel fits to
 [gcmsData1](https://tomwenseleers.github.io/logconNMF/reference/gcmsData1.md)
 and
 [gcmsData2](https://tomwenseleers.github.io/logconNMF/reference/gcmsData2.md),
@@ -506,14 +526,14 @@ Electronic Journal of Statistics 17(2), 3762–3810.
 ## See also
 
 [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html),
-[`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md),
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html),
-[`glmCluster()`](https://tomwenseleers.github.io/L0glm/reference/glmCluster.html)
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md),
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html),
+[`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html)
 
 ## Examples
 
 ``` r
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 300L
 psf <- convKernel("gaussian", 21L, list(sigma = 2))
@@ -529,12 +549,12 @@ fit <- splogconNMF(X, Y, background = B, family = poisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 fit
 #> Sparse log-concave NMF (poisson)
-#> 5 compounds; 8 channels; 0.27 s
+#> 5 compounds; 8 channels; 0.13 s
 #> dispersion = 1; theta = 1; lag-one correlation = 0
-#> GIC = 15438.9384
+#> GIC = 15440.6562
 c(compounds = fit$rank, GIC = GIC(fit), seconds = fit$seconds[["total"]])
 #> compounds       GIC   seconds 
-#>      5.00  15438.94      0.27
+#>      5.00  15440.66      0.13 
 # Broad profiles with nearly identical shapes can share complementary ion sets.
 # A conservative fusion pass runs on all original channels after preclustering.
 fit$contained_fusion
@@ -570,7 +590,7 @@ Yq <- 5 * matrix(rpois(length(mu), mu / 5), n, 8)
 fitq <- splogconNMF(X, Yq, background = B, family = quasipoisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 GIC(fitq)
-#> [1] 9845.822
+#> [1] 9845.808
 
 # Other identity-link choices include gaussian(), mgcv::nb(), Gamma(),
 # nb1(dispersion=5, link="identity"), and

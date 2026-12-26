@@ -115,20 +115,27 @@ Each nonzero profile is positive on a single interval. Within it, the slope of
 its logarithm can only decrease or stay constant. This allows different
 rise and decay rates, including sharp asymmetric peaks. A signal with
 several separate bursts needs several components. The [noise model](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#noise-models)
-can be Gaussian, Poisson, quasi-Poisson, negative binomial or Gamma.
+can be Gaussian, Poisson, quasi-Poisson, negative binomial (NB2 or NB1),
+Gamma (standard/censored or common-scale), or inverse Gaussian.
 
 ### How the fit selects the rank
 
 1. **Select candidates jointly across channels** by fitting shifted copies
    of an [estimated or supplied response](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html) with
-   grouped L₀ regression in [L0glm](https://tomwenseleers.github.io/L0glm/).
+   native banded grouped L₀ adaptive-ridge screening (or
+   [autoSelect](https://tomwenseleers.github.io/autoSelect/) via
+   `sparseDeco()` / `blindDeco()`), optionally accelerated by
+   [autoCluster](https://tomwenseleers.github.io/autoCluster/) channel
+   preclustering.
 2. **Match candidates across samples** and alternate updates of the shared
    loadings and individual log-concave profiles. Local updates and disk-backed
    storage limit memory use.
 3. **Update the active set** by adding, dropping or merging components when
-   the generalised information criterion (GIC) decreases on the original
-   channels. The batch benchmarks enabled the optional [local search](reference/logconNMF.html)
-   with `control = list(penalty_search = TRUE)`.
+   the penalised deviance decreases on the original channels, supporting
+   unified `ic = "prediction"` (minimax predictive risk) and `ic = "support"`
+   (FWER-calibrated support recovery) alongside `"gic"`, `"bic"`, `"ebic"`,
+   `"mbic"`, and `"aic"`. The batch benchmarks enabled the optional
+   [local search](reference/logconNMF.html) with `control = list(penalty_search = TRUE)`.
 
 <details>
 <summary>The count objective and convergence over eight sweeps</summary>
@@ -239,49 +246,25 @@ tested on the same simulated chromatograms.
 
 ## Installation
 
-<details>
-<summary>Windows x64 with R 4.5 or 4.6 · No Rtools required</summary>
-
-Run this once in a fresh R session. R will select the binaries for your version.
-
-```r
-install.packages(
-  c("L0glm", "logconNMF"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
-            "https://tomwenseleers.github.io/logconNMF",
-            "https://cloud.r-project.org"),
-  type = "win.binary"
-)
-library(logconNMF)
-```
-
-In later sessions, just run `library(logconNMF)`.
-
-If you already have the dependencies, you can also download logconNMF 0.1.0.9018 for manual installation. Choose the ZIP that matches your R version.
-
-[R 4.5.x ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.5/logconNMF_0.1.0.9018.zip) · [R 4.6.x ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.6/logconNMF_0.1.0.9018.zip)
-
-</details>
-
-<details>
-<summary>Build from source on macOS, Linux or Windows</summary>
-
-Use this option on macOS or Linux with the R build tools installed, or to compile the development version on Windows. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/) (Rtools45 for R 4.5 and 4.6).
+Install `logconNMF` together with its companion `autoSelect` and `autoCluster`
+packages from GitHub (Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
 
 ```r
 install.packages("remotes")
 remotes::install_github(c(
-  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF"
 ))
+library(logconNMF)
 ```
 
-</details>
-
-For a known fixed response, [L0glm](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
-fits sparse convolution models. For data without single-peaked profiles,
-see [autoGMF](https://tomwenseleers.github.io/autoGMF/) for matrix
-factorisation, [autoGTF](https://tomwenseleers.github.io/autoGTF/)
+For general sparse best-subset selection and fixed-PSF deconvolution, see
+[autoSelect](https://tomwenseleers.github.io/autoSelect/). For exponential-family
+clustering and channel aggregation, see
+[autoCluster](https://tomwenseleers.github.io/autoCluster/). For data without
+single-peaked profiles, see [autoGMF](https://tomwenseleers.github.io/autoGMF/)
+for matrix factorisation, [autoGTF](https://tomwenseleers.github.io/autoGTF/)
 for tensors and [autoGRRR](https://tomwenseleers.github.io/autoGRRR/)
 for reduced-rank regression.
 
@@ -356,7 +339,7 @@ An article describing the method is in preparation.
 
 ## Acknowledgements
 
-OpenAI Codex, using GPT-6 Astra and GPT-6.1 Sol, was used to optimize and
-refactor code and help draft the documentation. The key ideas and methodological
-decisions are the authors' own, and the authors take full responsibility for the
-work presented here.
+Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were used
+to optimize and refactor code and help draft the documentation. The key ideas
+and methodological decisions are the authors' own, and the authors take full
+responsibility for the work presented here.

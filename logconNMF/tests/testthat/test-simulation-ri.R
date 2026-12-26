@@ -7,7 +7,7 @@ test_that("RI placement, drift and concentration-dependent leading edges are coh
     splinefun(sim$retentionMap$ri,sim$retentionMap$time,method="monoH.FC")(
       sim$samples[[1L]]$retentionIndex))
   e <- new.env()
-  data("simulatedSpectra",package="L0glm",envir=e)
+  data("simulatedSpectra",package="logconNMF",envir=e)
   expect_equal(sim$samples[[1L]]$retentionIndex,
     unname(attr(e$simulatedSpectra,"RI")[sim$compound_ids]))
   onsets <- vapply(sim$samples,function(s)s$onset,numeric(10))

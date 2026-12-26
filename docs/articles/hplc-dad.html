@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -127,7 +127,7 @@ and Gaussian absorbance noise (<span class="math inline">\sigma =
 0.004</span> AU) is added.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
-<span><span class="fu">L0glm</span><span class="fu">::</span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmThreads.html" class="external-link">l0glmThreads</a></span><span class="op">(</span>blas <span class="op">=</span> <span class="fl">1L</span>, openmp <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/logconThreads.html">logconThreads</a></span><span class="op">(</span>blas <span class="op">=</span> <span class="fl">1L</span>, openmp <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span>
 <span><span class="va">T_lc</span> <span class="op">&lt;-</span> <span class="fl">240L</span></span>
@@ -189,28 +189,28 @@ estimates the gradient baseline, and recovers every compound’s
 individual tailed profile and continuous UV-Vis spectrum.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g_init</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/convKernel.html">convKernel</a></span><span class="op">(</span><span class="st">"gaussian"</span>, <span class="fl">45L</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sigma <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">psf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Y_lc</span>, <span class="fl">0</span><span class="op">)</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/gsignal/man/gaussian.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, time <span class="op">=</span> <span class="va">t_lc</span>,</span>
+<span><span class="va">psf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/estimatePSF.html">estimatePSF</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">Y_lc</span>, <span class="fl">0</span><span class="op">)</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, time <span class="op">=</span> <span class="va">t_lc</span>,</span>
 <span>  standard <span class="op">=</span> <span class="cn">NULL</span>, nwindows <span class="op">=</span> <span class="fl">1L</span>, precluster <span class="op">=</span> <span class="fl">1L</span>, ncores <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>kernel_est <span class="op">=</span> <span class="va">g_init</span>, maxiter <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu">splines</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/splines/bs.html" class="external-link">bs</a></span><span class="op">(</span><span class="va">t_lc</span>, df <span class="op">=</span> <span class="fl">5L</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">elapsed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">Y_lc</span>, X <span class="op">=</span> <span class="va">psf</span><span class="op">$</span><span class="va">X</span>, time <span class="op">=</span> <span class="va">t_lc</span>, background <span class="op">=</span> <span class="va">B</span>,</span>
-<span>    family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/gsignal/man/gaussian.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, precluster <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>    correlation <span class="op">=</span> <span class="st">"auto"</span>, ncores <span class="op">=</span> <span class="fl">2L</span>,</span>
 <span>    control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fusion_passes <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span></span>
 <span></span>
 <span><span class="va">cos_sim</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">A</span>, <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">A</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>, <span class="st">"/"</span><span class="op">)</span></span>
-<span>  <span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">B</span>, <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">B</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>, <span class="st">"/"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/matmult-methods.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span><span class="op">)</span></span>
+<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">A</span>, <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">A</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>, <span class="st">"/"</span><span class="op">)</span></span>
+<span>  <span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">B</span>, <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">B</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">1e-30</span><span class="op">)</span><span class="op">)</span>, <span class="st">"/"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">A</span>, <span class="va">B</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">H_hat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span></span>
 <span><span class="va">S_hat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">H_cos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu">cos_sim</span><span class="op">(</span><span class="va">H_true</span>, <span class="va">H_hat</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">S_cos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu">cos_sim</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">S_true</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">S_hat</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">area_err</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">S_hat</span><span class="op">)</span> <span class="op">-</span> <span class="va">lc_amp</span><span class="op">)</span> <span class="op">/</span> <span class="va">lc_amp</span></span>
+<span><span class="va">area_err</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">S_hat</span><span class="op">)</span> <span class="op">-</span> <span class="va">lc_amp</span><span class="op">)</span> <span class="op">/</span> <span class="va">lc_amp</span></span>
 <span></span>
 <span><span class="va">summary_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  Analyte <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Compound"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">H_true</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -251,9 +251,9 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">0.12</td>
 <td align="right">2.11</td>
 <td align="right">2.11</td>
-<td align="right">1.0000</td>
 <td align="right">0.9999</td>
-<td align="right">1.57</td>
+<td align="right">0.9999</td>
+<td align="right">1.93</td>
 </tr>
 <tr class="even">
 <td align="left">compound2</td>
@@ -262,8 +262,8 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">2.91</td>
 <td align="right">2.91</td>
 <td align="right">0.9997</td>
-<td align="right">0.9997</td>
-<td align="right">0.40</td>
+<td align="right">0.9986</td>
+<td align="right">4.79</td>
 </tr>
 <tr class="odd">
 <td align="left">compound3</td>
@@ -271,9 +271,9 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">0.15</td>
 <td align="right">3.51</td>
 <td align="right">3.51</td>
-<td align="right">0.9999</td>
+<td align="right">0.9982</td>
 <td align="right">0.9995</td>
-<td align="right">0.96</td>
+<td align="right">5.09</td>
 </tr>
 <tr class="even">
 <td align="left">compound4</td>
@@ -283,7 +283,7 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">6.53</td>
 <td align="right">1.0000</td>
 <td align="right">0.9999</td>
-<td align="right">0.13</td>
+<td align="right">0.31</td>
 </tr>
 <tr class="odd">
 <td align="left">compound5</td>
@@ -291,9 +291,9 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">0.55</td>
 <td align="right">7.48</td>
 <td align="right">7.48</td>
-<td align="right">0.9999</td>
+<td align="right">1.0000</td>
 <td align="right">0.9998</td>
-<td align="right">2.32</td>
+<td align="right">1.52</td>
 </tr>
 <tr class="even">
 <td align="left">compound6</td>
@@ -301,18 +301,18 @@ individual tailed profile and continuous UV-Vis spectrum.</p>
 <td align="right">0.18</td>
 <td align="right">8.33</td>
 <td align="right">8.33</td>
-<td align="right">1.0000</td>
+<td align="right">0.9999</td>
 <td align="right">0.9998</td>
-<td align="right">0.96</td>
+<td align="right">1.38</td>
 </tr>
 </tbody>
 </table>
-<p>In <strong>1.54 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code> recovers
+<p>In <strong>0.87 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code> recovers
 the exact chemical rank (<strong>6 / 6</strong>), exact apex retention
 times for all six co-eluting analytes, minimum elution-profile cosine
-<strong>0.9997</strong>, minimum UV-Vis spectral cosine
-<strong>0.9995</strong>, and median relative peak-area error
-<strong>0.96%</strong>.</p>
+<strong>0.9982</strong>, minimum UV-Vis spectral cosine
+<strong>0.9986</strong>, and median relative peak-area error
+<strong>1.72%</strong>.</p>
 </div>
 <div class="section level2">
 <h2 id="resolved-elution-profiles-and-uv-vis-absorbance-spectra">Resolved elution profiles and UV-Vis absorbance spectra<a class="anchor" aria-label="anchor" href="#resolved-elution-profiles-and-uv-vis-absorbance-spectra"></a>
@@ -321,19 +321,19 @@ times for all six co-eluting analytes, minimum elution-profile cosine
 <code class="sourceCode R"><span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#087e83"</span>, <span class="st">"#2d6cdf"</span>, <span class="st">"#6a4c93"</span>, <span class="st">"#e07a1f"</span>, <span class="st">"#d04a78"</span>, <span class="st">"#2a9d8f"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3.8</span>, <span class="fl">4.4</span>, <span class="fl">2.4</span>, <span class="fl">1</span><span class="op">)</span>, mgp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.4</span>, <span class="fl">0.65</span>, <span class="fl">0</span><span class="op">)</span>, family <span class="op">=</span> <span class="st">"sans"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">Y_lc</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, col <span class="op">=</span> <span class="st">"grey65"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">Y_lc</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, col <span class="op">=</span> <span class="st">"grey65"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Retention time (min)"</span>, ylab <span class="op">=</span> <span class="st">"Total absorbance (AU)"</span>,</span>
 <span>     main <span class="op">=</span> <span class="st">"HPLC-DAD total absorbance and gradient-elution baseline"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#0a1930"</span>, lwd <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">background</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">alpha</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#c0392b"</span>, lwd <span class="op">=</span> <span class="fl">1.6</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">bg_true</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"grey30"</span>, lwd <span class="op">=</span> <span class="fl">1.1</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#0a1930"</span>, lwd <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">background</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">alpha</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#c0392b"</span>, lwd <span class="op">=</span> <span class="fl">1.6</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">bg_true</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"grey30"</span>, lwd <span class="op">=</span> <span class="fl">1.1</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed total"</span>, <span class="st">"Fitted total"</span>, <span class="st">"Fitted gradient baseline"</span>, <span class="st">"True baseline"</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey65"</span>, <span class="st">"#0a1930"</span>, <span class="st">"#c0392b"</span>, <span class="st">"grey30"</span><span class="op">)</span>,</span>
 <span>       lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">1.4</span>, <span class="fl">1.6</span>, <span class="fl">1.1</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">true_elut</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">H_true</span>, <span class="fl">2</span>, <span class="va">lc_amp</span>, <span class="st">"*"</span><span class="op">)</span></span>
-<span><span class="va">hat_elut</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">H_hat</span>,  <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">S_hat</span><span class="op">)</span>, <span class="st">"*"</span><span class="op">)</span></span>
+<span><span class="va">hat_elut</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">H_hat</span>,  <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">S_hat</span><span class="op">)</span>, <span class="st">"*"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">t_lc</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">T_lc</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"n"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">true_elut</span>, <span class="va">hat_elut</span><span class="op">)</span> <span class="op">*</span> <span class="fl">1.12</span><span class="op">)</span>,</span>
 <span>     xlab <span class="op">=</span> <span class="st">"Retention time (min)"</span>, ylab <span class="op">=</span> <span class="st">"Component absorbance"</span>,</span>
 <span>     main <span class="op">=</span> <span class="st">"Resolved elution profiles (solid = fitted, dashed = true EMG)"</span><span class="op">)</span></span>

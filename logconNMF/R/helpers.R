@@ -14,11 +14,12 @@ nmf_matrix <- function(value,n,m,default,name) {
   matrix(as.numeric(value),n,m)
 }
 nmf_ic_name <- function(IC) {
-  if (!is.character(IC)||length(IC)!=1L||is.na(IC)||!tolower(IC)%in%c("aic","bic","gic","ebic","mbic"))
-    stop("Choose aic, bic, gic, ebic or mbic.",call.=FALSE)
+  valid <- c("aic", "bic", "gic", "ebic", "mbic", "prediction", "support")
+  if (!is.character(IC) || length(IC) != 1L || is.na(IC) || !tolower(IC) %in% valid)
+    stop("Choose prediction, support, gic, aic, bic, ebic or mbic.", call. = FALSE)
   tolower(IC)
 }
-nmf_model_criterion <- function(object,criterion,mu_floor=0) {
-  ll <- stats::logLik(object,mu_floor=mu_floor)
-  -2*as.numeric(ll)+presetLambda(criterion,p=max(1,object$p),n=attr(ll,"nobs"))*attr(ll,"df")
+nmf_model_criterion <- function(object, criterion, mu_floor = 0, alpha = 0.05) {
+  ll <- stats::logLik(object, mu_floor = mu_floor)
+  -2 * as.numeric(ll) + presetLambda(criterion, p = max(1, object$p), n = attr(ll, "nobs"), alpha = alpha) * attr(ll, "df")
 }

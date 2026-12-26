@@ -466,16 +466,6 @@ spolo_sweep <- function(model, d, cycles, ncores = 8L) {
       raw <- slcn_profile_fit(a$Y, residual + positive %o% s, positive, s,
         ctx$spec$kind, ctx$spec$dispersion, ctx$spec$theta, ctx$W, ctx$n,
         left - 1L, 4L, ctx$censor, 12L, as.integer(ncores), FALSE)$profile
-    } else if (ctx$spec$kind == 1L) {
-      W <- if (length(ctx$W)==1L) matrix(ctx$W,length(h),length(s)) else
-        matrix(ctx$W,ctx$n,ctx$m)[left:right,,drop=FALSE]
-      fit <- l0glmFit(matrix(s,ncol=1L),t(a$Y),family=poisson("identity"),
-        weights=t(W),offset=t(residual),start=matrix(pmax(h,max(h)*1e-8),nrow=1L),
-        prior.mean=if(prior_strength>0) matrix(h,nrow=1L) else NULL,
-        lambda=prior_strength,nonnegative=TRUE,intercept=FALSE,normalize="none",
-        grouped=FALSE,local.search=FALSE,maxit=4L,thresh=0,tol=1e-7,ncores=ncores,
-        control.solver=list(.nuisance=FALSE))
-      raw <- as.numeric(coef(fit));st$fit_calls["profile"] <- st$fit_calls["profile"]+1L
     } else raw <- slcn_profile(a$Y, a$mu, h, s, ctx$spec$kind,
         ctx$spec$dispersion, ctx$spec$theta, ctx$W, ctx$n, left - 1L,
         8L, as.integer(ncores), ctx$censor, prior_strength)

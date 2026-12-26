@@ -21,50 +21,19 @@ refining every component shape and spectrum on all original channels.
 
 ## Installation
 
-### Windows x64 with R 4.5 or 4.6
-
-**No Rtools required.** In a fresh R session, paste this block into the
-console. R selects the matching Windows binaries and installs the
-dependencies from CRAN.
-
-``` r
-
-install.packages(
-  c("L0glm", "logconNMF"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
-            "https://tomwenseleers.github.io/logconNMF",
-            "https://cloud.r-project.org"),
-  type = "win.binary"
-)
-library(logconNMF)
-```
-
-In later sessions, just run
-[`library(logconNMF)`](https://tomwenseleers.github.io/logconNMF/).
-
-If you already have the dependencies, you can also download logconNMF
-0.1.0.9018 for manual installation. Choose the ZIP that matches your R
-version.
-
-[R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.5/logconNMF_0.1.0.9018.zip)
-· [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.6/logconNMF_0.1.0.9018.zip)
-
-### Building from source
-
-Use this option on macOS or Linux with the R build tools installed, or
-to compile the development version on Windows. Windows source builds
-require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)
-(Rtools45 for R 4.5 and 4.6).
+Install `logconNMF` together with its companion `autoSelect` and
+`autoCluster` packages from GitHub (Windows source builds require
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
 
 ``` r
 
 install.packages("remotes")
 remotes::install_github(c(
-  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF"
 ))
+library(logconNMF)
 ```
 
 ## Example 1: Six co-eluting hydrocarbons (`gcmsData1`)
@@ -97,7 +66,7 @@ fit <- logconNMF(Y, X = psf$X, time = t_scan, background = B,
 fit$rank            # 6 recovered components
 dim(fit$H)          # 119 x 6 unit-sum log-concave elution profiles
 dim(coef(fit))      # 6 x 670 integrated mass spectra
-GIC(fit)            # 215,547 (quasi-GIC, ~2.25 s on 8 threads)
+GIC(fit)            # 214,689 (quasi-GIC, ~1.87 s on 8 threads)
 ```
 
 When the initial peak shape is unknown or varies across retention time,
@@ -134,7 +103,7 @@ mixes narrow co-eluting peaks with a broad, sharply asymmetric shark-fin
 acid peak on a drifting baseline. Replacing the constant column `B` with
 a low-dimensional B-spline basis handles the baseline automatically
 while log-concave profile refinement adapts to both narrow and shark-fin
-shapes (~25.1 s on 8 threads, recovering **36 components**):
+shapes (~18.4 s on 8 threads):
 
 ``` r
 

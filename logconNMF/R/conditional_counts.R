@@ -30,7 +30,7 @@ conditional_dictionary <- function(X, Y, B, spec, groups, lambda, ncores, contro
     always.include = alpha_rows, normalize = "none", screen = "none",
     local.search = FALSE, ncores = ncores, group.maxit = 6L)
   settings <- if (is.null(control$initial_solver)) list() else control$initial_solver
-  coef <- as.matrix(stats::coef(slcn_dictionary_fit(arguments, settings, !identical(control$initial_fallback,FALSE))))
+  coef <- as.matrix(slcn_dictionary_fit(arguments, settings, !identical(control$initial_fallback, FALSE))$coefficients)
   s <- coef[seq_len(k), , drop = FALSE]
   live <- which(rowSums(s) > 0 & Matrix::colSums(X) > 0)
   h <- X[, live, drop = FALSE]

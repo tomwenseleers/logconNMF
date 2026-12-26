@@ -55,10 +55,10 @@ data.frame(
   seconds = round(elapsed, 2)
 )
 #>   true_rank estimated_rank rank_exact seconds
-#> 1        10             10       TRUE   72.42
+#> 1        10             10       TRUE    7.35
 ```
 
-In **72.42 seconds**,
+In **7.35 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 automatically recovers **10 / 10** shared compounds without specifying
 the rank or supplying reference spectra.
@@ -82,15 +82,15 @@ dim(S_shared)
 # Sample-by-compound integrated peak areas (NA = compound absent)
 round(fit$areas, 0)
 #>            compound1 compound2 compound3 compound4 compound5 compound6
-#> sample_001      2177      5666      8189        NA      1355      1345
-#> sample_002      2058      5510        NA      2914       926      1095
-#> sample_003        NA      5807     12360      2350      1463       737
-#> sample_004      1717      1589      8079      5440      2032      3739
+#> sample_001      2173      5673      8182        NA      1356      1347
+#> sample_002      2058      5511        NA      2903       934      1095
+#> sample_003        NA      5810     12355      2332      1484       737
+#> sample_004      1717      1589      8079      5392      2077      3737
 #>            compound7 compound8 compound9 compound10
-#> sample_001        NA      1151      3730       1799
-#> sample_002      1516        NA      1097       1008
+#> sample_001        NA      1147      3609       1932
+#> sample_002      1516        NA      1061       1048
 #> sample_003      2892      2729        NA         NA
-#> sample_004      2351       919        NA       2031
+#> sample_004      2351       918        NA       2028
 
 # Extract sample 1 on its native scan grid
 s1 <- sampleNMF(fit, sample = 1L)
@@ -138,10 +138,10 @@ variable peak widths and missing compounds).
 - **Noise families, exposures and offsets:** Pass
   `family = poisson("identity")`, `quasipoisson("identity")`,
   `gaussian("identity")`, `mgcv::nb(link = "identity")`,
-  [`nb1()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html),
-  [`gammaCensored()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   or
-  [`gammaScale()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
   Each sample entry in `samples` can also carry an optional `exposure`,
   `offset`, `weights` or smooth `background` spline basis.
 - **Memory and parallelism:** The default conditional count solver

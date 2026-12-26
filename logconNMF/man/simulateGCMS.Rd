@@ -112,7 +112,7 @@ while resampling peak heights (or vice-versa).
 }
 
 \examples{
-library(L0glm)
+library(logconNMF)
 data(simulatedSpectra)
 sim <- simulateGCMS(n = 10000,
                      k = 500,

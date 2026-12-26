@@ -40,7 +40,7 @@ co-elute in this interval, including by a prominent, triangular,
 see Schreurs et al. Nature Communications 2024.
 }
 \examples{
-library(L0glm)
+library(logconNMF)
 data(gcmsData2)
 plotMat(gcmsData2,
       xlab = "Elution time (min)",

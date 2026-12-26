@@ -264,6 +264,12 @@
 #'   as many full profile and spectrum sweeps as the blind fit. Retrieve the empirical optimality gap
 #'   in GIC relative to the truth-initialised fit and plot both trajectories with
 #'   `fit$gic_gap` and `plot(fit$gic_gap)`. See [gicGap()].
+#' @param ic Optional unified information criterion (`"prediction"` for minimax
+#'   predictive risk, `"support"` for FWER-calibrated support recovery at level
+#'   `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`). Overrides
+#'   `lambda` when supplied.
+#' @param alpha Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+#'   `lambda = "support"` (default `0.05`).
 #' @export
 logconNMF <- function(y, X = NULL, family = poisson("identity"), lambda = "gic",
                       background = NULL, dispersion = NULL, theta = NULL,
@@ -271,7 +277,9 @@ logconNMF <- function(y, X = NULL, family = poisson("identity"), lambda = "gic",
                       correlation = NULL, ncores = NULL, control = list(),
                       start = NULL, path = NULL, align = TRUE,
                       method = c("cosine", "hellinger"), verbose = FALSE,
-                      time = NULL, objective.trace = FALSE, truth.profiles = NULL) {
+                      time = NULL, objective.trace = FALSE, truth.profiles = NULL,
+                      ic = NULL, alpha = 0.05) {
+  if (!is.null(ic)) lambda <- ic
   if (!is.logical(objective.trace) || length(objective.trace) != 1L || is.na(objective.trace))
     stop("objective.trace must be TRUE or FALSE.")
   begun <- proc.time()[["elapsed"]]
@@ -329,8 +337,8 @@ logconNMF <- function(y, X = NULL, family = poisson("identity"), lambda = "gic",
     fit <- simultaneousNMF(samples, family = family, lambda = lambda, path = path,
       precluster = precluster, dispersion = dispersion, theta = theta,
       method = match.arg(method), align = align, ncores = ncores, control = control,
-      verbose = verbose, conditional = conditional, trace = objective.trace, reference=truth.profiles,
-      refinement=refinement)
+      verbose = verbose, conditional = conditional, trace = objective.trace, reference = truth.profiles,
+      refinement = refinement, alpha = alpha)
   } else {
     if (is.null(X)) stop("Supply X for a single-sample fit.", call. = FALSE)
     if (!is.null(path) || !missing(align) || !missing(method)) {
@@ -349,14 +357,14 @@ logconNMF <- function(y, X = NULL, family = poisson("identity"), lambda = "gic",
       dispersion = dispersion, theta = theta, precluster = precluster, weights = weights,
       offset = if (conditional && is.null(background)) 1e-8 else offset,
       correlation = correlation, ncores = ncores, control = control,
-      start = start, verbose = verbose)
+      start = start, verbose = verbose, alpha = alpha)
     challenger <- if (!is.null(alternate)) {
       design <- nmf_restart_basis(alternate,y,if (is.null(time)) seq_len(NROW(y)) else time,family,ncores)
       nmf_alternate_single(design,as.matrix(y),fit,family,lambda,precluster,weights,fit$offset,control,ncores)
     }
     if (conditional) {
       price <- fit$spec$information_factor * if (is.numeric(scalar)) scalar else
-        presetLambda(scalar, p = fit$p, n = fit$n)
+        presetLambda(scalar, p = fit$p, n = fit$n, alpha = alpha)
       fit <- conditional_single(fit, as.matrix(y), time, price, objective.trace, truth.profiles, refinement, challenger)
       fit$seconds["total"] <- proc.time()[["elapsed"]] - begun
     } else if (refinement$refinement_sweeps || refinement$penalty_search) {

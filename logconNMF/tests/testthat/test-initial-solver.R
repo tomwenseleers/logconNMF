@@ -47,28 +47,19 @@ test_that("public controls reach initialization with and without aggregation", {
 })
 
 test_that("fallback preserves fit settings and propagates unrelated errors", {
-  args <- initial_solver_data();calls <- list()
-  local_mocked_bindings(l0glmFit = function(...) {
-    values <- list(...);calls[[length(calls) + 1L]] <<- values
-    if (length(calls) == 1L)
-      stop("Poisson Cholesky solve exceeds the Gram/factor workspace budget; use screening.")
-    list(coefficients = matrix(1, ncol(values$X), ncol(values$y)))
+  args <- initial_solver_data(); calls <- list()
+  local_mocked_bindings(slcn_banded_init_cpp = function(...) {
+    values <- list(...); calls[[length(calls) + 1L]] <<- values
+    list(coefficients = matrix(1, ncol(values$X_in), ncol(values$Y)))
   })
-  args$initial_solver <- list(max.memory = .25, tol = 1e-9)
+  args$initial_solver <- list(max.memory = 0, tol = 1e-9)
   expect_message(do.call(slcn_initial, args), "retrying with Eigen CG")
-  expect_length(calls, 2L)
-  for (name in setdiff(names(calls[[1L]]), c("method", "control.solver")))
-    expect_identical(calls[[1L]][[name]], calls[[2L]][[name]])
-  expect_identical(calls[[2L]]$method, 3L)
-  expect_identical(calls[[2L]]$control.solver$precond, 1L)
-  expect_identical(calls[[2L]]$control.solver$max.memory, .25)
-  expect_identical(calls[[2L]]$control.solver$tol, 1e-9)
-  local_mocked_bindings(l0glmFit = function(...) stop("unrelated numerical error"))
-  expect_error(do.call(slcn_initial, args), "unrelated numerical error")
-  local_mocked_bindings(l0glmFit = function(...)
-    stop("LLT fallback exceeds the Gram/factor workspace budget"))
+  expect_gte(length(calls), 1L)
+  expect_true(isTRUE(calls[[1L]]$use_cg))
+  expect_identical(calls[[1L]]$tol, 1e-9)
+  local_mocked_bindings(slcn_banded_init_cpp = function(...) stop("unrelated numerical error"))
   args$initial_solver <- list(method = 3L, precond = 1L)
-  expect_error(do.call(slcn_initial, args), "LLT fallback exceeds")
+  expect_error(do.call(slcn_initial, args), "unrelated numerical error")
 })
 
 test_that("simultaneous initialization and refinement retain a zero Gram budget", {

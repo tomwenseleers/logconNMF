@@ -1,4 +1,4 @@
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 300L
 psf <- convKernel("gaussian", 21L, list(sigma = 2))

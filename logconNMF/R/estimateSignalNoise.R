@@ -30,7 +30,8 @@ estimateSignalNoise <- function(y,family=quasipoisson("identity"),dispersion=NUL
     level<-if(is.null(noise$pilot)) slcn_pilot(Y) else noise$pilot
     total<-mean(rowSums(level))
     variance<-switch(spec$name,gaussian=ncol(Y)*spec$dispersion,
-      nb=mean(rowSums(level+level^2/spec$theta)),Gamma=spec$dispersion*mean(rowSums(level^2)))
+      nb=mean(rowSums(level+level^2/spec$theta)),Gamma=spec$dispersion*mean(rowSums(level^2)),
+      inverse.gaussian=spec$dispersion*mean(rowSums(level^3)))
     working_weight<-total/max(variance,1e-15)/factor
   }
   noise$working_weight<-working_weight

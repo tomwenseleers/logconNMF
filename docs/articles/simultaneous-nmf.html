@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,8 +139,8 @@ a single call to <code><a href="../reference/logconNMF.html">logconNMF()</a></co
 <span>  seconds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elapsed</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   true_rank estimated_rank rank_exact seconds</span></span>
-<span><span class="co">#&gt; 1        10             10       TRUE   72.42</span></span></code></pre></div>
-<p>In <strong>72.42 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
+<span><span class="co">#&gt; 1        10             10       TRUE    7.35</span></span></code></pre></div>
+<p>In <strong>7.35 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
 automatically recovers <strong>10 / 10</strong> shared compounds without
 specifying the rank or supplying reference spectra.</p>
 </div>
@@ -163,15 +163,15 @@ elution profiles on its native scan grid.</p>
 <span><span class="co"># Sample-by-compound integrated peak areas (NA = compound absent)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">areas</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            compound1 compound2 compound3 compound4 compound5 compound6</span></span>
-<span><span class="co">#&gt; sample_001      2177      5666      8189        NA      1355      1345</span></span>
-<span><span class="co">#&gt; sample_002      2058      5510        NA      2914       926      1095</span></span>
-<span><span class="co">#&gt; sample_003        NA      5807     12360      2350      1463       737</span></span>
-<span><span class="co">#&gt; sample_004      1717      1589      8079      5440      2032      3739</span></span>
+<span><span class="co">#&gt; sample_001      2173      5673      8182        NA      1356      1347</span></span>
+<span><span class="co">#&gt; sample_002      2058      5511        NA      2903       934      1095</span></span>
+<span><span class="co">#&gt; sample_003        NA      5810     12355      2332      1484       737</span></span>
+<span><span class="co">#&gt; sample_004      1717      1589      8079      5392      2077      3737</span></span>
 <span><span class="co">#&gt;            compound7 compound8 compound9 compound10</span></span>
-<span><span class="co">#&gt; sample_001        NA      1151      3730       1799</span></span>
-<span><span class="co">#&gt; sample_002      1516        NA      1097       1008</span></span>
+<span><span class="co">#&gt; sample_001        NA      1147      3609       1932</span></span>
+<span><span class="co">#&gt; sample_002      1516        NA      1061       1048</span></span>
 <span><span class="co">#&gt; sample_003      2892      2729        NA         NA</span></span>
-<span><span class="co">#&gt; sample_004      2351       919        NA       2031</span></span>
+<span><span class="co">#&gt; sample_004      2351       918        NA       2028</span></span>
 <span></span>
 <span><span class="co"># Extract sample 1 on its native scan grid</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">sampleNMF</a></span><span class="op">(</span><span class="va">fit</span>, sample <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
@@ -218,8 +218,8 @@ variable peak widths and missing compounds).
 <code>family = poisson("identity")</code>,
 <code>quasipoisson("identity")</code>,
 <code>gaussian("identity")</code>,
-<code>mgcv::nb(link = "identity")</code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">nb1()</a></code>,
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaCensored()</a></code> or <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaScale()</a></code>. Each sample
+<code>mgcv::nb(link = "identity")</code>, <code><a href="../reference/signal_families.html">nb1()</a></code>,
+<code><a href="../reference/signal_families.html">gammaCensored()</a></code> or <code><a href="../reference/signal_families.html">gammaScale()</a></code>. Each sample
 entry in <code>samples</code> can also carry an optional
 <code>exposure</code>, <code>offset</code>, <code>weights</code> or
 smooth <code>background</code> spline basis.</li>

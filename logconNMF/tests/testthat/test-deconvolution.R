@@ -15,7 +15,7 @@ deco_fixture <- function(m = 3L, n = 160L, baseline = TRUE) {
 test_that("fixed deconvolution recovers peaks with fitted backgrounds", {
   d <- deco_fixture()
   for (baseline in c("intercept", "bspline")) {
-    fit <- l0glmSparseDeco(d$Y, kernel = d$kernel, baseline = baseline, nknots = 6L)
+    fit <- sparseDeco(d$Y, kernel = d$kernel, baseline = baseline, nknots = 6L)
     expect_s4_class(fit$coef_spikes, "sparseMatrix")
     expect_equal(dim(fit$coef_spikes), dim(d$A))
     selected <- as.numeric(Matrix::rowSums(fit$coef_spikes)) > 0
@@ -26,19 +26,19 @@ test_that("fixed deconvolution recovers peaks with fitted backgrounds", {
     expect_equal(fit$fitted_values,
       fit$X_spikes %*% fit$coef_spikes + fit$fitted_baseline + fit$offset,
       tolerance = 1e-10, ignore_attr = TRUE)
-    expect_equal(fit$deviance, logconNMF:::L0glm_deco_deviance(d$Y, fit$fitted_values, poisson(identity)))
+    expect_equal(fit$deviance, logconNMF:::deco_deviance(d$Y, fit$fitted_values, poisson(identity)))
     expect_lt(sum((as.matrix(fit$coef_spikes) - d$A)^2) / sum(d$A^2), 0.02)
   }
 })
 
 test_that("single-channel and custom rectangular designs preserve dimensions", {
   d <- deco_fixture(m = 1L, baseline = FALSE)
-  fit <- l0glmSparseDeco(as.numeric(d$Y), kernel = d$kernel)
+  fit <- sparseDeco(as.numeric(d$Y), kernel = d$kernel)
   expect_equal(dim(fit$coef_spikes), c(160L, 1L))
   expect_null(fit$coef_baseline)
   expect_equal(as.matrix(fit$fitted_baseline), matrix(0, 160L, 1L))
   X <- as.matrix(d$X[, c(25, 65, 105, 140)])
-  rectangular <- l0glmSparseDeco(d$Y, X = X,
+  rectangular <- sparseDeco(d$Y, X = X,
     kernelfunc = function(x) stop("X overrides kernel generation"))
   expect_equal(dim(rectangular$coef_spikes), c(4L, 1L))
   expect_identical(rectangular$X_spikes, X)
@@ -48,7 +48,7 @@ test_that("single-channel and custom rectangular designs preserve dimensions", {
 
 test_that("known offsets fit original counts and broadcast correctly", {
   d <- deco_fixture()
-  fit <- l0glmSparseDeco(d$Y, kernel = d$kernel, offset = d$background)
+  fit <- sparseDeco(d$Y, kernel = d$kernel, offset = d$background)
   expect_equal(fit$offset, d$background)
   fitted_size <- as.numeric(Matrix::rowSums(fit$coef_spikes))
   selected <- which(fitted_size > 0)
@@ -60,17 +60,17 @@ test_that("known offsets fit original counts and broadcast correctly", {
     expect_lt(max(fitted_size[false_positive]), 0.02 * min(fitted_size[truth]))
   expect_equal(fit$fitted_values, fit$X_spikes %*% fit$coef_spikes + d$background,
     tolerance = 1e-10, ignore_attr = TRUE)
-  one <- l0glmSparseDeco(d$Y[, 1L], kernel = d$kernel, offset = 300)
-  vector <- l0glmSparseDeco(d$Y[, 1L], kernel = d$kernel, offset = rep(300, 160L))
+  one <- sparseDeco(d$Y[, 1L], kernel = d$kernel, offset = 300)
+  vector <- sparseDeco(d$Y[, 1L], kernel = d$kernel, offset = rep(300, 160L))
   expect_equal(one$coef_spikes, vector$coef_spikes)
 })
 
 test_that("PSF updates use the correct channel-specific offsets", {
   d <- deco_fixture()
-  joint <- l0glmDecoEstKernel(d$Y, d$A, offset = d$background,
+  joint <- estimateKernel(d$Y, d$A, offset = d$background,
     kernel_est = d$kernel, kernel_smoothfun = NULL)
   separate <- do.call(rbind, lapply(1:3, function(j)
-    l0glmDecoEstKernel(d$Y[, j], d$A[, j], offset = d$background[, j],
+    estimateKernel(d$Y[, j], d$A[, j], offset = d$background[, j],
       kernel_est = d$kernel, kernel_smoothfun = NULL)$kernel))
   expect_equal(joint$kernels, separate, tolerance = 1e-10)
   expect_equal(joint$kernel, colMeans(separate), tolerance = 1e-10)
@@ -82,12 +82,12 @@ test_that("PSF updates use the correct channel-specific offsets", {
 test_that("uninformative channels cannot introduce NaN PSFs", {
   d <- deco_fixture()
   d$Y[, 2L] <- 0; d$A[, 2L] <- 0; d$background[, 2L] <- 0
-  fit <- l0glmDecoEstKernel(d$Y, d$A, offset = d$background,
+  fit <- estimateKernel(d$Y, d$A, offset = d$background,
     kernel_est = d$kernel, kernel_smoothfun = NULL)
   expect_identical(as.logical(fit$informative), c(TRUE, FALSE, TRUE))
   expect_equal(fit$kernel, colMeans(fit$kernels[c(1, 3), ]))
   expect_true(all(is.finite(fit$kernels)))
-  expect_warning(empty <- l0glmDecoEstKernel(matrix(0, 20, 2), matrix(0, 20, 2),
+  expect_warning(empty <- estimateKernel(matrix(0, 20, 2), matrix(0, 20, 2),
     kernel_est = d$kernel), "No nonzero spikes")
   expect_equal(empty$kernel, d$kernel)
   expect_equal(dim(empty$kernels), c(2L, 21L))
@@ -103,7 +103,7 @@ test_that("PSF updates preserve the width of broad positive kernels", {
     kernel <- dnorm(x, sd = sigma); kernel <- kernel / sum(kernel)
     mean <- as.numeric(convMatrix(kernel, n) %*% spikes) + 5
     y <- rpois(n, mean)
-    fit <- l0glmDecoEstKernel(y, spikes, kernel_est = kernel,
+    fit <- estimateKernel(y, spikes, kernel_est = kernel,
       offset = 5, kernel_smoothfun = NULL)
     expect_equal(width(fit$kernel), width(kernel), tolerance = 2)
     cosine <- sum(fit$kernel * kernel) / sqrt(sum(fit$kernel^2) * sum(kernel^2))
@@ -115,7 +115,7 @@ test_that("PSF updates preserve the width of broad positive kernels", {
 test_that("blind fits return synchronized PSF, spikes, baseline and deviance", {
   d <- deco_fixture()
   for (m in c(1L, 3L)) {
-    fit <- l0glmBlindDeco(d$Y[, seq_len(m), drop = FALSE], kernel_est = d$kernel,
+    fit <- blindDeco(d$Y[, seq_len(m), drop = FALSE], kernel_est = d$kernel,
       baseline = "bspline", nknots = 6L, kernel_smoothfun = NULL, maxiter = 2L)
     expect_equal(dim(fit$a_hat), c(160L, m))
     expect_equal(dim(fit$coef_baseline), c(6L, m))
@@ -126,7 +126,7 @@ test_that("blind fits return synchronized PSF, spikes, baseline and deviance", {
     expect_equal(fit$fitted_baseline, fit$X_baseline %*% fit$coef_baseline,
       tolerance = 1e-10, ignore_attr = TRUE)
     expect_equal(tail(fit$deviance_trace, 1L), fit$deviance)
-    expect_equal(fit$deviance, logconNMF:::L0glm_deco_deviance(d$Y[, seq_len(m), drop = FALSE],
+    expect_equal(fit$deviance, logconNMF:::deco_deviance(d$Y[, seq_len(m), drop = FALSE],
       fit$fitted_values, poisson(identity)))
     expect_true(all(is.finite(fit$deviance_trace)))
     expect_gt(sum(Matrix::rowSums(fit$a_hat) > 0), 0)
@@ -136,12 +136,12 @@ test_that("blind fits return synchronized PSF, spikes, baseline and deviance", {
 test_that("Gaussian identity fits and default PSF smoothing work", {
   d <- deco_fixture(m = 1L)
   y <- as.numeric(d$X %*% d$A) + as.numeric(d$background)
-  fixed <- l0glmSparseDeco(y, family = gaussian(identity), kernel = d$kernel,
+  fixed <- sparseDeco(y, family = gaussian(identity), kernel = d$kernel,
     baseline = "intercept")
   expect_gt(sum(fixed$coef_spikes > 0), 0)
   expect_true(is.finite(fixed$deviance))
   expect_equal(fixed$deviance, sum((y - as.numeric(fixed$fitted_values))^2))
-  blind <- l0glmBlindDeco(d$Y, kernel_est = d$kernel, baseline = "intercept", maxiter = 1L)
+  blind <- blindDeco(d$Y, kernel_est = d$kernel, baseline = "intercept", maxiter = 1L)
   expect_true(all(is.finite(blind$g_hat)))
   expect_equal(sum(blind$g_hat), 1, tolerance = 1e-12)
 })
@@ -156,7 +156,7 @@ test_that("multichannel blind deconvolution learns a centered asymmetric PSF", {
   Y <- matrix(rpois(n * 3L, as.matrix(convMatrix(kernel, n) %*% A) + 3000), n, 3L)
   # The shared PSF is identified from all simulated channels. Restricting the
   # fit to one channel admits a narrow-kernel/dense-spike convolutional alias.
-  fit <- l0glmBlindDeco(Y,
+  fit <- blindDeco(Y,
     kernel_est = convKernel("gaussian", L, list(sigma = 6)),
     baseline = "intercept", maxiter = 8L)
   cosine <- sum(fit$g_hat * kernel) / sqrt(sum(fit$g_hat^2) * sum(kernel^2))
@@ -167,12 +167,12 @@ test_that("multichannel blind deconvolution learns a centered asymmetric PSF", {
 
 test_that("invalid deconvolution inputs fail before fitting", {
   d <- deco_fixture(m = 1L)
-  expect_error(l0glmSparseDeco(d$Y, family = poisson(log)), "identity link")
-  expect_error(l0glmSparseDeco(d$Y, kernel = rep(0, 5)), "positive sum")
-  expect_error(l0glmSparseDeco(d$Y, baseline = "unknown"), "arg")
-  expect_error(l0glmSparseDeco(d$Y, X = matrix(1, 3, 2)), "nrow")
-  expect_error(l0glmDecoEstKernel(d$Y, d$A[-1, , drop = FALSE]), "same dimensions")
-  expect_error(l0glmDecoEstKernel(d$Y, d$A, kernel_est = d$kernel,
+  expect_error(sparseDeco(d$Y, family = poisson(log)), "identity link")
+  expect_error(sparseDeco(d$Y, kernel = rep(0, 5)), "positive sum")
+  expect_error(sparseDeco(d$Y, baseline = "unknown"), "arg")
+  expect_error(sparseDeco(d$Y, X = matrix(1, 3, 2)), "nrow")
+  expect_error(estimateKernel(d$Y, d$A[-1, , drop = FALSE]), "same dimensions")
+  expect_error(estimateKernel(d$Y, d$A, kernel_est = d$kernel,
     kernel_smoothfun = function(y) y[-1]), "length-L")
-  expect_error(l0glmBlindDeco(d$Y, maxiter = 0), "maxiter")
+  expect_error(blindDeco(d$Y, maxiter = 0), "maxiter")
 })

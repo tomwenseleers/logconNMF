@@ -36,7 +36,7 @@ depending on the noise family, weights, exposure and offset:
 
 | Aspect | Conditional count solver (default for counts) | General identity-link solver |
 |:---|:---|:---|
-| **Applicable models** | Identity-link `poisson` and `quasipoisson` with unit weights/exposure and zero offset | All 7 families (`gaussian`, `poisson`, `quasipoisson`, `nb`, `nb1`, `gammaCensored`, `gammaScale`), arbitrary weights, exposures and offsets |
+| **Applicable models** | Identity-link `poisson` and `quasipoisson` with unit weights/exposure and zero offset | All 8 families (`gaussian`, `poisson`, `quasipoisson`, `nb`, `nb1`, `gammaCensored`, `gammaScale`, `inverse.gaussian`), arbitrary weights, exposures and offsets |
 | **Effective selection dimension d\_{\rm sel}** | \sum\_{k=1}^K(\\p_k\\\_0-1)+\sum\_{s,k}d(h\_{s\cdot k}) (free positive spectral ions plus log-concave face dimensions; plus d\_\nu in reported IC) | mK + d\_\nu (single sample) or (m-1)G + L + d\_\nu (simultaneous) |
 | **GIC penalty scale \lambda\_{\rm eff}** | \kappa\log(p)\log\log(n) (single sample: PSF width p, scan count n; joint: p=n=\sum_s n_s) | Same \kappa\log(p)\log\log(n) scale |
 | **Storage & parallelism** | Tiled disk-backed observations/means + OpenMP across samples and ion stripes | In-memory (single) or disk-backed 32-channel block reads (simultaneous) + OpenMP |
@@ -45,7 +45,7 @@ depending on the noise family, weights, exposure and offset:
 ### Numerical reproducibility
 
 Two valid difference orders determine the two lag-one moment equations.
-[`L0glm::temporalDispersion()`](https://tomwenseleers.github.io/L0glm/reference/temporalDispersion.html)
+[`temporalDispersion()`](https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.md)
 solves them directly and checks the nonnegative boundary solutions.
 Small changes in dispersion can otherwise alter the support selected by
 the initial sparse regression. The single-sample start and conditional
@@ -272,7 +272,7 @@ Use `objective.trace=TRUE` to record original-channel deviance, the two
 dimension counts, rank, occurrences and J after each block. The values
 in `conditional_objective` use the saturated model as the deviance
 reference. The
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 extractor includes the data-dependent likelihood constant and estimated
 noise dimensions. Comparisons on the same observations and noise
 specification give the same objective differences.
@@ -420,22 +420,24 @@ all channel coefficients at one candidate position. Independent
 selection instead uses \sum\_{rj}\mathbf1\\C\_{rj}\ne0\\. Background
 terms are compulsory and unpenalized in the coefficient updates.
 
-L0glm approximates these sparse-selection objectives with adaptive ridge
-within GLM IRLS, followed by optional relaxed refitting. Its GIC preset
-supplies the information-criterion scale
-
-\lambda\_{\rm IC}=\log p\\\log\log n,
-
-with natural logarithms; AIC uses 2 and BIC uses \log n. The
-high-dimensional GIC scale follows [Fan & Tang
-(2013)](https://doi.org/10.1111/rssb.12001). The working adaptive ridge
-uses a quarter of the selection scale with the appropriate dispersion
-factor. See [L0glm’s
-algorithm](https://tomwenseleers.github.io/L0glm/articles/algorithm.html)
-for the inverse-square updates and their quadratic calibration. The
-grouped candidate fit supplies a support for the factorization; its
-final [rank-selection criterion](#rank-selection) has an explicit
-original-channel compound charge.
+Native banded adaptive-ridge IRLS (for factorization initialization) and
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/)
+(for
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+and
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md))
+solve these sparse-selection objectives with optional relaxed refitting.
+Harmonised penalty presets support unified `ic = "prediction"` (minimax
+predictive risk \lambda = 2 + \log p) and `ic = "support"`
+(FWER-calibrated \chi^2_1 quantile q\_{\chi^2_1}(1-\alpha/p) at nominal
+\alpha = 0.05), alongside classic GIC \lambda\_{\rm IC}=\log p\\\log\log
+n, AIC (2), BIC (\log n), EBIC, and MBIC. The high-dimensional GIC scale
+follows [Fan & Tang (2013)](https://doi.org/10.1111/rssb.12001). The
+working adaptive ridge uses a quarter of the selection scale with the
+appropriate dispersion factor. The grouped candidate fit supplies a
+support for the factorization; its final [rank-selection
+criterion](#rank-selection) has an explicit original-channel compound
+charge.
 
 The sparse pulse-train formulation was inspired by [de Rooi & Eilers
 (2011)](https://doi.org/10.1016/j.aca.2011.05.030). Our extensions add
@@ -519,18 +521,24 @@ kernel:
 X(g)c_j=T(c_j)g,
 
 where T(c_j) contains shifted copies of the spike train. This gives a
-second nonnegative GLM. Blind estimation therefore alternates **two
-L0glm fits**: one estimates spike trains and background given the
-current kernel; the other estimates the kernel given those spike trains.
-They form an alternating block-coordinate procedure for the joint
-sparse-likelihood target
+second nonnegative GLM. Blind estimation
+([`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md))
+therefore alternates **two conditional fits**:
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+(via
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html))
+estimates spike trains and background given the current kernel, and
+[`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md)
+estimates the kernel given those spike trains via native damped
+nonnegative IRLS. They form an alternating block-coordinate procedure
+for the joint sparse-likelihood target
 
 \mathcal G(C,A,g) =-2\ell\_\nu\\X(g)C+BA+O;Y\\+\lambda_g s(C),
 
-under nonnegativity and a normalized, log-concave kernel. The
-conditional updates use adaptive ridge and kernel shape smoothing. Their
-complete spike/background reconstructions are compared using the
-requested IC.
+under nonnegativity and a normalized, log-concave kernel. Complete
+spike/background reconstructions are compared using the requested IC,
+including median-pedestal trimming and damped geometric over-relaxation
+candidates to accelerate escape from overly broad starting PSFs.
 
 The PSF fit’s ridge center is the current kernel. The implementation
 normalizes each informative channel’s spike train for conditioning and
@@ -667,10 +675,10 @@ background coefficients unpenalized.
 [`logLik()`](https://rdrr.io/r/stats/logLik.html),
 [`AIC()`](https://rdrr.io/r/stats/AIC.html),
 [`BIC()`](https://rdrr.io/r/stats/AIC.html),
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html),
-[`EBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md),
+[`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 and
-[`MBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 use the fitted likelihood and this count. Quasipoisson returns the
 corresponding quasi-information criteria through the same method names.
 
@@ -788,7 +796,7 @@ likelihood. For chromatograms the basis should vary much more slowly
 than an individual peak. A lower-quantile background fit initializes
 isolated-peak calibration.
 
-### Seven identity-link signal models
+### Eight identity-link signal models
 
 | Noise model | Variance | Negative log-likelihood score in the mean |
 |:---|:---|:---|
@@ -799,9 +807,16 @@ isolated-peak calibration.
 | Gamma | \phi\mu^2 | (\mu-y)/(\phi\mu^2) |
 | NB1 | \phi\mu | \\\psi(a)-\psi(a+y)+\log\phi\\/(\phi-1), a=\mu/(\phi-1) |
 | Common-scale Gamma | b_0\mu | \\\psi(\mu/b_0)+\log b_0-\log y\\/b_0 |
+| Inverse Gaussian | \phi\mu^3 | (\mu-y)/(\phi\mu^3) |
 
-The final two models use the exact distributions documented in
-[`signal_families`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+The NB1, common-scale Gamma, and censored Gamma models use the exact
+distributions documented in
+[`signal_families`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
+NB2 also accepts family constructors from
+[`autoSelect::select_nb()`](https://tomwenseleers.github.io/autoSelect/reference/select_nb.html),
+[`autoCluster::cluster_nb()`](https://tomwenseleers.github.io/autoCluster/reference/cluster_nb.html),
+[`mgcv::nb()`](https://rdrr.io/pkg/mgcv/man/negbin.html), and
+[`MASS::negative.binomial()`](https://rdrr.io/pkg/MASS/man/negative.binomial.html).
 Their observed positive curvatures are differences of trigamma functions
 for NB1 and \psi_1(\mu/b_0)/b_0^2 for common-scale Gamma. The latter is
 convex in the mean; the NB1 curvature is nonnegative because trigamma
@@ -1118,9 +1133,10 @@ variance-matched Poisson working weights
 w^{\rm pilot}\_{ij}=w\_{ij}\\
 \frac{\widetilde\mu\_{ij}}{\operatorname{Var}(Y\_{ij}\mid\widetilde\mu\_{ij},\nu)}.
 
-It fits grouped nonnegative
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html)
-on the PSF design with compulsory background, using the unadjusted
+It fits grouped nonnegative banded adaptive-ridge IRLS (or
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+when `initial_solver = list(solver = "autoSelect")` is requested) on the
+PSF design with compulsory background, using the unadjusted
 \lambda\_{\rm IC}. The starting search and original-channel polish use
 J_0=-2\ell\_\nu+m\lambda\_{\rm IC}K. This permissive initialization
 preserves candidates while the profiles are refined. Final rank
@@ -1315,10 +1331,10 @@ scaled Poisson kernel. The same
 [`logLik()`](https://rdrr.io/r/stats/logLik.html),
 [`AIC()`](https://rdrr.io/r/stats/AIC.html),
 [`BIC()`](https://rdrr.io/r/stats/AIC.html),
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html),
-[`EBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md),
+[`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 and
-[`MBIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 interfaces apply.
 
 For one sample, G=L=K, so
@@ -1479,12 +1495,17 @@ all-occurrence pairwise similarity matrix.
 
 ## Methodological foundations and implementation
 
-Sparse pulse-train regression builds on de Rooi & Eilers, and the
-adaptive ridge initialization uses L0glm’s extensions of reweighted
-quadratic selection. Eilers’ work motivates positive shape-constrained
-profiles; generalized and deviance matrix factorization provide the
-likelihood framework. Bregman and size-adjusted Poisson clustering
-supply useful spectral and channel geometries.
+Sparse pulse-train regression builds on de Rooi & Eilers, with native
+banded adaptive-ridge IRLS for initialization and
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+for fixed- and blind-PSF deconvolution
+([`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md),
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)).
+Eilers’ work motivates positive shape-constrained profiles; generalized
+and deviance matrix factorization provide the likelihood framework.
+Bregman and size-adjusted Poisson clustering
+([`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html))
+supply spectral and channel geometries.
 
 The likelihood-based hard shape solves, complete original-channel rank
 moves, windowed kernel checkpoints and simultaneous

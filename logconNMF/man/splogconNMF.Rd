@@ -40,7 +40,9 @@ splogconNMF(
   ncores = NULL,
   control = list(),
   start = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  ic = NULL,
+  alpha = 0.05
 )
 
 \method{fitted}{splogconNMF}(object, ...)
@@ -77,13 +79,13 @@ splogconNMF(
 \item{...}{Further method arguments.}
 
 \item{X}{Nonnegative scans-by-candidates matrix, typically shifted copies of
-a point-spread function from \code{\link[=convMatrix]{convMatrix()}} or \code{\link[=l0glmBlindDeco]{l0glmBlindDeco()}}. Columns
+a point-spread function from \code{\link[=convMatrix]{convMatrix()}} or \code{\link[=blindDeco]{blindDeco()}}. Columns
 must have contiguous log-concave positive support. Dense and sparse inputs
 are accepted and stored sparsely; columns are normalized to unit sum.}
 
 \item{family}{Identity-link noise family: \code{gaussian}, \code{poisson},
-\code{quasipoisson}, \code{mgcv::nb}, \code{Gamma}, \code{\link[L0glm:nb1]{nb1()}}, \code{\link[L0glm:gammaScale]{gammaScale()}} or
-\code{\link[L0glm:gammaCensored]{gammaCensored()}}. The corresponding names, including \code{"nb"}, \code{"nb1"}
+\code{quasipoisson}, \code{mgcv::nb}, \code{Gamma}, \code{\link[=nb1]{nb1()}}, \code{\link[=gammaScale]{gammaScale()}} or
+\code{\link[=gammaCensored]{gammaCensored()}}. The corresponding names, including \code{"nb"}, \code{"nb1"}
 and \code{"Gamma_scale"}, are also accepted. Count likelihoods require integer
 counts; quasipoisson accepts nonnegative intensities. Gaussian observations
 may be negative; their fitted latent signals remain nonnegative.}
@@ -98,7 +100,7 @@ a nonnegative numeric compound penalty. See Details for its scale.}
 \item{dispersion}{Known common Gaussian variance, quasipoisson scale,
 Gamma dispersion, NB1 variance-to-mean ratio or common Gamma scale.
 \code{NULL} estimates a pooled value from temporal differences and freezes it.
-Parameters supplied in a \link[L0glm:signal_families]{signal_families} object are used when this
+Parameters supplied in a \link{signal_families} object are used when this
 argument is omitted. Poisson and NB2 use unit dispersion.}
 
 \item{theta}{NB2 shape, shared by all original channels. \code{NULL} estimates and
@@ -154,13 +156,17 @@ The entire support of every updated component is included in the local
 fit, with the remaining components and background held in an offset.
 \code{original_cleanup=TRUE} enables a final original-channel deletion, local
 fusion and residual-discovery pass. Set it to \code{FALSE} to skip that pass.
-\code{initial_solver} supplies named \code{\link[L0glm:controlSolverGen]{L0glm::controlSolverGen()}} arguments for
-the initial component-selection fit, including \code{solver}, \code{method},
-\code{precond}, \code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
+\code{initial_solver} supplies named linear-solver arguments for
+the initial component-selection fit, including \code{solver} (\code{"eigen"} or
+\code{"autoSelect"}), \code{method} (\code{1L} for banded sparse Cholesky, \code{3L} for
+matrix-free diagonally preconditioned conjugate gradients), \code{precond},
+\code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
 \code{list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
-requests Eigen conjugate gradients with diagonal preconditioning.
-The default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-workspace budget, \code{initial_fallback=TRUE} retries with diagonally
+requests Eigen conjugate gradients with diagonal preconditioning, while
+\code{list(initial_solver=list(solver="autoSelect"))} delegates initialization
+to \code{\link[autoSelect:gselect]{autoSelect::gselect()}}.
+The default is native banded Eigen Cholesky. If that fit exceeds the
+Gram/factor workspace budget, \code{initial_fallback=TRUE} retries with diagonally
 preconditioned CG and reports the switch. The retry retains the memory
 limit, data, weights, background, penalty and component-selection settings.
 Other errors and failures of explicitly selected iterative solvers propagate.
@@ -174,6 +180,14 @@ inverse change applied to spectra. A restart bypasses initial screening
 and preclustering; nonnegative spectral entries can reopen during refitting.}
 
 \item{verbose}{Print stage timings, objective changes and compound counts.}
+
+\item{ic}{Optional unified information criterion (\code{"prediction"} for minimax
+predictive risk, \code{"support"} for FWER-calibrated support recovery at level
+\code{alpha}, or \code{"gic"}, \code{"bic"}, \code{"ebic"}, \code{"mbic"}, \code{"aic"}). Overrides
+\code{lambda} when supplied.}
+
+\item{alpha}{Nominal FWER level in \verb{(0, 1)} used when \code{ic = "support"} or
+\code{lambda = "support"} (default \code{0.05}).}
 
 \item{k}{Complexity multiplier for \code{\link[stats:AIC]{stats::AIC()}}.}
 }
@@ -230,7 +244,8 @@ This is a compound-count model-selection convention. The IC methods use
 complexity count; it is distinct from counting every free profile ordinate.
 
 \strong{Initialization and local updates.} A variance-matched grouped Poisson
-working fit supplies candidate components, using \code{\link[L0glm:l0glmFit]{l0glmFit()}} with criterion-checked support
+working fit supplies candidate components, using native banded adaptive-ridge
+IRLS (or \code{\link[autoSelect:gselect]{autoSelect::gselect()}} when requested) with criterion-checked support
 refitting and compulsory background columns. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
 coefficient or profile ordinate, the conditional mean is
@@ -336,7 +351,7 @@ each accepted move. Component indices refer to the factors entering this pass.
 \eqn{\phi\mu}; NB2 variance is \eqn{\mu+\mu^2/\theta}; standard Gamma
 variance is \eqn{\phi\mu^2}. NB1 has variance \eqn{\phi\mu}, while
 common-scale Gamma has shape \eqn{\mu/b} and scale \eqn{b}, hence variance
-\eqn{b\mu}. Their exact scores and densities are given in \link[L0glm:signal_families]{signal_families}.
+\eqn{b\mu}. Their exact scores and densities are given in \link{signal_families}.
 A censored Gamma zero contributes a log CDF at the detection limit, and a
 positive observation contributes its log density. For quasipoisson,
 \eqn{\ell_Q=\{y\log\mu-\mu-\log\Gamma(y+1)\}/\phi}; \code{logLik()} marks
@@ -351,7 +366,7 @@ For an updated NB2 shape, the pooled score is
 Bounded Newton proposals in \eqn{\log\theta} are backtracked against the
 pooled likelihood. One common shape is retained across original channels.
 
-\strong{Temporal calibration and aggregation.} \code{\link[L0glm:temporalDispersion]{temporalDispersion()}} uses
+\strong{Temporal calibration and aggregation.} \code{\link[=temporalDispersion]{temporalDispersion()}} uses
 fourth and eighth differences in quieter parts of a smoothed pilot signal.
 This estimates the marginal noise scale; an optional lag-one working
 correction multiplies the rank penalty by
@@ -359,7 +374,8 @@ correction multiplies the rank penalty by
 its marginal scale. This local covariance approximation is recorded in
 \code{spec}; use \code{correlation="none"} for independent simulated data.
 
-Preclustering uses \code{\link[L0glm:glmCluster]{glmCluster()}} with \code{size_fac=colSums(pmax(y,0))},
+Preclustering uses \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}} with \code{margin = 2L},
+\code{engine = "agglomerative"}, and \code{offset = "size"},
 removing differences in total ion intensity when comparing channel shapes.
 Poisson and common-parameter NB1 latent signals add exactly; independent
 common-scale Gamma latent signals also add. Standard NB2 and Gamma use
@@ -388,7 +404,7 @@ compatible broad-profile and tail fusions are accepted under the same
 original-channel likelihood and compound-count penalty.
 }
 \examples{
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 300L
 psf <- convKernel("gaussian", 21L, list(sigma = 2))
@@ -476,5 +492,5 @@ Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
 Electronic Journal of Statistics 17(2), 3762--3810. \doi{10.1214/23-EJS2174}.
 }
 \seealso{
-\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=l0glmBlindDeco]{l0glmBlindDeco()}}, \code{\link[L0glm:l0glmFit]{l0glmFit()}}, \code{\link[L0glm:glmCluster]{glmCluster()}}
+\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=blindDeco]{blindDeco()}}, \code{\link[autoSelect:gselect]{autoSelect::gselect()}}, \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}}
 }

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,17 @@
       <small>Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="logconnmf-020">logconNMF 0.2.0<a class="anchor" aria-label="anchor" href="#logconnmf-020"></a></h2>
+<ul><li>
+<strong>Harmonised <code>auto</code>-suite integration and removal of <code>L0glm</code> dependency:</strong> <code>logconNMF</code> is now completely independent of <code>L0glm</code>. Sparse fixed-PSF and blind deconvolution are powered by <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> via the cleaned-up functions <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code>, <code><a href="../reference/estimateKernel.html">estimateKernel()</a></code>, and <code><a href="../reference/blindDeco.html">blindDeco()</a></code> (replacing the former <code>l0glm*</code> names), and channel preclustering delegates to <code>autoCluster::gcluster(margin = 2L, engine = "agglomerative", offset = "size")</code>.</li>
+<li>
+<strong>Unified penalised-deviance criteria (<code>prediction</code> vs <code>support</code>):</strong> <code><a href="../reference/logconNMF.html">logconNMF()</a></code>, <code><a href="../reference/splogconNMF.html">splogconNMF()</a></code>, <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code>, <code><a href="../reference/blindDeco.html">blindDeco()</a></code>, and <code><a href="../reference/presetLambda.html">presetLambda()</a></code> now accept <code>ic = "prediction"</code> (minimax predictive risk <code>2 + log(p)</code>) and <code>ic = "support"</code> (FWER-calibrated chi-squared threshold at nominal <code>alpha = 0.05</code>) alongside classic <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, and <code>"aic"</code>.</li>
+<li>
+<strong>Eight identity-link noise families:</strong> Added <code>inverse.gaussian("identity")</code> across factorization, PSF estimation, noise calibration, residuals, and deconvolution, and added direct family interoperability with <code><a href="https://tomwenseleers.github.io/autoSelect/reference/select_nb.html" class="external-link">autoSelect::select_nb()</a></code>, <code><a href="https://tomwenseleers.github.io/autoCluster/reference/cluster_nb.html" class="external-link">autoCluster::cluster_nb()</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/negbin.html" class="external-link">mgcv::nb()</a></code>, and <code><a href="https://rdrr.io/pkg/MASS/man/negative.binomial.html" class="external-link">MASS::negative.binomial()</a></code>.</li>
+<li>
+<strong>Self-contained C++17 optimisations:</strong> Added a lean OpenMP banded adaptive-ridge Poisson initializer (<code>slcn_banded_init_cpp</code>, with matrix-free CG fallback and optional <code>initial_solver = list(solver = "autoSelect")</code>), precomputed CSR/CSC background Newton updates (<code>nuisance_bg.cpp</code>), cached Poisson log-factorials, IC-checked geometric over-relaxation in <code><a href="../reference/blindDeco.html">blindDeco()</a></code>, native <code><a href="../reference/temporalDispersion.html">temporalDispersion()</a></code>, <code><a href="../reference/logconThreads.html">logconThreads()</a></code>, <code><a href="../reference/model_criteria.html">GIC()</a></code>/<code><a href="../reference/model_criteria.html">EBIC()</a></code>/<code><a href="../reference/model_criteria.html">MBIC()</a></code>, <code><a href="../reference/plotMat.html">plotMat()</a></code>, and bundled <code>simulatedSpectra</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9018" id="logconnmf-0109018">logconNMF 0.1.0.9018<a class="anchor" aria-label="anchor" href="#logconnmf-0109018"></a></h2>
 <ul><li>Use consistent matrix products for the single-sample start and conditional fit, restoring the caller’s setting on exit. Together with the two-order dispersion calculation in L0glm, this gives the same 36 fitted peaks in <code>gcmsData2</code> under Windows R 4.5.0 and 4.6.2.</li>

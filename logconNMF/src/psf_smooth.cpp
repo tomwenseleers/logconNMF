@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-#include <L0glm/scalar_families.h>
+#include "scalar_families.h"
 using namespace Rcpp;
 
 namespace {
@@ -134,7 +134,7 @@ List logconc_profile_cpp(NumericMatrix y,NumericMatrix mean,NumericVector profil
     const double pj=dispersion(j), tj=shape(j);
     for(int i=0;i<n;++i) {
       const double wij=weight(i,j);
-      if(wij>0)const_loss+=wij*L0glmScalar::terms(y(i,j),mean(i,j),family,pj,tj,censor).loss;
+      if(wij>0)const_loss+=wij*logconScalar::terms(y(i,j),mean(i,j),family,pj,tj,censor).loss;
     }
   }
   auto objective=[&](const NumericVector& value) {
@@ -146,7 +146,7 @@ List logconc_profile_cpp(NumericMatrix y,NumericMatrix mean,NumericVector profil
         const double wij=w_act[off+i];
         if(wij>0) {
           const double mu=rest_act[off+i]+value[i]*sa;
-          total+=wij*L0glmScalar::terms(y_act[off+i],mu,family,pa,ta,censor).loss;
+          total+=wij*logconScalar::terms(y_act[off+i],mu,family,pa,ta,censor).loss;
         }
       }
     }
@@ -170,7 +170,7 @@ List logconc_profile_cpp(NumericMatrix y,NumericMatrix mean,NumericVector profil
         if(wij>0) {
           const double sig=h[i]*sa;
           const double mu=rest_act[off+i]+sig;
-          const auto d=L0glmScalar::derivatives(y_act[off+i],std::max(mu,L0glmScalar::tiny),
+          const auto d=logconScalar::derivatives(y_act[off+i],std::max(mu,logconScalar::tiny),
             family,pa,ta,censor);
           g_acc[i]+=wij*sig*d.gradient;
           I_acc[i]+=wij*sig*sig*d.information;

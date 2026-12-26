@@ -1,7 +1,7 @@
 #define EIGEN_DONT_PARALLELIZE
 #include <RcppEigen.h>
-#include <L0glm/scalar_families.h>
-#include <L0glm/nuisance.h>
+#include "scalar_families.h"
+#include "nuisance.h"
 #include <set>
 #ifdef _OPENMP
 #include <omp.h>
@@ -28,7 +28,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
   for(int i=0;i<n;++i)if(!std::isfinite(t[i])||(i&&t[i]<=t[i-1])||
      !std::isfinite(e[i])||e[i]<=0)stop("Time must increase and exposure must be positive.");
   if(mode==1&&time.isNotNull())stop("Use an absolute shape mode with explicit time coordinates.");
-  if(n<3||q<3||first<0||maxit<0||nthreads<1||family<0||family>6||mode<0||mode>2||
+  if(n<3||q<3||first<0||maxit<0||nthreads<1||family<0||family>7||mode<0||mode>2||
      mean.nrow()!=n||mean.ncol()!=m||profile.size()!=n||spectrum.size()!=m||
      full_n<first+n||!(weights.size()==1||weights.size()==full_n||weights.size()==full_n*m)||
      !(phi.size()==1||phi.size()==m)||!(theta.size()==1||theta.size()==m))
@@ -133,7 +133,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
     if(!std::isfinite(h[i])||h[i]<=0)stop("Positive finite profile required.");
     eta[i]=std::log(h[i]);
   }
-  const bool use_omp=(nthreads>1 && family<=3 && (double)n*na>=8192.0);
+  const bool use_omp=(nthreads>1 && (family<=3 || family==7) && (double)n*na>=8192.0);
   auto change=[&](const NumericVector& old,const NumericVector& next) {
     std::vector<double> sums(n);const double *old_data=old.begin(),*next_data=next.begin();
 #ifdef _OPENMP
@@ -161,7 +161,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
         }
       } else {
         for(int a=0;a<na;++a)if(wi[a]>0)
-          sum+=wi[a]*L0glmScalar::change(yi[a],ri[a]+eo*sp_act[a],
+          sum+=wi[a]*logconScalar::change(yi[a],ri[a]+eo*sp_act[a],
             ri[a]+en*sp_act[a],family,phi_act[a],th_act[a],censor);
       }
       sums[i]=(double)sum;
@@ -190,7 +190,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       } else {
         for(int a=0;a<na;++a)if(wi[a]>0) {
           const double signal=eh*sp_act[a],mu=std::max(1e-15,ri[a]+signal);
-          const auto d=L0glmScalar::derivatives(yi[a],mu,family,phi_act[a],th_act[a],censor);
+          const auto d=logconScalar::derivatives(yi[a],mu,family,phi_act[a],th_act[a],censor);
           g+=wi[a]*signal*d.gradient;I+=wi[a]*signal*signal*d.information;
         }
       }
@@ -207,7 +207,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       G.diagonal().array()+=std::max(1e-12,1e-10*G.diagonal().maxCoeff());
       Eigen::VectorXd rhs=C.transpose()*W.asDiagonal()*target;
       std::vector<char> bounds(q,1);bounds[0]=bounds[1]=0;
-      previous_qp=L0glm::nuisance_qp(G,rhs,bounds,true,
+      previous_qp=logcon::nuisance_qp(G,rhs,bounds,true,
         previous_qp.size()?&previous_qp:nullptr);
       proposed=C*previous_qp;
     } else {
@@ -252,7 +252,7 @@ List slcn_log_profile(NumericMatrix y,NumericMatrix mean,NumericVector profile,
       if(lo)bound[q-2]=-1e-6;
       if(hi)bound[q-2+lo]=-1e-6;
       Eigen::VectorXd dual_rhs=sparse_D*unconstrained-bound;
-      Eigen::VectorXd multiplier=L0glm::nuisance_qp(dual_G,dual_rhs,std::vector<char>(ncon,1),true,
+      Eigen::VectorXd multiplier=logcon::nuisance_qp(dual_G,dual_rhs,std::vector<char>(ncon,1),true,
         previous_qp.size()?&previous_qp:nullptr);
       previous_qp=multiplier;
       Eigen::VectorXd node=unconstrained-inverse_D*multiplier;

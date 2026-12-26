@@ -241,11 +241,15 @@ values](https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/ins
 ### Earlier attempts at automatic NMF or NTF best rank recovery
 
 `logconNMF` estimates the rank from the ion data in two stages. First,
-`L0glm` regresses each chromatogram on shifted copies of the
-time-varying PSF. It selects peak positions jointly across ions with a
-grouped L_0 penalty, solving a sequence of convex, adaptively weighted
-ridge subproblems. After alignment, `logconNMF` alternates updates of
-the shared spectra and the sample-specific log-concave profiles. Its
+native banded grouped L_0 screening (or
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+via
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md))
+regresses each chromatogram on shifted copies of the time-varying PSF.
+It selects peak positions jointly across ions with a grouped L_0
+penalty, solving a sequence of convex, adaptively weighted ridge
+subproblems. After alignment, `logconNMF` alternates updates of the
+shared spectra and the sample-specific log-concave profiles. Its
 active-set search can drop a weak component, add a residual-supported
 candidate or fuse overlapping neighbours. A change is accepted only if
 it lowers the generalised information criterion (GIC) on the original

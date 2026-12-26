@@ -3,19 +3,25 @@
 S3method("[",ooc_matrix)
 S3method("[",ooc_profiles)
 S3method("[<-",ooc_profiles)
+S3method(AIC,logcon_deco_fit)
 S3method(AIC,simultaneousNMF)
 S3method(AIC,splogconNMF)
+S3method(BIC,logcon_deco_fit)
 S3method(BIC,simultaneousNMF)
 S3method(BIC,splogconNMF)
+S3method(EBIC,logcon_deco_fit)
 S3method(EBIC,simultaneousNMF)
 S3method(EBIC,splogconNMF)
+S3method(GIC,logcon_deco_fit)
 S3method(GIC,simultaneousNMF)
 S3method(GIC,splogconNMF)
+S3method(MBIC,logcon_deco_fit)
 S3method(MBIC,simultaneousNMF)
 S3method(MBIC,splogconNMF)
 S3method(as.matrix,ooc_matrix)
 S3method(as.matrix,ooc_profiles)
 S3method(coef,logconNMF_fit)
+S3method(coef,logcon_deco_fit)
 S3method(coef,simultaneousNMF)
 S3method(coef,splogconNMF)
 S3method(dim,ooc_matrix)
@@ -23,8 +29,10 @@ S3method(dim,ooc_profiles)
 S3method(fitted,logconNMF_fit)
 S3method(fitted,simultaneousNMF)
 S3method(fitted,splogconNMF)
+S3method(logLik,logcon_deco_fit)
 S3method(logLik,simultaneousNMF)
 S3method(logLik,splogconNMF)
+S3method(nobs,logcon_deco_fit)
 S3method(nobs,simultaneousNMF)
 S3method(nobs,splogconNMF)
 S3method(plot,logconNMF_gap)
@@ -37,35 +45,36 @@ export(EBIC)
 export(GIC)
 export(MBIC)
 export(aggregateChannels)
+export(blindDeco)
 export(channelGroups)
 export(conditionalSolverAvailable)
 export(convKernel)
 export(convMatrix)
+export(estimateKernel)
 export(estimatePSF)
 export(estimatePSFFromStd)
 export(estimateSignalNoise)
 export(fitLogConcaveProfile)
+export(gammaCensored)
+export(gammaScale)
 export(gicGap)
-export(l0glmBlindDeco)
-export(l0glmDecoEstKernel)
-export(l0glmSparseDeco)
 export(logConcSmooth)
 export(logconNMF)
+export(logconThreads)
+export(nb1)
+export(plotMat)
+export(presetLambda)
 export(refitCandidate)
 export(sampleNMF)
 export(shiftKernel)
 export(simulateGCMS)
 export(simulateGCMSSamples)
+export(sparseDeco)
 export(splogconNMF)
-import(L0glm)
+export(temporalDispersion)
 import(Matrix)
 import(grDevices)
 import(methods)
-importFrom(L0glm,
-  EBIC,
-  GIC,
-  MBIC
-)
 importFrom(Matrix,
   Diagonal,
   Matrix,
@@ -75,6 +84,7 @@ importFrom(Matrix,
 )
 importFrom(Rcpp,evalCpp)
 importFrom(cobs,cobs)
+importFrom(grDevices,colorRampPalette)
 importFrom(graphics,
   abline,
   axis,
@@ -106,6 +116,7 @@ importFrom(stats,
   fitted,
   gaussian,
   integrate,
+  inverse.gaussian,
   lm,
   logLik,
   mad,
@@ -118,6 +129,7 @@ importFrom(stats,
   pnorm,
   poisson,
   predict,
+  qchisq,
   qnorm,
   quantile,
   quasipoisson,

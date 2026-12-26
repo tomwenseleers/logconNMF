@@ -16,7 +16,7 @@
 #' The returned sparse matrix \code{X} has one column per requested output
 #' retention time.  Column \code{j} contains the PSF centred at
 #' \code{output_timepoints[j]} and is normalised to sum to one.  It can be
-#' passed as the \code{X} argument to \code{\link{l0glmSparseDeco}} for
+#' passed as the \code{X} argument to \code{\link{sparseDeco}} for
 #' deconvolution with a time-varying PSF.
 #'
 #' @param y Numeric vector containing the alkane ladder total ion chromatogram.
@@ -88,7 +88,7 @@
 #' @example examples/estimatePSFFromStd.R
 #'
 #' @seealso \code{\link{estimatePSF}} for unified standard and blind estimation,
-#'   \code{\link{l0glmSparseDeco}}, \code{\link{logConcSmooth}},
+#'   \code{\link{sparseDeco}}, \code{\link{logConcSmooth}},
 #'   \code{\link{convMatrix}}
 #'
 #' @importFrom Matrix sparseMatrix

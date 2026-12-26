@@ -14,24 +14,13 @@
 #' backgrounds.
 #'
 #' @keywords internal
-#' @import L0glm
 #' @useDynLib logconNMF, .registration=TRUE
 #' @importFrom Rcpp evalCpp
 #' @import Matrix
-#' @importFrom stats AIC BIC Gamma approx coef cor dgamma dnorm fitted gaussian integrate lm logLik mad median nobs optim pchisq plogis pnorm poisson predict qnorm quantile quasipoisson rbinom rgamma rlnorm rnorm rpois runif sd setNames var
+#' @importFrom stats AIC BIC Gamma approx coef cor dgamma dnorm fitted gaussian integrate inverse.gaussian lm logLik mad median nobs optim pchisq plogis pnorm poisson predict qchisq qnorm quantile quasipoisson rbinom rgamma rlnorm rnorm rpois runif sd setNames var
 #' @importFrom graphics abline axis box layout legend lines matplot mtext par plot points polygon segments text title
 #' @import grDevices methods
 #' @importFrom utils data flush.console
 "_PACKAGE"
-
-#' @importFrom L0glm GIC
-#' @export
-L0glm::GIC
-#' @importFrom L0glm EBIC
-#' @export
-L0glm::EBIC
-#' @importFrom L0glm MBIC
-#' @export
-L0glm::MBIC
 
 utils::globalVariables("simulatedSpectra")

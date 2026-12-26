@@ -1,4 +1,4 @@
-library(L0glm)
+library(logconNMF)
 data(gcmsData2)
 plotMat(gcmsData2,
       xlab = "Elution time (min)",

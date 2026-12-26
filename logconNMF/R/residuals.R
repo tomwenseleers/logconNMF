@@ -18,7 +18,7 @@ residuals.splogconNMF <- function(object,y=object$y,type=c("pearson","response")
   spec<-object$spec;phi<-spec$dispersion;theta<-spec$theta
   variance<-switch(spec$name,gaussian=matrix(phi,nrow(mu),ncol(mu)),poisson=mu,
     quasipoisson=phi*mu,nb=mu+mu^2/theta,nb1=phi*mu,
-    Gamma=phi*mu^2,Gamma_scale=phi*mu)
+    Gamma=phi*mu^2,Gamma_scale=phi*mu,inverse.gaussian=phi*mu^3)
   expected<-mu
   detection<-object$control$censor
   if(is.null(detection)) detection<-0

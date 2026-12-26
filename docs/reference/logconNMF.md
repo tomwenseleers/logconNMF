@@ -30,7 +30,9 @@ logconNMF(
   verbose = FALSE,
   time = NULL,
   objective.trace = FALSE,
-  truth.profiles = NULL
+  truth.profiles = NULL,
+  ic = NULL,
+  alpha = 0.05
 )
 
 conditionalSolverAvailable()
@@ -78,10 +80,10 @@ sampleNMF(object, sample = 1L)
 
   Identity-link noise family: `gaussian`, `poisson`, `quasipoisson`,
   [`mgcv::nb`](https://rdrr.io/pkg/mgcv/man/negbin.html), `Gamma`,
-  [`nb1()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html),
-  [`gammaScale()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   or
-  [`gammaCensored()`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html).
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
   The corresponding names, including `"nb"`, `"nb1"` and
   `"Gamma_scale"`, are also accepted. Count likelihoods require integer
   counts; quasipoisson accepts nonnegative intensities. Gaussian
@@ -109,7 +111,7 @@ sampleNMF(object, sample = 1L)
   NB1 variance-to-mean ratio or common Gamma scale. `NULL` estimates a
   pooled value from temporal differences and freezes it. Parameters
   supplied in a
-  [signal_families](https://tomwenseleers.github.io/L0glm/reference/signal_families.html)
+  [signal_families](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
   object are used when this argument is omitted. Poisson and NB2 use
   unit dispersion.
 
@@ -279,6 +281,18 @@ sampleNMF(object, sample = 1L)
   both trajectories with `fit$gic_gap` and `plot(fit$gic_gap)`. See
   [`gicGap()`](https://tomwenseleers.github.io/logconNMF/reference/gicGap.md).
 
+- ic:
+
+  Optional unified information criterion (`"prediction"` for minimax
+  predictive risk, `"support"` for FWER-calibrated support recovery at
+  level `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`).
+  Overrides `lambda` when supplied.
+
+- alpha:
+
+  Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+  `lambda = "support"` (default `0.05`).
+
 - object:
 
   A fitted model returned by `logconNMF()`. `sampleNMF()` takes a
@@ -319,7 +333,7 @@ A fitted object with estimated `rank`, the number of single-sample
 components or shared components. Use
 [`coef()`](https://rdrr.io/r/stats/coef.html),
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 in either mode. [`fitted()`](https://rdrr.io/r/stats/fitted.values.html)
 returns one sample on its original grid. A simultaneous fit includes
 consensus spectra `P`, sample-by-compound `areas`, `compounds`,
@@ -356,7 +370,7 @@ interval. Profile shapes and smooth backgrounds carry no additional rank
 charge.
 
 The simultaneous `objective` and reported information criteria such as
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 also count estimated noise parameters. The single-sample `objective`
 drops that constant charge for a fixed noise specification. Local
 refinement and fusion, deletion or addition of candidate components
@@ -435,7 +449,7 @@ in `integrated_area`, and consensus IDs in `compound_id`. Alignment and
 exposure are included in the profiles and spectra. Use
 [`coef()`](https://rdrr.io/r/stats/coef.html),
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
-[`GIC()`](https://tomwenseleers.github.io/L0glm/reference/model_criteria.html)
+[`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
 on the returned view. The view carries no observed matrix.
 
 ## Automatic solver selection

@@ -31,7 +31,7 @@ solvers depending on the noise family, weights, exposure and offset:
 
 | Aspect | Conditional count solver (default for counts) | General identity-link solver |
 |:--|:--|:--|
-| **Applicable models** | Identity-link `poisson` and `quasipoisson` with unit weights/exposure and zero offset | All 7 families (`gaussian`, `poisson`, `quasipoisson`, `nb`, `nb1`, `gammaCensored`, `gammaScale`), arbitrary weights, exposures and offsets |
+| **Applicable models** | Identity-link `poisson` and `quasipoisson` with unit weights/exposure and zero offset | All 8 families (`gaussian`, `poisson`, `quasipoisson`, `nb`, `nb1`, `gammaCensored`, `gammaScale`, `inverse.gaussian`), arbitrary weights, exposures and offsets |
 | **Effective selection dimension \(d_{\rm sel}\)** | \(\sum_{k=1}^K(\|p_k\|_0-1)+\sum_{s,k}d(h_{s\cdot k})\) (free positive spectral ions plus log-concave face dimensions; plus \(d_\nu\) in reported IC) | \(mK + d_\nu\) (single sample) or \((m-1)G + L + d_\nu\) (simultaneous) |
 | **GIC penalty scale \(\lambda_{\rm eff}\)** | \(\kappa\log(p)\log\log(n)\) (single sample: PSF width \(p\), scan count \(n\); joint: \(p=n=\sum_s n_s\)) | Same \(\kappa\log(p)\log\log(n)\) scale |
 | **Storage & parallelism** | Tiled disk-backed observations/means + OpenMP across samples and ion stripes | In-memory (single) or disk-backed 32-channel block reads (simultaneous) + OpenMP |
@@ -39,7 +39,7 @@ solvers depending on the noise family, weights, exposure and offset:
 
 ### Numerical reproducibility
 
-Two valid difference orders determine the two lag-one moment equations. `L0glm::temporalDispersion()` solves them directly and checks the nonnegative boundary solutions. Small changes in dispersion can otherwise alter the support selected by the initial sparse regression. The single-sample start and conditional refinement use R's internal accumulation for matrix products and restore the caller's setting on exit.
+Two valid difference orders determine the two lag-one moment equations. `temporalDispersion()` solves them directly and checks the nonnegative boundary solutions. Small changes in dispersion can otherwise alter the support selected by the initial sparse regression. The single-sample start and conditional refinement use R's internal accumulation for matrix products and restore the caller's setting on exit.
 
 During alignment, the cosine distance between unit spectra is half the squared Euclidean distance between them. Computing it in this form keeps distances nonnegative for nearly identical spectra. If all the signal lies in a single ion group in either sample, every positive grouped spectrum points in the same direction. The alignment then uses the original ions if both samples retain them.
 
@@ -364,23 +364,20 @@ all channel coefficients at one candidate position. Independent selection
 instead uses \(\sum_{rj}\mathbf1\{C_{rj}\ne0\}\). Background terms are
 compulsory and unpenalized in the coefficient updates.
 
-L0glm approximates these sparse-selection objectives with adaptive ridge
-within GLM IRLS, followed by optional relaxed refitting. Its GIC preset
-supplies the information-criterion scale
-
-\[
-\lambda_{\rm IC}=\log p\,\log\log n,
-\]
-
-with natural logarithms; AIC uses \(2\) and BIC uses \(\log n\).
-The high-dimensional GIC scale follows
+Native banded adaptive-ridge IRLS (for factorization initialization) and
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/) (for
+`sparseDeco()` and `blindDeco()`) solve these sparse-selection objectives
+with optional relaxed refitting. Harmonised penalty presets support unified
+`ic = "prediction"` (minimax predictive risk \(\lambda = 2 + \log p\)) and
+`ic = "support"` (FWER-calibrated \(\chi^2_1\) quantile
+\(q_{\chi^2_1}(1-\alpha/p)\) at nominal \(\alpha = 0.05\)), alongside classic
+GIC \(\lambda_{\rm IC}=\log p\,\log\log n\), AIC (\(2\)), BIC (\(\log n\)),
+EBIC, and MBIC. The high-dimensional GIC scale follows
 [Fan & Tang (2013)](https://doi.org/10.1111/rssb.12001). The working adaptive
 ridge uses a quarter of the selection scale with the appropriate dispersion
-factor. See [L0glm's algorithm](https://tomwenseleers.github.io/L0glm/articles/algorithm.html)
-for the inverse-square updates and their quadratic calibration. The grouped
-candidate fit supplies a support for the factorization; its final
-[rank-selection criterion](#rank-selection) has an explicit original-channel
-compound charge.
+factor. The grouped candidate fit supplies a support for the factorization; its
+final [rank-selection criterion](#rank-selection) has an explicit
+original-channel compound charge.
 
 The sparse pulse-train formulation was inspired by
 [de Rooi & Eilers (2011)](https://doi.org/10.1016/j.aca.2011.05.030).
@@ -467,19 +464,22 @@ X(g)c_j=T(c_j)g,
 \]
 
 where \(T(c_j)\) contains shifted copies of the spike train. This gives a second
-nonnegative GLM. Blind estimation therefore alternates **two L0glm fits**:
-one estimates spike trains and background given the current kernel; the other
-estimates the kernel given those spike trains. They form an alternating
-block-coordinate procedure for the joint sparse-likelihood target
+nonnegative GLM. Blind estimation (`blindDeco()`) therefore alternates **two
+conditional fits**: `sparseDeco()` (via `autoSelect::gselect()`) estimates
+spike trains and background given the current kernel, and `estimateKernel()`
+estimates the kernel given those spike trains via native damped nonnegative
+IRLS. They form an alternating block-coordinate procedure for the joint
+sparse-likelihood target
 
 \[
 \mathcal G(C,A,g)
 =-2\ell_\nu\{X(g)C+BA+O;Y\}+\lambda_g s(C),
 \]
 
-under nonnegativity and a normalized, log-concave kernel. The conditional
-updates use adaptive ridge and kernel shape smoothing. Their complete
-spike/background reconstructions are compared using the requested IC.
+under nonnegativity and a normalized, log-concave kernel. Complete
+spike/background reconstructions are compared using the requested IC,
+including median-pedestal trimming and damped geometric over-relaxation
+candidates to accelerate escape from overly broad starting PSFs.
 
 The PSF fit's ridge center is the current kernel. The implementation
 normalizes each informative channel's spike train for conditioning and rescales
@@ -729,7 +729,7 @@ component signal in the offset and use the specified observation likelihood.
 For chromatograms the basis should vary much more slowly than an individual
 peak. A lower-quantile background fit initializes isolated-peak calibration.
 
-### Seven identity-link signal models
+### Eight identity-link signal models
 
 | Noise model | Variance | Negative log-likelihood score in the mean |
 |:--|:--|:--|
@@ -740,9 +740,12 @@ peak. A lower-quantile background fit initializes isolated-peak calibration.
 | Gamma | \(\phi\mu^2\) | \((\mu-y)/(\phi\mu^2)\) |
 | NB1 | \(\phi\mu\) | \(\{\psi(a)-\psi(a+y)+\log\phi\}/(\phi-1)\), \(a=\mu/(\phi-1)\) |
 | Common-scale Gamma | \(b_0\mu\) | \(\{\psi(\mu/b_0)+\log b_0-\log y\}/b_0\) |
+| Inverse Gaussian | \(\phi\mu^3\) | \((\mu-y)/(\phi\mu^3)\) |
 
-The final two models use the exact distributions documented in
-[`signal_families`](https://tomwenseleers.github.io/L0glm/reference/signal_families.html). Their observed positive
+The NB1, common-scale Gamma, and censored Gamma models use the exact
+distributions documented in [`signal_families`](../reference/signal_families.html).
+NB2 also accepts family constructors from `autoSelect::select_nb()`,
+`autoCluster::cluster_nb()`, `mgcv::nb()`, and `MASS::negative.binomial()`. Their observed positive
 curvatures are differences of trigamma functions for NB1 and
 \(\psi_1(\mu/b_0)/b_0^2\) for common-scale Gamma. The latter is convex in the
 mean; the NB1 curvature is nonnegative because trigamma decreases on the
@@ -1069,8 +1072,10 @@ w^{\rm pilot}_{ij}=w_{ij}\,
 \frac{\widetilde\mu_{ij}}{\operatorname{Var}(Y_{ij}\mid\widetilde\mu_{ij},\nu)}.
 \]
 
-It fits grouped nonnegative `l0glmFit()` on the PSF design with compulsory
-background, using the unadjusted \(\lambda_{\rm IC}\). The starting search
+It fits grouped nonnegative banded adaptive-ridge IRLS (or
+`autoSelect::gselect()` when `initial_solver = list(solver = "autoSelect")` is
+requested) on the PSF design with compulsory background, using the unadjusted
+\(\lambda_{\rm IC}\). The starting search
 and original-channel polish use
 \[
 J_0=-2\ell_\nu+m\lambda_{\rm IC}K.
@@ -1403,11 +1408,13 @@ RT bins avoid an all-occurrence pairwise similarity matrix.
 
 ## Methodological foundations and implementation
 
-Sparse pulse-train regression builds on de Rooi & Eilers, and the adaptive
-ridge initialization uses L0glm's extensions of reweighted quadratic selection.
-Eilers' work motivates positive shape-constrained profiles; generalized and
-deviance matrix factorization provide the likelihood framework. Bregman and
-size-adjusted Poisson clustering supply useful spectral and channel geometries.
+Sparse pulse-train regression builds on de Rooi & Eilers, with native banded
+adaptive-ridge IRLS for initialization and `autoSelect::gselect()` for fixed-
+and blind-PSF deconvolution (`sparseDeco()`, `blindDeco()`). Eilers' work
+motivates positive shape-constrained profiles; generalized and deviance matrix
+factorization provide the likelihood framework. Bregman and size-adjusted
+Poisson clustering (`autoCluster::gcluster()`) supply spectral and channel
+geometries.
 
 The likelihood-based hard shape solves, complete original-channel rank moves,
 windowed kernel checkpoints and simultaneous normalization/acceptance rules above

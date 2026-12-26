@@ -40,7 +40,7 @@ and Gaussian absorbance noise (\(\sigma = 0.004\) AU) is added.
 
 ```{r simulate-hplc}
 library(logconNMF)
-L0glm::l0glmThreads(blas = 1L, openmp = 1L)
+logconThreads(blas = 1L, openmp = 1L)
 
 set.seed(123)
 T_lc <- 240L

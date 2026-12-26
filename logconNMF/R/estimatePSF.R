@@ -32,7 +32,7 @@
 #'   channels, and an integer requests that many outcome groups at most.
 #'   `TRUE` uses at most 32 groups. The default uses the total-ion signal.
 #'   Poisson distances use channel totals as size factors and native OpenMP
-#'   Ward or Bregman clustering; see [glmCluster()].
+#'   Ward or Bregman clustering; see [autoCluster::gcluster()].
 #' @param dispersion,theta Shared noise parameters, as in [splogconNMF()].
 #'   Omitted parameters are estimated from temporal differences and held fixed
 #'   during PSF estimation. For NB2, `theta` is the shape parameter.
@@ -46,7 +46,7 @@
 #'   to 41 scans. `kernel_est` supplies a vector or one kernel row per window.
 #'   `maxiter=8L` and `tol=1e-3` control blind iterations; `maxiter=0L` returns
 #'   the supplied kernel design directly. `fit` is a named list of additional
-#'   [l0glmBlindDeco()] fitting options, such as `IC`.
+#'   [blindDeco()] fitting options, such as `IC`.
 #'   Standard controls include `n_peaks=NULL`, `baseline_df=NULL`,
 #'   `baseline_tau=0.05`, `peak_snr=5`, `peak_height=NULL`,
 #'   `peak_min_distance=NULL`, `support_fraction=0.005`, `psf_mass=0.999` and
@@ -74,7 +74,7 @@
 #' and resampled to the sample scan interval. Isolated-peak fitting, automatic
 #' support and interpolation share helpers with [estimatePSFFromStd()].
 #'
-#' **Blind refinement.** [l0glmBlindDeco()] alternates sparse nonnegative
+#' **Blind refinement.** [blindDeco()] alternates sparse nonnegative
 #' spike fitting with PSF estimation. Completed candidates are compared using
 #' the requested information criterion and the best checkpoint is retained.
 #' The unpenalized background and any known offset enter both updates.
@@ -114,12 +114,12 @@
 #'   `method`, noise `spec`, Gamma detection limit `censor`, aggregation diagnostics, optional `calibration`,
 #'   blind `windows`, `iterations`, `converged` and elapsed `seconds`.
 #'   The result can be passed directly as `X=psf$X` to [splogconNMF()] or
-#'   [l0glmFit()]. No observed matrix is retained.
+#'   [autoSelect::gselect()]. No observed matrix is retained.
 #' @references de Rooi, J. J. and Eilers, P. H. C. (2011).
 #'   Deconvolution of pulse trains with the L0 penalty.
 #'   *Analytica Chimica Acta* 705, 218--226. \doi{10.1016/j.aca.2011.05.030}.
-#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [l0glmBlindDeco()], [estimatePSFFromStd()],
-#'   [splogconNMF()], [glmCluster()], [convKernel()], [convMatrix()]
+#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [blindDeco()], [estimatePSFFromStd()],
+#'   [splogconNMF()], [autoCluster::gcluster()], [convKernel()], [convMatrix()]
 #' @example examples/estimatePSF.R
 #' @md
 #' @importFrom stats Gamma quasipoisson
@@ -131,7 +131,7 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
                          weights=NULL, offset=NULL, ncores=NULL,
                          control=list(), verbose=FALSE) {
   begun<-proc.time()[["elapsed"]];method<-match.arg(method)
-  ncores<-nmf_threads(ncores);L0glm_deco_length(nwindows,"nwindows",1L)
+  ncores<-nmf_threads(ncores);deco_length(nwindows,"nwindows",1L)
   sample<-.psf_input(y,time);Y<-sample$Y;time<-sample$time;n<-nrow(Y)
   if(nwindows>n)stop("nwindows cannot exceed the number of scans.",call.=FALSE)
   defaults<-list(n_peaks=NULL,baseline_df=NULL,baseline_tau=.05,peak_snr=5,
@@ -163,7 +163,7 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
     standard$seconds <- proc.time()[["elapsed"]]-begun
     return(standard)
   }
-  L0glm_deco_length(control$maxiter,"maxiter",0L)
+  deco_length(control$maxiter,"maxiter",0L)
   if(!is.numeric(control$tol)||length(control$tol)!=1L||!is.finite(control$tol)||control$tol<0)
     stop("tol must be finite and nonnegative.",call.=FALSE)
   if(!is.numeric(control$censor)||length(control$censor)!=1L||!is.finite(control$censor)||control$censor<0)
@@ -219,7 +219,7 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
     L<-control$L
     if(is.null(L)) L<-if(is.null(control$kernel_est)) min(41L,2L*floor((n-1L)/2L)+1L) else
       if(is.matrix(control$kernel_est)) ncol(control$kernel_est) else length(control$kernel_est)
-    L0glm_deco_length(L,"L",3L)
+    deco_length(L,"L",3L)
     if(is.matrix(control$kernel_est)&&nrow(control$kernel_est)!=nwindows)
       stop("kernel_est must have one row per window.",call.=FALSE)
     if(L%%2L==0L) stop("L must be odd.",call.=FALSE)
@@ -250,9 +250,9 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
       }
       if(control$maxiter==0L) {
         if(is.null(initial))stop("Supply kernel_est when maxiter=0.",call.=FALSE)
-        list(g_hat=L0glm_deco_kernel(initial,normalize=TRUE),iterations=0L,
+        list(g_hat=deco_kernel(initial,normalize=TRUE),iterations=0L,
           best_iteration=0L,converged=TRUE,selection_trace=numeric(),deviance_trace=numeric())
-      } else do.call(l0glmBlindDeco,args)
+      } else do.call(blindDeco,args)
       })
       value<-Reduce(`+`,lapply(fitted,function(z).psf_log_tail(z$g_hat)))/length(fitted)
       kernels[j,]<-if(control$maxiter==0L)fitted[[1L]]$g_hat else exp(value-max(value))
@@ -318,16 +318,22 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
   n<-nrow(Y);m<-ncol(Y)
   if(isTRUE(k)) k<-32L
   if(is.null(k)||identical(k,FALSE)) k<-m
-  L0glm_deco_length(k,"precluster",1L);k<-min(m,k)
+  deco_length(k,"precluster",1L);k<-min(m,k)
   if(k==m) return(list(Y=Y,W=W,O=O,spec=spec,group=seq_len(m),original_channels=m,moment_matched=FALSE,weight_approximation=FALSE))
   group<-if(k==1L) rep(1L,m) else {
-    count<-spec$name%in%c("poisson","quasipoisson","nb","nb1")
-    cl<-glmCluster(if(count)pmax(Y,0) else Y,weights=W,
-      family=if(count)poisson("identity") else .psf_model_family(spec,0),
-      method=if(count)"poissondist" else "deviance",
-      size_fac=if(count)colSums(pmax(Y,0)) else NULL,k=k,
-      linkage=linkage,nthreads=ncores)
-    cl$clusterids
+    count <- spec$name %in% c("poisson", "quasipoisson", "nb", "nb1")
+    if (count) {
+      cl <- autoCluster::gcluster(
+        pmax(Y, 0), K = k, margin = 2L,
+        family = stats::poisson("identity"), offset = "size",
+        weights = if (length(W) == 1L) NULL else W,
+        engine = "agglomerative", linkage = linkage, ncores = ncores)
+      cl$cluster
+    } else {
+      autoCluster::cluster_channels(
+        Y, weights = W, family = .psf_model_family(spec, 0),
+        method = "deviance", k = k, linkage = linkage, nthreads = ncores)$clusterids
+    }
   }
   P<-sparseMatrix(i=seq_len(m),j=group,x=1,dims=c(m,k));sizes<-tabulate(group,nbins=k)
   sums<-as.matrix(Y%*%P);fractions<-colSums(pmax(Y,0))/as.numeric(colSums(pmax(sums,0)))[group]
@@ -348,7 +354,8 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
   nb=mgcv::nb(theta=spec$theta,link="identity"),
   nb1=nb1(spec$dispersion,link="identity"),
   Gamma=gammaCensored(spec$dispersion,link="identity",censor=censor),
-  Gamma_scale=gammaScale(spec$dispersion,link="identity",censor=censor))
+  Gamma_scale=gammaScale(spec$dispersion,link="identity",censor=censor),
+  inverse.gaussian=inverse.gaussian("identity"))
 
 .psf_standard<-function(Y,time,W,O,spec,dt,control,ncores) {
   n<-nrow(Y);m<-ncol(Y)
@@ -390,7 +397,7 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
   })
   half<-as.numeric(quantile(vapply(fitted,`[[`,0,"half"),control$support_quantile,names=FALSE))
   L<-if(is.null(control$L)) 2L*ceiling(half/dt)+1L else control$L
-  L0glm_deco_length(L,"L",3L);if(L%%2L==0L)stop("L must be odd.",call.=FALSE)
+  deco_length(L,"L",3L);if(L%%2L==0L)stop("L must be odd.",call.=FALSE)
   offsets<-(seq_len(L)-(L+1L)%/%2L)*dt
   kernels<-t(vapply(fitted,function(z) {
     h<-approx(z$x,z$h,xout=offsets,yleft=0,yright=0)$y

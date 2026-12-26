@@ -39,62 +39,119 @@ slcn_temporal_order <- function(model) {
 }
 
 slcn_initial_solver <- function(settings = list()) {
-  if (!is.list(settings) || length(settings) && (is.null(names(settings)) ||
+  allowed <- c("solver", "method", "precond", "tol", "maxit", "max.memory",
+               "NaturalOrdering", "engine", "max_sweeps")
+  if (!is.list(settings) || (length(settings) && (is.null(names(settings)) ||
       anyNA(names(settings)) || any(!nzchar(names(settings))) || anyDuplicated(names(settings)) ||
-      length(setdiff(names(settings), names(formals(controlSolverGen))))))
-    stop("Use a named initial_solver list of controlSolverGen() arguments.", call. = FALSE)
-  settings <- utils::modifyList(list(solver = "eigen", method = 1L), settings, keep.null = TRUE)
+      length(setdiff(names(settings), allowed)))))
+    stop("Use a named initial_solver list of valid solver settings.", call. = FALSE)
+  settings <- utils::modifyList(list(solver = "eigen", method = 1L, tol = 1e-10), settings, keep.null = TRUE)
   if (!is.character(settings$solver) || length(settings$solver) != 1L ||
-      is.na(settings$solver) || !settings$solver %in% c("eigen", "bigGlm", "bigglm", "glmnet", "osqp"))
+      is.na(settings$solver) || !settings$solver %in% c("autoSelect", "eigen", "bigGlm", "bigglm", "glmnet", "osqp"))
     stop("Invalid initial_solver solver.", call. = FALSE)
-  if (identical(settings$solver, "eigen") && (!is.numeric(settings$method) ||
+  if (!is.null(settings$method) && (!is.numeric(settings$method) ||
       length(settings$method) != 1L || is.na(settings$method) || !settings$method %in% 1:6))
     stop("initial_solver method must be an Eigen method from 1 to 6.", call. = FALSE)
-  list(solver = settings$solver, method = settings$method,
-    control.solver = do.call(controlSolverGen, settings))
+  if (!is.null(settings$precond) && (!is.numeric(settings$precond) ||
+      length(settings$precond) != 1L || is.na(settings$precond) || !settings$precond %in% 0:3))
+    stop("initial_solver precond must be an integer from 0 to 3.", call. = FALSE)
+  if (!is.null(settings$max.memory) && (!is.numeric(settings$max.memory) ||
+      length(settings$max.memory) != 1L || !is.finite(settings$max.memory) || settings$max.memory < 0))
+    stop("initial_solver max.memory must be a finite nonnegative number.", call. = FALSE)
+  settings
 }
 
-slcn_dictionary_fit <- function(arguments, settings=list(), fallback=TRUE) {
-  solver <- slcn_initial_solver(settings)
-  arguments[names(solver)] <- solver
-  tryCatch(do.call(l0glmFit, arguments), error = function(error) {
-    if (!isTRUE(fallback) || !identical(solver$solver, "eigen") ||
-        !solver$method %in% 1:2 || !grepl("exceeds the Gram/factor workspace budget",
-          conditionMessage(error), fixed = TRUE)) stop(error)
-    message("Initial component selection exceeded the Cholesky workspace budget; ",
-      "retrying with Eigen CG and diagonal preconditioning.")
-    retry <- utils::modifyList(settings,
-      list(solver = "eigen", method = 3L, precond = 1L), keep.null = TRUE)
-    arguments[names(solver)] <- slcn_initial_solver(retry)
-    do.call(l0glmFit, arguments)
-  })
+slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
+  cfg <- slcn_initial_solver(settings)
+  X <- methods::as(Matrix::Matrix(arguments$X, sparse = TRUE), "dgCMatrix")
+  Y <- as.matrix(arguments$y); storage.mode(Y) <- "double"
+  n <- nrow(Y); m <- ncol(Y); p_all <- ncol(X)
+  W <- slcn_weights(arguments$weights, n, m, default = 1)
+  if (length(W) == 1L) W <- matrix(W, n, 1L) else W <- as.matrix(W)
+  storage.mode(W) <- "double"
+  O <- slcn_weights(arguments$offset, n, m, default = 0)
+  if (length(O) == 1L) O <- matrix(O, n, 1L) else O <- as.matrix(O)
+  storage.mode(O) <- "double"
+  always <- if (is.null(arguments$always.include)) integer(0) else as.integer(arguments$always.include)
+  lambda <- as.numeric(arguments$lambda)
+  ncores <- if (is.null(arguments$ncores)) 1L else as.integer(arguments$ncores)
+  relaxed <- isTRUE(arguments$relaxed)
+  gmax <- if (is.null(arguments$group.maxit)) 4L else as.integer(arguments$group.maxit)
+  tol <- if (is.null(cfg$tol)) 1e-6 else as.numeric(cfg$tol)
+
+  # Optional autoSelect::gselect() backend when explicitly requested
+  if (identical(cfg$solver, "autoSelect") || identical(cfg$engine, "autoSelect")) {
+    p_sel <- p_all - length(always)
+    colnames(X) <- paste0("c", seq_len(p_all))
+    s_eff <- max(0, lambda)
+    pen_val <- if (m <= 1L) s_eff else (0.5 * m + 2.0 * sqrt(0.5 * m * s_eff) + s_eff)
+    gs <- autoSelect::gselect(
+      X = X, y = pmax(Y, 0), family = stats::poisson("identity"),
+      weights = if (ncol(W) == 1L) as.numeric(W[, 1L]) else W,
+      offset = if (ncol(O) == 1L) as.numeric(O[, 1L]) else O,
+      always = if (length(always)) always else NULL,
+      intercept = FALSE, nonnegative = TRUE, grouped = TRUE,
+      ic = "custom", custom_penalty = rep(pen_val, p_sel),
+      exact = FALSE, ncores = ncores, tol = tol
+    )
+    return(list(coefficients = gs$coefficients))
+  }
+
+  # Matrix-free CG budget check for sparse Cholesky workspace compatibility
+  use_cg <- identical(as.integer(cfg$method), 3L)
+  if (!use_cg && !is.null(cfg$max.memory)) {
+    est_gib <- (8.0 * as.double(p_all) * min(as.double(p_all), 64.0) * min(ncores, m)) / (1024^3)
+    if (est_gib > cfg$max.memory) {
+      if (!isTRUE(fallback)) {
+        stop("Poisson Cholesky solve exceeds the Gram/factor workspace budget; use method = 3L (CG).", call. = FALSE)
+      }
+      message("Initial component selection exceeded the Cholesky workspace budget; ",
+              "retrying with Eigen CG and diagonal preconditioning.")
+      use_cg <- TRUE
+    }
+  }
+
+  # Joint banded sparse Cholesky (or CG) initialization with compulsory
+  # background columns B placed at the bottom-right (zero fill-in in L_A under
+  # NaturalOrdering!).
+  slcn_banded_init_cpp(
+    X_in = X, Y = pmax(Y, 0), W = W, O = O,
+    always_idx = always, lambda = lambda,
+    group_maxit = max(1L, gmax), maxit = 25L,
+    relaxed = relaxed, use_cg = use_cg,
+    thresh = 1e-5, tol = tol, nthreads = ncores
+  )
 }
 
 slcn_initial <- function(X, Y, B, spec, W, offset, scalar, ncores,
                          screen_factor = 1, relaxed = TRUE,
                          initial_solver = list(), initial_fallback = TRUE) {
-  p <- ncol(X);q <- ncol(B);pilot <- slcn_pilot(Y)
-  variance <- switch(spec$name, gaussian = matrix(rep(rep_len(spec$dispersion, ncol(Y)), each = nrow(Y)), nrow(Y), ncol(Y)),
-    poisson = pilot, quasipoisson = sweep(pilot, 2, rep_len(spec$dispersion, ncol(Y)), "*"),
-    nb = pilot + sweep(pilot^2, 2, rep_len(spec$theta, ncol(Y)), "/"),
-    nb1 = sweep(pilot, 2, rep_len(spec$dispersion, ncol(Y)), "*"),
-    Gamma_scale = sweep(pilot, 2, rep_len(spec$dispersion, ncol(Y)), "*"),
-    Gamma = sweep(pilot^2, 2, rep_len(spec$dispersion, ncol(Y)), "*"))
-  working_weights <- matrix(pmin(1e12, pmax(1e-12, pilot / pmax(variance, 1e-20))), nrow(Y), ncol(Y)) * W
-  design <- if (q) cbind(X, Matrix(B, sparse = TRUE)) else X
-  arguments <- list(X = design, y = pmax(Y, 0), family = poisson("identity"),
+  p <- ncol(X); q <- ncol(B); m <- ncol(Y); n <- nrow(Y)
+  pilot <- slcn_pilot(Y)
+  variance <- switch(spec$name,
+    gaussian = matrix(rep(rep_len(spec$dispersion, m), each = n), n, m),
+    poisson = pilot,
+    quasipoisson = sweep(pilot, 2, rep_len(spec$dispersion, m), "*"),
+    nb = pilot + sweep(pilot^2, 2, rep_len(spec$theta, m), "/"),
+    nb1 = sweep(pilot, 2, rep_len(spec$dispersion, m), "*"),
+    Gamma_scale = sweep(pilot, 2, rep_len(spec$dispersion, m), "*"),
+    Gamma = sweep(pilot^2, 2, rep_len(spec$dispersion, m), "*"),
+    inverse.gaussian = sweep(pilot^3, 2, rep_len(spec$dispersion, m), "*"))
+  working_weights <- matrix(pmin(1e12, pmax(1e-12, pilot / pmax(variance, 1e-20))), n, m) * W
+  design <- if (q) methods::as(cbind(X, Matrix(B, sparse = TRUE)), "dgCMatrix") else X
+  arguments <- list(
+    X = design, y = pmax(Y, 0), family = poisson("identity"),
     weights = working_weights, offset = offset, lambda = scalar * screen_factor,
-    nonnegative = TRUE, intercept = FALSE, always.include = p + seq_len(q),
+    nonnegative = TRUE, intercept = FALSE, always.include = if (q) p + seq_len(q) else integer(0),
     grouped = TRUE, group.maxit = if (spec$kind == 1L) 6L else 2L,
-    normalize = "none", ncores = ncores)
-  if (relaxed) {
-    arguments$relaxed <- TRUE
-    arguments$local.search <- FALSE
-  }
+    relaxed = relaxed, ncores = ncores
+  )
   fit <- slcn_dictionary_fit(arguments, initial_solver, initial_fallback)
-  beta <- as.matrix(coef(fit));keep <- which(rowSums(beta[seq_len(p), , drop = FALSE]) > 0)
-  H <- X[, keep, drop = FALSE];S <- beta[keep, , drop = FALSE]
-  alpha <- beta[p + seq_len(q), , drop = FALSE]
+  beta <- as.matrix(fit$coefficients)
+  keep <- which(rowSums(beta[seq_len(p), , drop = FALSE]) > 0)
+  H <- X[, keep, drop = FALSE]
+  S <- beta[keep, , drop = FALSE]
+  alpha <- if (q) beta[p + seq_len(q), , drop = FALSE] else matrix(0, 0L, m)
   if (q && spec$kind != 0L) alpha <- pmax(alpha, 1e-8)
   mu <- as.matrix(H %*% S) + B %*% alpha + offset
   list(H = H, S = S, alpha = alpha, mu = mu, source_ids = keep)
@@ -134,7 +191,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
   }
   fixed_refit <- function(model, sweeps = control$native_sweeps, reopen = FALSE) {
     K <- ncol(model$H);q <- ncol(B)
-    if (q && ctx$spec$kind %in% 1:6) {
+    if (q && ctx$spec$kind %in% 1:7) {
       beta <- if (reopen && K) pmax(model$S, .1 * rowMeans(model$S)) else model$S
       mean <- as.matrix(model$H %*% beta) + B %*% model$alpha + offset
       fit <- engine$spolo_spectral_cpp(Y, mean, model$H, t(beta), sweeps, ncores)
@@ -151,7 +208,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
     }
     design <- as(cbind(model$H, Matrix(B, sparse = TRUE)), "dgCMatrix")
     beta <- rbind(if (reopen && K) pmax(model$S, .1 * rowMeans(model$S)) else model$S,
-      pmax(model$alpha, if (ctx$spec$name %in% c("Gamma", "Gamma_scale")) 1e-8 else 0))
+      pmax(model$alpha, if (ctx$spec$name %in% c("Gamma", "Gamma_scale", "inverse.gaussian")) 1e-8 else 0))
     mean <- as.matrix(design %*% beta) + offset
     fit <- engine$spolo_spectral_cpp(Y, mean, design, t(beta), sweeps, ncores)
     result <- model
@@ -225,7 +282,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #' and shark-fin peaks while retaining all original outcome channels.
 #'
 #' @param X Nonnegative scans-by-candidates matrix, typically shifted copies of
-#'   a point-spread function from [convMatrix()] or [l0glmBlindDeco()]. Columns
+#'   a point-spread function from [convMatrix()] or [blindDeco()]. Columns
 #'   must have contiguous log-concave positive support. Dense and sparse inputs
 #'   are accepted and stored sparsely; columns are normalized to unit sum.
 #' @param y Numeric scans-by-channels matrix or a single-channel vector.
@@ -292,13 +349,17 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   fit, with the remaining components and background held in an offset.
 #'   `original_cleanup=TRUE` enables a final original-channel deletion, local
 #'   fusion and residual-discovery pass. Set it to `FALSE` to skip that pass.
-#'   `initial_solver` supplies named [L0glm::controlSolverGen()] arguments for
-#'   the initial component-selection fit, including `solver`, `method`,
-#'   `precond`, `tol`, `maxit` and `max.memory` (GiB). For example,
+#'   `initial_solver` supplies named linear-solver arguments for
+#'   the initial component-selection fit, including `solver` (`"eigen"` or
+#'   `"autoSelect"`), `method` (`1L` for banded sparse Cholesky, `3L` for
+#'   matrix-free diagonally preconditioned conjugate gradients), `precond`,
+#'   `tol`, `maxit` and `max.memory` (GiB). For example,
 #'   `list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
-#'   requests Eigen conjugate gradients with diagonal preconditioning.
-#'   The default is Eigen Cholesky. If that fit exceeds L0glm's Gram/factor
-#'   workspace budget, `initial_fallback=TRUE` retries with diagonally
+#'   requests Eigen conjugate gradients with diagonal preconditioning, while
+#'   `list(initial_solver=list(solver="autoSelect"))` delegates initialization
+#'   to [autoSelect::gselect()].
+#'   The default is native banded Eigen Cholesky. If that fit exceeds the
+#'   Gram/factor workspace budget, `initial_fallback=TRUE` retries with diagonally
 #'   preconditioned CG and reports the switch. The retry retains the memory
 #'   limit, data, weights, background, penalty and component-selection settings.
 #'   Other errors and failures of explicitly selected iterative solvers propagate.
@@ -348,7 +409,8 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #' complexity count; it is distinct from counting every free profile ordinate.
 #'
 #' **Initialization and local updates.** A variance-matched grouped Poisson
-#' working fit supplies candidate components, using [l0glmFit()] with criterion-checked support
+#' working fit supplies candidate components, using native banded adaptive-ridge
+#' IRLS (or [autoSelect::gselect()] when requested) with criterion-checked support
 #' refitting and compulsory background columns. The subsequent updates use
 #' the specified family's exact score and likelihood. For a spectral
 #' coefficient or profile ordinate, the conditional mean is
@@ -477,7 +539,8 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #' its marginal scale. This local covariance approximation is recorded in
 #' `spec`; use `correlation="none"` for independent simulated data.
 #'
-#' Preclustering uses [glmCluster()] with `size_fac=colSums(pmax(y,0))`,
+#' Preclustering uses [autoCluster::gcluster()] with `margin = 2L`,
+#' `engine = "agglomerative"`, and `offset = "size"`,
 #' removing differences in total ion intensity when comparing channel shapes.
 #' Poisson and common-parameter NB1 latent signals add exactly; independent
 #' common-scale Gamma latent signals also add. Standard NB2 and Gamma use
@@ -516,7 +579,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   `AIC()`, `BIC()`, `GIC()`, `EBIC()` and `MBIC()` score the returned model.
 #'   Columns of `H` and the matching rows of `S` are ordered by increasing apex
 #'   scan, also returned in `apex_scan`. Their labels identify the same compounds.
-#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [l0glmBlindDeco()], [l0glmFit()], [glmCluster()]
+#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [blindDeco()], [autoSelect::gselect()], [autoCluster::gcluster()]
 #' @references
 #'   Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026).
 #'   Stochastic gradient descent estimation of generalized matrix factorization
@@ -533,6 +596,12 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'
 #'   Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
 #'   Electronic Journal of Statistics 17(2), 3762--3810. \doi{10.1214/23-EJS2174}.
+#' @param ic Optional unified information criterion (`"prediction"` for minimax
+#'   predictive risk, `"support"` for FWER-calibrated support recovery at level
+#'   `alpha`, or `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`). Overrides
+#'   `lambda` when supplied.
+#' @param alpha Nominal FWER level in `(0, 1)` used when `ic = "support"` or
+#'   `lambda = "support"` (default `0.05`).
 #' @example examples/splogconNMF.R
 #' @md
 #' @export
@@ -540,7 +609,9 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
                        lambda = "gic", dispersion = NULL, theta = NULL,
                        precluster = NULL, weights = NULL, offset = NULL,
                        correlation = c("auto", "none", "lag1"), ncores = NULL,
-                       control = list(), start = NULL, verbose = FALSE) {
+                       control = list(), start = NULL, verbose = FALSE,
+                       ic = NULL, alpha = 0.05) {
+  if (!is.null(ic)) lambda <- ic
   # Small differences in dense background and profile products can change
   # the active set. Use a fixed accumulation order during initialization.
   old <- options(matprod = "internal")
@@ -614,6 +685,9 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
   }
   if (spec$name %in% c("Gamma", "Gamma_scale") && any(ifelse(Y == 0, control$censor == 0, Y < control$censor)))
     stop("Represent observations below the Gamma detection limit by zero.")
+  if (spec$name == "inverse.gaussian" && any(Y <= 0))
+    stop("Inverse Gaussian observations must be strictly positive.")
+  if (spec$kind %in% 1:2) attr(Y, "sinmf_log_factorial") <- slcn_log_factorial(Y)
   if (!is.null(start)) start <- slcn_start(start, n, m, B, O)
   channel_map <- if(inherits(precluster,"nmf_channel_groups"))precluster else NULL
   if(!is.null(channel_map))precluster<-channel_map$k
@@ -624,7 +698,7 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
     stop("lambda must be an IC name or one nonnegative compound penalty.")
   nuisance <- slcn_time(noise <- slcn_noise(Y, spec, W, ncores, correlation, control$censor))[["elapsed"]]
   spec <- noise$spec
-  scalar <- if (is.character(lambda)) presetLambda(lambda, p = ncol(X), n = n) else lambda / m
+  scalar <- if (is.character(lambda)) presetLambda(lambda, p = ncol(X), n = n, alpha = alpha) else lambda / m
   scalar <- scalar * spec$information_factor
   if (!is.finite(scalar) || scalar < 0) stop("lambda must be an IC preset or nonnegative compound penalty.")
   # Preserve candidates during initialization; apply the requested information
@@ -635,15 +709,17 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
   initial_spec$correlation <- 0
   clustering_seconds <- aggregate_seconds <- 0;aggregation <- NULL
   if (is.null(start) && !is.null(precluster) && !identical(precluster, FALSE) && precluster < m) {
-    clustering_seconds <- slcn_time(cl <- if(!is.null(channel_map))
-      list(clusterids=sinmf_channel_index(channel_map,if(is.null(colnames(Y)))as.character(seq_len(m))else colnames(Y))) else
-      glmCluster(pmax(Y, 0), family = poisson("identity"),
-      weights = W, method = "poissondist", size_fac = colSums(pmax(Y, 0)),
-      rowbins = if (all(W == 1)) 5L else 1L,
-      k = as.integer(precluster), linkage = control$linkage, nthreads = ncores))[["elapsed"]]
-    group <- match(cl$clusterids,sort(unique(cl$clusterids)));g <- max(group)
+    clustering_seconds <- slcn_time(cl <- if (!is.null(channel_map))
+      list(cluster = sinmf_channel_index(channel_map, if (is.null(colnames(Y))) as.character(seq_len(m)) else colnames(Y))) else
+      autoCluster::gcluster(pmax(Y, 0), K = as.integer(precluster), margin = 2L,
+        family = stats::poisson("identity"), offset = "size",
+        weights = if (length(W) == 1L) NULL else W,
+        rowbins = if (all(W == 1)) 5L else 1L,
+        engine = "agglomerative", linkage = control$linkage, ncores = ncores))[["elapsed"]]
+    group <- match(cl$cluster, sort(unique(cl$cluster))); g <- max(group)
     P <- sparseMatrix(i = seq_len(m), j = group, x = 1, dims = c(m, g))
     aggregate_Y <- as.matrix(Y %*% P)
+    if (spec$kind %in% 1:2) attr(aggregate_Y, "sinmf_log_factorial") <- slcn_log_factorial(aggregate_Y)
     fractions <- colSums(pmax(Y, 0)) / as.numeric(colSums(pmax(Y, 0) %*% P))[group]
     fractions[!is.finite(fractions)] <- 0
     sumsq <- as.numeric(rowsum(fractions^2, group, reorder = TRUE))
@@ -652,6 +728,7 @@ splogconNMF <- function(X, y, family = poisson("identity"), background = NULL,
     if (spec$name == "gaussian") aggregated_spec$dispersion <- spec$dispersion * sizes
     if (spec$name == "nb") aggregated_spec$theta <- spec$theta / pmax(sumsq, 1e-12)
     if (spec$name == "Gamma") aggregated_spec$dispersion <- spec$dispersion * pmax(sumsq, 1e-12)
+    if (spec$name == "inverse.gaussian") aggregated_spec$dispersion <- spec$dispersion * pmax(sumsq, 1e-12)
     aggregate_W <- if (length(W) == 1L) W else as.matrix(W %*% P) / rep(sizes, each = n)
     aggregate_O <- if (length(O) == 1L) matrix(O, n, g) * rep(sizes, each = n) else as.matrix(O %*% P)
     aggregate_seconds <- slcn_time(a <- slcn_run(X, aggregate_Y, B, aggregated_spec,

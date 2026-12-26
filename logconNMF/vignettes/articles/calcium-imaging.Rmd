@@ -56,7 +56,7 @@ photon-count shot noise.
 
 ```{r simulate-calcium}
 library(logconNMF)
-L0glm::l0glmThreads(blas = 1L, openmp = 1L)
+logconThreads(blas = 1L, openmp = 1L)
 
 set.seed(42)
 T_frames <- 300L

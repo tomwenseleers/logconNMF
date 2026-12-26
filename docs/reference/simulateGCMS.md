@@ -172,7 +172,7 @@ Socioecology and Social Evolution, KU Leuven \\
 ## Examples
 
 ``` r
-library(L0glm)
+library(logconNMF)
 data(simulatedSpectra)
 sim <- simulateGCMS(n = 10000,
                      k = 500,

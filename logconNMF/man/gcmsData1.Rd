@@ -51,7 +51,7 @@ Co-eluting compounds present with retention times and diagnostic ions:
         }
 }
 \examples{
-library(L0glm)
+library(logconNMF)
 data(gcmsData1)
 plotMat(gcmsData1,
       xlab = "Elution time (min)",

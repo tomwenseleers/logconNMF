@@ -1,3 +1,30 @@
+# logconNMF 0.2.0
+
+- **Harmonised `auto`-suite integration and removal of `L0glm` dependency:**
+  `logconNMF` is now completely independent of `L0glm`. Sparse fixed-PSF and
+  blind deconvolution are powered by `autoSelect::gselect()` via the cleaned-up
+  functions `sparseDeco()`, `estimateKernel()`, and `blindDeco()` (replacing the
+  former `l0glm*` names), and channel preclustering delegates to
+  `autoCluster::gcluster(margin = 2L, engine = "agglomerative", offset = "size")`.
+- **Unified penalised-deviance criteria (`prediction` vs `support`):**
+  `logconNMF()`, `splogconNMF()`, `sparseDeco()`, `blindDeco()`, and
+  `presetLambda()` now accept `ic = "prediction"` (minimax predictive risk
+  `2 + log(p)`) and `ic = "support"` (FWER-calibrated chi-squared threshold at
+  nominal `alpha = 0.05`) alongside classic `"gic"`, `"bic"`, `"ebic"`,
+  `"mbic"`, and `"aic"`.
+- **Eight identity-link noise families:** Added `inverse.gaussian("identity")`
+  across factorization, PSF estimation, noise calibration, residuals, and
+  deconvolution, and added direct family interoperability with
+  `autoSelect::select_nb()`, `autoCluster::cluster_nb()`, `mgcv::nb()`, and
+  `MASS::negative.binomial()`.
+- **Self-contained C++17 optimisations:** Added a lean OpenMP banded
+  adaptive-ridge Poisson initializer (`slcn_banded_init_cpp`, with matrix-free
+  CG fallback and optional `initial_solver = list(solver = "autoSelect")`),
+  precomputed CSR/CSC background Newton updates (`nuisance_bg.cpp`), cached
+  Poisson log-factorials, IC-checked geometric over-relaxation in `blindDeco()`,
+  native `temporalDispersion()`, `logconThreads()`, `GIC()`/`EBIC()`/`MBIC()`,
+  `plotMat()`, and bundled `simulatedSpectra`.
+
 # logconNMF 0.1.0.9018
 
 - Use consistent matrix products for the single-sample start and conditional

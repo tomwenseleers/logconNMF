@@ -26,8 +26,8 @@ estimatePSF(
 and \code{time}. Sparse matrices are accepted. At least nine scans are needed.}
 
 \item{family}{Identity-link family supported by \code{\link[=splogconNMF]{splogconNMF()}}, including
-Gaussian, Poisson, quasipoisson, negative binomial, \code{\link[L0glm:nb1]{nb1()}}, ordinary
-\code{\link[L0glm:gammaCensored]{gammaCensored()}} and common-scale \code{\link[L0glm:gammaScale]{gammaScale()}}. Character names are
+Gaussian, Poisson, quasipoisson, negative binomial, \code{\link[=nb1]{nb1()}}, ordinary
+\code{\link[=gammaCensored]{gammaCensored()}} and common-scale \code{\link[=gammaScale]{gammaScale()}}. Character names are
 also accepted. Gaussian observations may be negative.}
 
 \item{time}{Increasing sample retention times. Defaults to numeric names
@@ -55,7 +55,7 @@ PSF. Multiple anchors are smoothly interpolated on the log-profile scale.}
 channels, and an integer requests that many outcome groups at most.
 \code{TRUE} uses at most 32 groups. The default uses the total-ion signal.
 Poisson distances use channel totals as size factors and native OpenMP
-Ward or Bregman clustering; see \code{\link[L0glm:glmCluster]{glmCluster()}}.}
+Ward or Bregman clustering; see \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}}.}
 
 \item{dispersion, theta}{Shared noise parameters, as in \code{\link[=splogconNMF]{splogconNMF()}}.
 Omitted parameters are estimated from temporal differences and held fixed
@@ -73,7 +73,7 @@ support is inferred from its fitted peak masses and blind support defaults
 to 41 scans. \code{kernel_est} supplies a vector or one kernel row per window.
 \code{maxiter=8L} and \code{tol=1e-3} control blind iterations; \code{maxiter=0L} returns
 the supplied kernel design directly. \code{fit} is a named list of additional
-\code{\link[=l0glmBlindDeco]{l0glmBlindDeco()}} fitting options, such as \code{IC}.
+\code{\link[=blindDeco]{blindDeco()}} fitting options, such as \code{IC}.
 Standard controls include \code{n_peaks=NULL}, \code{baseline_df=NULL},
 \code{baseline_tau=0.05}, \code{peak_snr=5}, \code{peak_height=NULL},
 \code{peak_min_distance=NULL}, \code{support_fraction=0.005}, \code{psf_mass=0.999} and
@@ -90,7 +90,7 @@ retention times \code{psf_timepoints}, sample \code{time}, fitted \code{width_sc
 \code{method}, noise \code{spec}, Gamma detection limit \code{censor}, aggregation diagnostics, optional \code{calibration},
 blind \code{windows}, \code{iterations}, \code{converged} and elapsed \code{seconds}.
 The result can be passed directly as \code{X=psf$X} to \code{\link[=splogconNMF]{splogconNMF()}} or
-\code{\link[L0glm:l0glmFit]{l0glmFit()}}. No observed matrix is retained.
+\code{\link[autoSelect:gselect]{autoSelect::gselect()}}. No observed matrix is retained.
 }
 \description{
 Estimate a log-concave PSF from a calibration standard or an overlapping
@@ -117,7 +117,7 @@ is evaluated on the original observation scale. Unit-area kernels are aligned by
 and resampled to the sample scan interval. Isolated-peak fitting, automatic
 support and interpolation share helpers with \code{\link[=estimatePSFFromStd]{estimatePSFFromStd()}}.
 
-\strong{Blind refinement.} \code{\link[=l0glmBlindDeco]{l0glmBlindDeco()}} alternates sparse nonnegative
+\strong{Blind refinement.} \code{\link[=blindDeco]{blindDeco()}} alternates sparse nonnegative
 spike fitting with PSF estimation. Completed candidates are compared using
 the requested information criterion and the best checkpoint is retained.
 The unpenalized background and any known offset enter both updates.
@@ -152,7 +152,7 @@ conditions. Broad overloaded standard peaks can require sample refinement;
 useful when a particular experimental PSF is already known.
 }
 \examples{
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 500L
 time <- seq_len(n) / 60
@@ -210,6 +210,6 @@ Deconvolution of pulse trains with the L0 penalty.
 \emph{Analytica Chimica Acta} 705, 218--226. \doi{10.1016/j.aca.2011.05.030}.
 }
 \seealso{
-\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=l0glmBlindDeco]{l0glmBlindDeco()}}, \code{\link[=estimatePSFFromStd]{estimatePSFFromStd()}},
-\code{\link[=splogconNMF]{splogconNMF()}}, \code{\link[L0glm:glmCluster]{glmCluster()}}, \code{\link[=convKernel]{convKernel()}}, \code{\link[=convMatrix]{convMatrix()}}
+\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=blindDeco]{blindDeco()}}, \code{\link[=estimatePSFFromStd]{estimatePSFFromStd()}},
+\code{\link[=splogconNMF]{splogconNMF()}}, \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}}, \code{\link[=convKernel]{convKernel()}}, \code{\link[=convMatrix]{convMatrix()}}
 }

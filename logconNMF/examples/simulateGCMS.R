@@ -1,4 +1,4 @@
-library(L0glm)
+library(logconNMF)
 data(simulatedSpectra)
 sim <- simulateGCMS(n = 10000,
                      k = 500,

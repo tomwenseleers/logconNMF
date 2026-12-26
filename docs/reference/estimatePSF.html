@@ -13,7 +13,7 @@ recognised automatically."><meta property="og:image" content="https://tomwensele
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,8 +92,8 @@ and <code>time</code>. Sparse matrices are accepted. At least nine scans are nee
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
 <dd><p>Identity-link family supported by <code><a href="splogconNMF.html">splogconNMF()</a></code>, including
-Gaussian, Poisson, quasipoisson, negative binomial, <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">nb1()</a></code>, ordinary
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaCensored()</a></code> and common-scale <code><a href="https://tomwenseleers.github.io/L0glm/reference/signal_families.html" class="external-link">gammaScale()</a></code>. Character names are
+Gaussian, Poisson, quasipoisson, negative binomial, <code><a href="signal_families.html">nb1()</a></code>, ordinary
+<code><a href="signal_families.html">gammaCensored()</a></code> and common-scale <code><a href="signal_families.html">gammaScale()</a></code>. Character names are
 also accepted. Gaussian observations may be negative.</p></dd>
 
 
@@ -131,7 +131,7 @@ PSF. Multiple anchors are smoothly interpolated on the log-profile scale.</p></d
 channels, and an integer requests that many outcome groups at most.
 <code>TRUE</code> uses at most 32 groups. The default uses the total-ion signal.
 Poisson distances use channel totals as size factors and native OpenMP
-Ward or Bregman clustering; see <code><a href="https://tomwenseleers.github.io/L0glm/reference/glmCluster.html" class="external-link">glmCluster()</a></code>.</p></dd>
+Ward or Bregman clustering; see <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>.</p></dd>
 
 
 <dt id="arg-dispersion-theta">dispersion, theta<a class="anchor" aria-label="anchor" href="#arg-dispersion-theta"></a></dt>
@@ -157,7 +157,7 @@ support is inferred from its fitted peak masses and blind support defaults
 to 41 scans. <code>kernel_est</code> supplies a vector or one kernel row per window.
 <code>maxiter=8L</code> and <code>tol=1e-3</code> control blind iterations; <code>maxiter=0L</code> returns
 the supplied kernel design directly. <code>fit</code> is a named list of additional
-<code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code> fitting options, such as <code>IC</code>.
+<code><a href="blindDeco.html">blindDeco()</a></code> fitting options, such as <code>IC</code>.
 Standard controls include <code>n_peaks=NULL</code>, <code>baseline_df=NULL</code>,
 <code>baseline_tau=0.05</code>, <code>peak_snr=5</code>, <code>peak_height=NULL</code>,
 <code>peak_min_distance=NULL</code>, <code>support_fraction=0.005</code>, <code>psf_mass=0.999</code> and
@@ -178,7 +178,7 @@ retention times <code>psf_timepoints</code>, sample <code>time</code>, fitted <c
 <code>method</code>, noise <code>spec</code>, Gamma detection limit <code>censor</code>, aggregation diagnostics, optional <code>calibration</code>,
 blind <code>windows</code>, <code>iterations</code>, <code>converged</code> and elapsed <code>seconds</code>.
 The result can be passed directly as <code>X=psf$X</code> to <code><a href="splogconNMF.html">splogconNMF()</a></code> or
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit()</a></code>. No observed matrix is retained.</p>
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>. No observed matrix is retained.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -198,7 +198,7 @@ The logarithm parameterizes the positive profile; likelihood or quasi-likelihood
 is evaluated on the original observation scale. Unit-area kernels are aligned by their centroid
 and resampled to the sample scan interval. Isolated-peak fitting, automatic
 support and interpolation share helpers with <code><a href="estimatePSFFromStd.html">estimatePSFFromStd()</a></code>.</p>
-<p><strong>Blind refinement.</strong> <code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code> alternates sparse nonnegative
+<p><strong>Blind refinement.</strong> <code><a href="blindDeco.html">blindDeco()</a></code> alternates sparse nonnegative
 spike fitting with PSF estimation. Completed candidates are compared using
 the requested information criterion and the best checkpoint is retained.
 The unpenalized background and any known offset enter both updates.
@@ -239,13 +239,13 @@ Deconvolution of pulse trains with the L0 penalty.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code>, <code><a href="estimatePSFFromStd.html">estimatePSFFromStd()</a></code>,
-<code><a href="splogconNMF.html">splogconNMF()</a></code>, <code><a href="https://tomwenseleers.github.io/L0glm/reference/glmCluster.html" class="external-link">glmCluster()</a></code>, <code><a href="convKernel.html">convKernel()</a></code>, <code><a href="convMatrix.html">convMatrix()</a></code></p></div>
+    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="blindDeco.html">blindDeco()</a></code>, <code><a href="estimatePSFFromStd.html">estimatePSFFromStd()</a></code>,
+<code><a href="splogconNMF.html">splogconNMF()</a></code>, <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>, <code><a href="convKernel.html">convKernel()</a></code>, <code><a href="convMatrix.html">convMatrix()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500L</span></span></span>
 <span class="r-in"><span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">/</span> <span class="fl">60</span></span></span>

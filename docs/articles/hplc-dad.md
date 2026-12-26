@@ -36,7 +36,7 @@ most strongly at short UV wavelengths, and Gaussian absorbance noise
 ``` r
 
 library(logconNMF)
-L0glm::l0glmThreads(blas = 1L, openmp = 1L)
+logconThreads(blas = 1L, openmp = 1L)
 
 set.seed(123)
 T_lc <- 240L
@@ -138,19 +138,19 @@ knitr::kable(summary_tbl, align = "lrrrrrr")
 
 |  | Analyte | True tau (min) | True apex (min) | Fitted apex (min) | Profile cosine | UV-Vis cosine | Area error (%) |
 |:---|:---|---:|---:|---:|---:|---:|---:|
-| compound1 | Compound 1 | 0.12 | 2.11 | 2.11 | 1.0000 | 0.9999 | 1.57 |
-| compound2 | Compound 2 | 0.35 | 2.91 | 2.91 | 0.9997 | 0.9997 | 0.40 |
-| compound3 | Compound 3 | 0.15 | 3.51 | 3.51 | 0.9999 | 0.9995 | 0.96 |
-| compound4 | Compound 4 | 0.14 | 6.53 | 6.53 | 1.0000 | 0.9999 | 0.13 |
-| compound5 | Compound 5 | 0.55 | 7.48 | 7.48 | 0.9999 | 0.9998 | 2.32 |
-| compound6 | Compound 6 | 0.18 | 8.33 | 8.33 | 1.0000 | 0.9998 | 0.96 |
+| compound1 | Compound 1 | 0.12 | 2.11 | 2.11 | 0.9999 | 0.9999 | 1.93 |
+| compound2 | Compound 2 | 0.35 | 2.91 | 2.91 | 0.9997 | 0.9986 | 4.79 |
+| compound3 | Compound 3 | 0.15 | 3.51 | 3.51 | 0.9982 | 0.9995 | 5.09 |
+| compound4 | Compound 4 | 0.14 | 6.53 | 6.53 | 1.0000 | 0.9999 | 0.31 |
+| compound5 | Compound 5 | 0.55 | 7.48 | 7.48 | 1.0000 | 0.9998 | 1.52 |
+| compound6 | Compound 6 | 0.18 | 8.33 | 8.33 | 0.9999 | 0.9998 | 1.38 |
 
-In **1.54 seconds**,
+In **1.10 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 recovers the exact chemical rank (**6 / 6**), exact apex retention times
 for all six co-eluting analytes, minimum elution-profile cosine
-**0.9997**, minimum UV-Vis spectral cosine **0.9995**, and median
-relative peak-area error **0.96%**.
+**0.9982**, minimum UV-Vis spectral cosine **0.9986**, and median
+relative peak-area error **1.72%**.
 
 ## Resolved elution profiles and UV-Vis absorbance spectra
 

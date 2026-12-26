@@ -100,7 +100,7 @@ simulateGCMS <- function(
   
   ## -------- load / check spectral library --------------------------------
   if (is.null(S)) {
-    utils::data("simulatedSpectra", package="L0glm", envir=environment())
+    utils::data("simulatedSpectra", package = "logconNMF", envir = environment())
     S <- simulatedSpectra
   }
   if (is.null(attr(S, "RT")))

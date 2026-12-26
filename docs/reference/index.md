@@ -11,12 +11,13 @@
   : Estimate constant or time-varying point spread functions
 - [`estimatePSFFromStd()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSFFromStd.md)
   : Estimate a time-varying PSF matrix from an alkane ladder TIC
-- [`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md)
+- [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
   : Alternating sparse L0 glm powered blind deconvolution
-- [`l0glmSparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmSparseDeco.md)
+- [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
   : Sparse deconvolution with a fixed PSF via L0-penalised GLMs
-- [`l0glmDecoEstKernel()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmDecoEstKernel.md)
-  : Estimate the PSF given a spike train estimate via L0-penalised GLMs
+- [`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md)
+  : Estimate the PSF given a spike train estimate via nonnegative
+  penalized GLMs
 
 ## Sparse and simultaneous factorization
 
@@ -48,10 +49,22 @@
   [`aggregateChannels()`](https://tomwenseleers.github.io/logconNMF/reference/channelGroups.md)
   : Learn and reuse a common channel aggregation
 
-## Noise calibration and profile constraints
+## Noise calibration, criteria, and profile constraints
 
 - [`estimateSignalNoise()`](https://tomwenseleers.github.io/logconNMF/reference/estimateSignalNoise.md)
   : Estimate a shared noise model for ordered multichannel signals
+- [`temporalDispersion()`](https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.md)
+  : Estimate noise dispersion from temporal differences
+- [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  : Scalar noise models for nonnegative signals
+- [`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  [`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  [`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  : Information-criterion generics for fitted log-concave NMF models
+- [`presetLambda()`](https://tomwenseleers.github.io/logconNMF/reference/presetLambda.md)
+  : Information-criterion penalty presets
 - [`fitLogConcaveProfile()`](https://tomwenseleers.github.io/logconNMF/reference/fitLogConcaveProfile.md)
   : Fit a log-concave rate profile to an ordered multichannel signal
 - [`refitCandidate()`](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.md)
@@ -59,6 +72,10 @@
 - [`logConcSmooth()`](https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.md)
   : Log-concave spline smoothing of a discrete convolution kernel
   estimate
+- [`logconThreads()`](https://tomwenseleers.github.io/logconNMF/reference/logconThreads.md)
+  : Query or set BLAS and OpenMP thread limits
+- [`plotMat()`](https://tomwenseleers.github.io/logconNMF/reference/plotMat.md)
+  : Plot a (Possibly Sparse) Matrix as a False-Colour Image
 
 ## Simulations and experimental data
 
@@ -72,14 +89,11 @@
   Cataglyphis iberica Ant Queen
 - [`gcmsData2`](https://tomwenseleers.github.io/logconNMF/reference/gcmsData2.md)
   : GC/MS Chromatogram Section - Beer Headspace Volatiles
+- [`simulatedSpectra`](https://tomwenseleers.github.io/logconNMF/reference/simulatedSpectra.md)
+  : Reference Mass Spectral Library for GC/MS Simulation Benchmarks
 
-## Shared tools and package overview
+## Package overview
 
-- [`reexports`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`GIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`EBIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`MBIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  : Objects exported from other packages
 - [`logconNMF-package`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF-package.md)
   : Log-Concave Nonnegative Matrix Factorization with Automatic Rank
   Selection

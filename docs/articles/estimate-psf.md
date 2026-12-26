@@ -4,18 +4,24 @@ A short impulse is often recorded as a wider response: an optical blur,
 an instrument response or a chromatographic peak. Its **point spread
 function (PSF)** describes that response. With a known time-invariant
 PSF, shifted copies form a convolution design matrix, and
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html)
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+(powered by
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/))
 can estimate a sparse set of impulse locations and amplitudes directly.
 
-When the PSF is unknown, alternate two conditional fits. Estimate the
-spike train with the current kernel, then estimate the kernel with those
-spikes held fixed.
+When the PSF is unknown,
+[`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
+alternates two conditional fits:
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+estimates the spike train with the current kernel, then
+[`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md)
+estimates the kernel with those spikes held fixed.
 [`estimatePSF()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.md)
 can also calibrate the kernel from isolated standards and estimate how
 it changes across overlapping windows.
 
 The resulting sparse matrix `X` serves two purposes. Use it directly in
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html)
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 when a common response shape at each position is adequate. Use it to
 initialize [log-concave
 NMF](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
@@ -29,7 +35,6 @@ Channels share impulse locations but have different amplitudes.
 
 ``` r
 
-library(L0glm)
 library(logconNMF)
 set.seed(611)
 n <- 600L; m <- 6L
@@ -41,13 +46,14 @@ A <- matrix(0, n, m)
 A[c(65,125,190,255,335,405,475,540),] <- runif(8L*m, 1500, 3500)
 Y <- matrix(rpois(n*m, as.matrix(X %*% A)+3), n, m)
 
-known <- l0glmFit(X, Y, family=poisson("identity"), offset=3,
-  nonnegative=TRUE, grouped=TRUE, relaxed=TRUE)
+known <- sparseDeco(Y, X=X, family=poisson("identity"), offset=3,
+  grouped=TRUE, ic="support")
 ```
 
-Selected rows in `coef(known)` locate the impulses. The [fixed-PSF
-tutorial](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
-develops this regression model.
+Selected rows in `known$coef_spikes` locate the impulses. Both unified
+criteria (`ic = "prediction"` for minimax predictive risk and
+`ic = "support"` for FWER-calibrated support recovery) and classic
+criteria (`"gic"`, `"bic"`, `"ebic"`, `"mbic"`, `"aic"`) are supported.
 
 ## Estimate an unknown kernel from overlapping signals
 
@@ -70,9 +76,10 @@ alignment fixes the shift convention.
 
 The default `precluster=1L` uses the total across channels. `FALSE` uses
 the original channels; an integer requests at most that many
-intensity-adjusted groups. The returned `blind$X` is a sparse
-scan-by-scan design ready for
-[`l0glmFit()`](https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html)
+intensity-adjusted groups via
+[`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html).
+The returned `blind$X` is a sparse scan-by-scan design ready for
+[`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 or
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md).
 
@@ -154,10 +161,10 @@ on its own time grid and can have a different number of scans. Use
 `method="auto"` if the sample also needs blind refinement from those
 starting shapes.
 
-Gaussian, Poisson, quasipoisson, NB2, NB1 and the two Gamma
-parameterizations are supported with identity links. Noise scales are
-shared across channels. Aggregation diagnostics record the variance
-matching used in reduced models.
+Gaussian, Poisson, quasipoisson, NB2, NB1, the two Gamma
+parameterizations, and inverse Gaussian are supported with identity
+links. Noise scales are shared across channels. Aggregation diagnostics
+record the variance matching used in reduced models.
 
 A position-dependent PSF describes a common instrumental response.
 Components whose shapes also depend on their identity or intensity can

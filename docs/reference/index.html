@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,24 +86,24 @@
 
         <dt>
 
-          <code><a href="l0glmBlindDeco.html">l0glmBlindDeco()</a></code>
+          <code><a href="blindDeco.html">blindDeco()</a></code>
 
         </dt>
         <dd>Alternating sparse L0 glm powered blind deconvolution</dd>
 
         <dt>
 
-          <code><a href="l0glmSparseDeco.html">l0glmSparseDeco()</a></code>
+          <code><a href="sparseDeco.html">sparseDeco()</a></code>
 
         </dt>
         <dd>Sparse deconvolution with a fixed PSF via L0-penalised GLMs</dd>
 
         <dt>
 
-          <code><a href="l0glmDecoEstKernel.html">l0glmDecoEstKernel()</a></code>
+          <code><a href="estimateKernel.html">estimateKernel()</a></code>
 
         </dt>
-        <dd>Estimate the PSF given a spike train estimate via L0-penalised GLMs</dd>
+        <dd>Estimate the PSF given a spike train estimate via nonnegative penalized GLMs</dd>
       </dl></div><div class="section level2">
       <h2 id="sparse-and-simultaneous-factorization">Sparse and simultaneous factorization<a class="anchor" aria-label="anchor" href="#sparse-and-simultaneous-factorization"></a></h2>
 
@@ -142,7 +142,7 @@
         </dt>
         <dd>Learn and reuse a common channel aggregation</dd>
       </dl></div><div class="section level2">
-      <h2 id="noise-calibration-and-profile-constraints">Noise calibration and profile constraints<a class="anchor" aria-label="anchor" href="#noise-calibration-and-profile-constraints"></a></h2>
+      <h2 id="noise-calibration-criteria-and-profile-constraints">Noise calibration, criteria, and profile constraints<a class="anchor" aria-label="anchor" href="#noise-calibration-criteria-and-profile-constraints"></a></h2>
 
 
 
@@ -157,6 +157,34 @@
 
         </dt>
         <dd>Estimate a shared noise model for ordered multichannel signals</dd>
+
+        <dt>
+
+          <code><a href="temporalDispersion.html">temporalDispersion()</a></code>
+
+        </dt>
+        <dd>Estimate noise dispersion from temporal differences</dd>
+
+        <dt>
+
+          <code><a href="signal_families.html">nb1()</a></code> <code><a href="signal_families.html">gammaScale()</a></code> <code><a href="signal_families.html">gammaCensored()</a></code>
+
+        </dt>
+        <dd>Scalar noise models for nonnegative signals</dd>
+
+        <dt>
+
+          <code><a href="model_criteria.html">GIC()</a></code> <code><a href="model_criteria.html">EBIC()</a></code> <code><a href="model_criteria.html">MBIC()</a></code>
+
+        </dt>
+        <dd>Information-criterion generics for fitted log-concave NMF models</dd>
+
+        <dt>
+
+          <code><a href="presetLambda.html">presetLambda()</a></code>
+
+        </dt>
+        <dd>Information-criterion penalty presets</dd>
 
         <dt>
 
@@ -178,6 +206,20 @@
 
         </dt>
         <dd>Log-concave spline smoothing of a discrete convolution kernel estimate</dd>
+
+        <dt>
+
+          <code><a href="logconThreads.html">logconThreads()</a></code>
+
+        </dt>
+        <dd>Query or set BLAS and OpenMP thread limits</dd>
+
+        <dt>
+
+          <code><a href="plotMat.html">plotMat()</a></code>
+
+        </dt>
+        <dd>Plot a (Possibly Sparse) Matrix as a False-Colour Image</dd>
       </dl></div><div class="section level2">
       <h2 id="simulations-and-experimental-data">Simulations and experimental data<a class="anchor" aria-label="anchor" href="#simulations-and-experimental-data"></a></h2>
 
@@ -215,8 +257,15 @@
 
         </dt>
         <dd>GC/MS Chromatogram Section - Beer Headspace Volatiles</dd>
+
+        <dt>
+
+          <code><a href="simulatedSpectra.html">simulatedSpectra</a></code>
+
+        </dt>
+        <dd>Reference Mass Spectral Library for GC/MS Simulation Benchmarks</dd>
       </dl></div><div class="section level2">
-      <h2 id="shared-tools-and-package-overview">Shared tools and package overview<a class="anchor" aria-label="anchor" href="#shared-tools-and-package-overview"></a></h2>
+      <h2 id="package-overview">Package overview<a class="anchor" aria-label="anchor" href="#package-overview"></a></h2>
 
 
 
@@ -226,13 +275,6 @@
 
 
       <dl><dt>
-
-          <code><a href="reexports.html">reexports</a></code> <code><a href="reexports.html">GIC</a></code> <code><a href="reexports.html">EBIC</a></code> <code><a href="reexports.html">MBIC</a></code>
-
-        </dt>
-        <dd>Objects exported from other packages</dd>
-
-        <dt>
 
           <code><a href="logconNMF-package.html">logconNMF-package</a></code>
 

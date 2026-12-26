@@ -35,9 +35,11 @@ channelGroups <- function(y,k=32L,channels=colnames(y),normalize=FALSE,ncores=NU
   group<-rep.int(k,m)
   if(k==1L)group[]<-1L else if(any(live)) {
     count<-min(k-as.integer(reserve_unknown),sum(live))
-    group[live]<-if(count==1L)1L else glmCluster(Y[,live,drop=FALSE],
-      family=poisson("identity"),method="poissondist",size_fac=colSums(Y[,live,drop=FALSE]),
-      k=count,nthreads=sinmf_core_count(ncores))$clusterids
+    group[live] <- if (count == 1L) 1L else autoCluster::gcluster(
+      Y[, live, drop = FALSE], K = count, margin = 2L,
+      family = stats::poisson("identity"), offset = "size",
+      engine = "agglomerative", linkage = "ward",
+      ncores = sinmf_core_count(ncores))$cluster
   }
   structure(list(channels=as.character(channels),group=as.integer(group),k=k,
     unknown_group=if(reserve_unknown) k else NA_integer_,normalize=normalize,method="size-adjusted Poisson Ward",version=1L),

@@ -12,7 +12,7 @@ grid without imposing a fixed number of support points.
 The returned sparse matrix X has one column per requested output
 retention time.  Column j contains the PSF centred at
 output_timepoints[j] and is normalised to sum to one.  It can be
-passed as the X argument to l0glmSparseDeco for
+passed as the X argument to sparseDeco for
 deconvolution with a time-varying PSF."><meta property="og:description" content="Estimates the time-varying chromatographic point-spread function (PSF) from
 the total ion chromatogram of an alkane ladder standard and returns a sparse
 convolution design matrix.  The baseline is estimated as a low-degree
@@ -26,7 +26,7 @@ grid without imposing a fixed number of support points.
 The returned sparse matrix X has one column per requested output
 retention time.  Column j contains the PSF centred at
 output_timepoints[j] and is normalised to sum to one.  It can be
-passed as the X argument to l0glmSparseDeco for
+passed as the X argument to sparseDeco for
 deconvolution with a time-varying PSF."><meta property="og:image" content="https://tomwenseleers.github.io/logconNMF/reference/figures/logo.png"><meta property="og:image:alt" content="logconNMF hex logo with log-concave profiles and corresponding spectra"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -35,7 +35,7 @@ deconvolution with a time-varying PSF."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,7 @@ grid without imposing a fixed number of support points.</p>
 <p>The returned sparse matrix <code>X</code> has one column per requested output
 retention time.  Column <code>j</code> contains the PSF centred at
 <code>output_timepoints[j]</code> and is normalised to sum to one.  It can be
-passed as the <code>X</code> argument to <code><a href="l0glmSparseDeco.html">l0glmSparseDeco</a></code> for
+passed as the <code>X</code> argument to <code><a href="sparseDeco.html">sparseDeco</a></code> for
 deconvolution with a time-varying PSF.</p>
     </div>
 
@@ -262,13 +262,13 @@ detection, and PSF support.</p></dd>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="estimatePSF.html">estimatePSF</a></code> for unified standard and blind estimation,
-  <code><a href="l0glmSparseDeco.html">l0glmSparseDeco</a></code>, <code><a href="logConcSmooth.html">logConcSmooth</a></code>,
+  <code><a href="sparseDeco.html">sparseDeco</a></code>, <code><a href="logConcSmooth.html">logConcSmooth</a></code>,
   <code><a href="convMatrix.html">convMatrix</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># total ion chromatogram of C9 to C40 alkane ladder</span></span></span>
 <span class="r-in"><span><span class="va">tic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">gcmsData1</span>, <span class="st">"alkanes_TIC"</span><span class="op">)</span></span></span>
@@ -321,41 +321,38 @@ detection, and PSF support.</p></dd>
 <span class="r-in"><span>        xlab <span class="op">=</span> <span class="st">"Time index"</span>, ylab <span class="op">=</span> <span class="st">"Intensity"</span>,</span></span>
 <span class="r-in"><span>        main <span class="op">=</span> <span class="st">"Estimated time-varying PSF\nfor chromatogram subsection"</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="estimatePSFFromStd-4.png" alt="" width="700" height="433"></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">fit.mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">X</span>,</span></span>
-<span class="r-in"><span>  <span class="va">gcmsData1</span>,</span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">fit.mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="sparseDeco.html">sparseDeco</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  y <span class="op">=</span> <span class="va">gcmsData1</span>,</span></span>
+<span class="r-in"><span>  X <span class="op">=</span> <span class="va">X</span>,</span></span>
 <span class="r-in"><span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="va">identity</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  nonnegative <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  lambda <span class="op">=</span> <span class="st">"gic"</span>,</span></span>
+<span class="r-in"><span>  IC <span class="op">=</span> <span class="st">"gic"</span>,</span></span>
 <span class="r-in"><span>  grouped <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>  ncores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">parallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">detectCores</a></span><span class="op">(</span>logical <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  ncores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fu">parallel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">detectCores</a></span><span class="op">(</span>logical <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    user  system elapsed </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   26.48    0.34    3.48 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   16.32    0.20    4.71 </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/plotMat.html" class="external-link">plotMat</a></span><span class="op">(</span><span class="va">gcmsData1</span>, </span></span>
+<span class="r-in"><span><span class="fu"><a href="plotMat.html">plotMat</a></span><span class="op">(</span><span class="va">gcmsData1</span>,</span></span>
 <span class="r-in"><span>        xlab <span class="op">=</span> <span class="st">"Elution time (min)"</span>,</span></span>
 <span class="r-in"><span>        ylab <span class="op">=</span> <span class="st">"Mass (m/z)"</span>,</span></span>
 <span class="r-in"><span>        main <span class="op">=</span> <span class="st">"Section of Cataglyphis iberica\nant queen cuticular GC/MS profile"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 25</span>
-<span class="r-in"><span><span class="va">rows</span> <span class="op">=</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">nrows</span> <span class="op">=</span> <span class="va">rows</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">nrows</span>, <span class="kw">function</span> <span class="op">(</span><span class="va">alpha</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="st">"cyan"</span>, alpha <span class="op">=</span> <span class="va">alpha</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">nz</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coef_spikes</span><span class="op">)</span> <span class="op">!=</span> <span class="fl">0</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">nz</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 10</span>
+<span class="r-in"><span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coef_spikes</span><span class="op">)</span><span class="op">[</span><span class="va">nz</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">nrows</span> <span class="op">&lt;-</span> <span class="va">rows</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">nz</span>,</span></span>
+<span class="r-in"><span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">nrows</span>, <span class="kw">function</span><span class="op">(</span><span class="va">alpha</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/adjustcolor.html" class="external-link">adjustcolor</a></span><span class="op">(</span><span class="st">"cyan"</span>, alpha <span class="op">=</span> <span class="va">alpha</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="estimatePSFFromStd-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="estimatePSFFromStd-6.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">nz</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>       y <span class="op">=</span> <span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,<span class="op">]</span>,</span></span>
-<span class="r-in"><span>       main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Spectrum deconvoluted compound "</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                     <span class="st">"\nRT "</span>,</span></span>
-<span class="r-in"><span>                     <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu">Matrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">fit.mc</span><span class="op">$</span><span class="va">coefficients</span><span class="op">)</span><span class="op">!=</span><span class="fl">0</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span></span>
-<span class="r-in"><span>                     <span class="st">" min"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>       y <span class="op">=</span> <span class="va">fit.mc</span><span class="op">$</span><span class="va">coef_spikes</span><span class="op">[</span><span class="va">nz</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="op">]</span>,</span></span>
+<span class="r-in"><span>       main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Spectrum deconvoluted compound "</span>, <span class="va">i</span>,</span></span>
+<span class="r-in"><span>                     <span class="st">"\nRT "</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span><span class="op">[</span><span class="va">nz</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, <span class="st">" min"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>       ylab <span class="op">=</span> <span class="st">"Intensity"</span>, xlab <span class="op">=</span> <span class="st">"Mass"</span>,</span></span>
 <span class="r-in"><span>       col <span class="op">=</span> <span class="st">"blue"</span>, type <span class="op">=</span> <span class="st">"h"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
@@ -369,21 +366,6 @@ detection, and PSF support.</p></dd>
 <span class="r-plt img"><img src="estimatePSFFromStd-14.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="estimatePSFFromStd-15.png" alt="" width="700" height="433"></span>
 <span class="r-plt img"><img src="estimatePSFFromStd-16.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-17.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-18.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-19.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-20.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-21.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-22.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-23.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-24.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-25.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-26.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-27.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-28.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-29.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-30.png" alt="" width="700" height="433"></span>
-<span class="r-plt img"><img src="estimatePSFFromStd-31.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

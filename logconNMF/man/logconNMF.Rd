@@ -32,7 +32,9 @@ logconNMF(
   verbose = FALSE,
   time = NULL,
   objective.trace = FALSE,
-  truth.profiles = NULL
+  truth.profiles = NULL,
+  ic = NULL,
+  alpha = 0.05
 )
 
 conditionalSolverAvailable()
@@ -66,8 +68,8 @@ design from \code{\link[=estimatePSF]{estimatePSF()}}. In a simultaneous fit, su
 description or let the simultaneous initializer estimate it.}
 
 \item{family}{Identity-link noise family: \code{gaussian}, \code{poisson},
-\code{quasipoisson}, \code{mgcv::nb}, \code{Gamma}, \code{\link[L0glm:nb1]{nb1()}}, \code{\link[L0glm:gammaScale]{gammaScale()}} or
-\code{\link[L0glm:gammaCensored]{gammaCensored()}}. The corresponding names, including \code{"nb"}, \code{"nb1"}
+\code{quasipoisson}, \code{mgcv::nb}, \code{Gamma}, \code{\link[=nb1]{nb1()}}, \code{\link[=gammaScale]{gammaScale()}} or
+\code{\link[=gammaCensored]{gammaCensored()}}. The corresponding names, including \code{"nb"}, \code{"nb1"}
 and \code{"Gamma_scale"}, are also accepted. Count likelihoods require integer
 counts; quasipoisson accepts nonnegative intensities. Gaussian observations
 may be negative; their fitted latent signals remain nonnegative.}
@@ -86,7 +88,7 @@ unpenalized. \code{NULL} fits without a background.}
 \item{dispersion}{Known common Gaussian variance, quasipoisson scale,
 Gamma dispersion, NB1 variance-to-mean ratio or common Gamma scale.
 \code{NULL} estimates a pooled value from temporal differences and freezes it.
-Parameters supplied in a \link[L0glm:signal_families]{signal_families} object are used when this
+Parameters supplied in a \link{signal_families} object are used when this
 argument is omitted. Poisson and NB2 use unit dispersion.}
 
 \item{theta}{NB2 shape, shared by all original channels. \code{NULL} estimates and
@@ -212,6 +214,14 @@ Both fits record their block traces. An active reference receives at least
 as many full profile and spectrum sweeps as the blind fit. Retrieve the empirical optimality gap
 in GIC relative to the truth-initialised fit and plot both trajectories with
 \code{fit$gic_gap} and \code{plot(fit$gic_gap)}. See \code{\link[=gicGap]{gicGap()}}.}
+
+\item{ic}{Optional unified information criterion (\code{"prediction"} for minimax
+predictive risk, \code{"support"} for FWER-calibrated support recovery at level
+\code{alpha}, or \code{"gic"}, \code{"bic"}, \code{"ebic"}, \code{"mbic"}, \code{"aic"}). Overrides
+\code{lambda} when supplied.}
+
+\item{alpha}{Nominal FWER level in \verb{(0, 1)} used when \code{ic = "support"} or
+\code{lambda = "support"} (default \code{0.05}).}
 
 \item{object}{A fitted model returned by \code{logconNMF()}.
 \code{sampleNMF()} takes a simultaneous model.}

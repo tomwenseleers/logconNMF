@@ -3,7 +3,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
                        path=tempfile("simultaneousNMF_"), precluster=32L,
                        dispersion=NULL, theta=NULL, method=c("cosine","hellinger"),
                        align=TRUE, ncores=NULL, control=list(), verbose=FALSE, conditional=FALSE, trace=FALSE,
-                       reference=NULL, refinement=nmf_refinement_control(list())) {
+                       reference=NULL, refinement=nmf_refinement_control(list()), alpha = 0.05) {
   begun<-proc.time()[["elapsed"]];method<-match.arg(method)
   if(!is.list(samples)||length(samples)<2L)stop("Supply at least two sample descriptions.")
   if(!is.logical(align)||length(align)!=1L||is.na(align))stop("align must be TRUE or FALSE.")
@@ -18,7 +18,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   if (conditional && is.null(control$cycles)) ctl$cycles <- 12L
   if (conditional) {
     N <- sum(vapply(samples, function(x) length(x$time), 0L))
-    ctl$dictionary_lambda <- if (is.numeric(lambda)) lambda else presetLambda(lambda, p=N, n=N)
+    ctl$dictionary_lambda <- if (is.numeric(lambda)) lambda else presetLambda(lambda, p = N, n = N, alpha = alpha)
     if (is.null(ctl$workers)) ctl$workers <- conditional_workers(samples,ncores)
   }
   if(is.list(family)&&!is.null(family$scalar)&&!"censor"%in%names(control))ctl$censor<-family$scalar$censor
@@ -42,10 +42,10 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   if (conditional) {
     sinmf_close_runtime(runtime)
     closed <- TRUE
-    return(conditional_batch(store,method,align,ncores,lambda,ctl,trace,initial,begun,runtime$budget,reference,refinement))
+    return(conditional_batch(store, method, align, ncores, lambda, ctl, trace, initial, begun, runtime$budget, reference, refinement, alpha = alpha))
   }
   fit_start <- function(key) {
-    state <- sinmf_initialize(store,method,align,ncores,lambda,ctl,key)
+    state <- sinmf_initialize(store, method, align, ncores, lambda, ctl, key, alpha = alpha)
     state$runtime <- runtime
     state$parallel <- runtime$budget
     state <- sinmf_optimize(state,cycles=ctl$initial_cycles,q=ctl$q,selective=refinement$selective_initial)
@@ -204,7 +204,7 @@ sinmf_prepare_sample <- function(task) {
     list(entry=entry,aggregate=if(ctl$cache)aggregate else NULL)
 }
 
-sinmf_initialize <- function(store,method,align,ncores,lambda,ctl,key="initial") {
+sinmf_initialize <- function(store, method, align, ncores, lambda, ctl, key = "initial", alpha = 0.05) {
   meta<-lapply(store$manifest$directory,function(d)readRDS(file.path(d,"metadata.rds")))
   if (key != "initial") meta <- lapply(meta,function(m) {m$initial <- m[[key]]; m})
   fits <- lapply(meta,function(m) {
@@ -219,7 +219,7 @@ sinmf_initialize <- function(store,method,align,ncores,lambda,ctl,key="initial")
                                      method,align,ctl$alignment_window)
   N<-sum(store$manifest$n);m<-store$manifest$m[1L]
   factor<-max(vapply(fits,function(f)if(is.null(f$spec$information_factor))1 else f$spec$information_factor,0))
-  scalar<-if(is.character(lambda))presetLambda(lambda,p=N,n=N)else lambda
+  scalar <- if (is.character(lambda)) presetLambda(lambda, p = N, n = N, alpha = alpha) else lambda
   if(length(scalar)!=1L||!is.finite(scalar)||scalar<0)stop("Invalid lambda.")
   total<-sum(vapply(fits,`[[`,0L,"n"))
   state<-list(store=store,paths=character(length(meta)),P=matrix(0,total,m),map=seq_len(total),

@@ -15,7 +15,7 @@ test_that("reference fits preserve blind factors and use the extracted GIC", {
   expect_equal(gap,with$gic_gap,tolerance=1e-10)
   expect_equal(gap$fitted_gic,as.numeric(GIC(blind)))
   expect_equal(gap$percent,100*(gap$fitted_gic-gap$reference_gic)/abs(gap$reference_gic))
-  p <- with$spec$information_factor*L0glm::presetLambda("gic",p=with$p,n=with$n)
+  p <- with$spec$information_factor*logconNMF::presetLambda("gic",p=with$p,n=with$n)
   tr <- gap$trace
   expect_equal(diff(tr$GIC),diff(tr$D+p*(tr$shape_df+tr$spectral_df)),tolerance=1e-7)
   expect_gte(max(tr$sweep[tr$start=="true profiles"]),max(tr$sweep[tr$start=="standard"]))

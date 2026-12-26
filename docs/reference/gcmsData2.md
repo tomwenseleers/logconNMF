@@ -45,7 +45,7 @@ Socioecology and Social Evolution, KU Leuven \\
 ## Examples
 
 ``` r
-library(L0glm)
+library(logconNMF)
 data(gcmsData2)
 plotMat(gcmsData2,
       xlab = "Elution time (min)",

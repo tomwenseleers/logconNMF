@@ -1,6 +1,6 @@
 #include <Rcpp.h>
 #include "count_projection.h"
-#include <L0glm/scalar_families.h>
+#include "scalar_families.h"
 #include <algorithm>
 #include <numeric>
 #include <vector>
@@ -43,7 +43,7 @@ Rcpp::NumericVector slcn_fit_profile(Rcpp::NumericMatrix y, Rcpp::IntegerVector 
     if (!n || !m || channels.size()!=m || first<0 || first>ny-n || time.size()!=n ||
         exposure.size()!=n || !dimensions(offset.size()) || !dimensions(weights.size()) ||
         !(phi.size()==1 || phi.size()==m) || !(theta.size()==1 || theta.size()==m) ||
-        family<0 || family>6 || maxit<0 || nthreads<1) Rcpp::stop("Invalid profile dimensions or controls.");
+        family<0 || family>7 || maxit<0 || nthreads<1) Rcpp::stop("Invalid profile dimensions or controls.");
     const double mass=std::accumulate(spectrum.begin(),spectrum.end(),0.);
     if (!std::isfinite(mass) || mass<=0) Rcpp::stop("Spectrum must have positive finite mass.");
     std::vector<Ion> ions;
@@ -60,7 +60,7 @@ Rcpp::NumericVector slcn_fit_profile(Rcpp::NumericMatrix y, Rcpp::IntegerVector 
     const double phi_scale=poisson ? ions.front().phi : 1.;
     const double *e=exposure.begin();
     // R's special-function paths for censored Gamma and NB1 stay on one thread.
-    const int threads=(family<=3 && n*double(ions.size())>=8192) ? std::min(n,nthreads) : 1;
+    const int threads=((family<=3 || family==7) && n*double(ions.size())>=8192) ? std::min(n,nthreads) : 1;
     Vec t(n), old(n), free_rate(n), scratch(n);
     for (int i=0;i<n;++i) {
         t[i]=n==1?0:(time[i]-time[0])/(time[n-1]-time[0]);
@@ -124,7 +124,7 @@ Rcpp::NumericVector slcn_fit_profile(Rcpp::NumericMatrix y, Rcpp::IntegerVector 
                     if (mu==0 && yij>0) {sum=R_PosInf;break;}
                     sum+=w*(phi_scale/ion.phi)*((mu-ref)-(yij>0?yij*(std::log(mu)-std::log(ref)):0));
                 } else {
-                    sum+=.5*w*L0glmScalar::change(yij,ref,mu,family,ion.phi,ion.theta,censor);
+                    sum+=.5*w*logconScalar::change(yij,ref,mu,family,ion.phi,ion.theta,censor);
                 }
             }
             scratch[i]=sum;
@@ -166,7 +166,7 @@ Rcpp::NumericVector slcn_fit_profile(Rcpp::NumericMatrix y, Rcpp::IntegerVector 
                         double ratio=signal/mu, scale=wobs*(phi_scale/ion.phi);
                         g+=scale*(signal-ion.y[i]*ratio); fisher+=scale*signal*ratio;
                     } else {
-                        auto a=L0glmScalar::derivatives(ion.y[i],mu,family,ion.phi,ion.theta,censor);
+                        auto a=logconScalar::derivatives(ion.y[i],mu,family,ion.phi,ion.theta,censor);
                         g+=wobs*signal*a.gradient; fisher+=wobs*signal*signal*a.information;
                     }
                 }

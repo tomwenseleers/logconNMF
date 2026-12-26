@@ -1,7 +1,7 @@
 #define EIGEN_DONT_PARALLELIZE
 #include <RcppEigen.h>
-#include <L0glm/nuisance.h>
-#include <L0glm/scalar_families.h>
+#include "nuisance.h"
+#include "scalar_families.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -9,7 +9,7 @@
 #include <omp.h>
 #endif
 using namespace Rcpp;
-using namespace L0glmScalar;
+using namespace logconScalar;
 
 namespace {
 struct Parameters {
@@ -54,49 +54,65 @@ inline double poisson_change_fast(double y, double old_mu, double new_mu, double
 }
 
 // Bracketed exact Poisson coordinate solve; constant density terms cancel.
-double poisson_coordinate(const std::vector<double>& y,const std::vector<double>& r,
- const std::vector<double>& x,const std::vector<double>& w,const std::vector<double>& phi,
- int family,double start,int maxit,double tol) {
-  const int n=x.size();double hs=0,total=0,g0=0;
-  for(int i=0;i<n;++i)if(x[i]>0&&w[i]>0) {
-    const double weight=w[i]/(family==2?phi[i]:1.0);
-    const double wx=weight*x[i];
-    hs+=wx;
-    if(y[i]>0) {
-      total+=weight*y[i];
-      g0+=wx*(1.0-y[i]/std::max(r[i],tiny));
+double poisson_coordinate(const std::vector<double>& y, const std::vector<double>& r,
+ const std::vector<double>& x, const std::vector<double>& w, const std::vector<double>& phi,
+ int family, double start, int maxit, double tol) {
+  const int n = x.size();
+  double hs = 0, total = 0, g0 = 0;
+  for (int i = 0; i < n; ++i) if (x[i] > 0 && w[i] > 0) {
+    const double weight = w[i] / (family == 2 ? phi[i] : 1.0);
+    const double wx = weight * x[i];
+    hs += wx;
+    if (y[i] > 0) {
+      total += weight * y[i];
+      g0 += wx * (1.0 - y[i] / std::max(r[i], tiny));
     } else {
-      g0+=wx;
+      g0 += wx;
     }
   }
-  if(hs<=0)return 0;
-  double fit=0;
-  if(g0<0&&total>0) {
-    double lo=0,hi=total/hs;
-    fit=start>0?std::max(1e-12,std::min(start,hi)):.1*hi;
-    for(int it=0;it<std::max(25,maxit);++it) {
-      double g=hs,h=0;
-      for(int i=0;i<n;++i)if(y[i]>0&&x[i]>0&&w[i]>0) {
-        const double weight=w[i]/(family==2?phi[i]:1.0),mu=std::max(r[i]+fit*x[i],tiny);
-        const double ratio=x[i]/mu;
-        const double wy=weight*y[i];
-        g-=wy*ratio;h+=wy*ratio*ratio;
-      }
-      if(std::abs(g)<=tol*hs)break;
-      if(g>0)hi=fit;else lo=fit;
-      double next=h>0?fit-g/h:.5*(lo+hi);
-      if(!(next>lo&&next<hi)||!std::isfinite(next))next=.5*(lo+hi);
-      if(std::abs(next-fit)<=tol*std::max(1.,fit)){fit=next;break;}fit=next;
+  if (hs <= 0) return 0;
+  // Strictly convex Poisson deviance: if slope at b=0 is >= 0, b=0 is the exact global optimum.
+  if (g0 >= 0.0 || total <= 0.0) {
+    if (start == 0.0) return 0.0;
+    long double d0 = 0;
+    for (int i = 0; i < n; ++i) if (x[i] > 0 && w[i] > 0) {
+      const double inv_s = family == 2 ? (1.0 / phi[i]) : 1.0;
+      d0 += w[i] * poisson_change_fast(y[i], r[i] + start * x[i], r[i], inv_s);
     }
+    return d0 < 0.0 ? 0.0 : start;
   }
-  auto delta=[&](double b) {long double d=0;
-    for(int i=0;i<n;++i)if(x[i]>0&&w[i]>0) {
-      const double inv_s=family==2?(1.0/phi[i]):1.0;
-      d+=w[i]*poisson_change_fast(y[i],r[i]+start*x[i],r[i]+b*x[i],inv_s);
+  double lo = 0, hi = total / hs;
+  double fit = start > 0 ? std::max(1e-12, std::min(start, hi)) : .1 * hi;
+  for (int it = 0; it < std::max(25, maxit); ++it) {
+    double g = hs, h = 0;
+    for (int i = 0; i < n; ++i) if (y[i] > 0 && x[i] > 0 && w[i] > 0) {
+      const double weight = w[i] / (family == 2 ? phi[i] : 1.0), mu = std::max(r[i] + fit * x[i], tiny);
+      const double ratio = x[i] / mu;
+      const double wy = weight * y[i];
+      g -= wy * ratio; h += wy * ratio * ratio;
     }
-    return (double)d;};
-  double best=start,value=0;const double zero=delta(0),candidate=delta(fit);
-  if(zero<value){best=0;value=zero;}if(candidate<value)best=fit;
+    if (std::abs(g) <= tol * hs) break;
+    if (g > 0) hi = fit; else lo = fit;
+    double next = h > 0 ? fit - g / h : .5 * (lo + hi);
+    if (!(next > lo && next < hi) || !std::isfinite(next)) next = .5 * (lo + hi);
+    if (std::abs(next - fit) <= tol * std::max(1., fit)) { fit = next; break; }
+    fit = next;
+  }
+  auto delta = [&](double b) {
+    long double d = 0;
+    for (int i = 0; i < n; ++i) if (x[i] > 0 && w[i] > 0) {
+      const double inv_s = family == 2 ? (1.0 / phi[i]) : 1.0;
+      d += w[i] * poisson_change_fast(y[i], r[i] + start * x[i], r[i] + b * x[i], inv_s);
+    }
+    return (double)d;
+  };
+  double best = start, value = 0;
+  const double candidate = delta(fit);
+  if (candidate < value) { best = fit; value = candidate; }
+  if (start > 0.0) {
+    const double zero = delta(0);
+    if (zero < value) best = 0;
+  }
   return best;
 }
 
@@ -165,7 +181,7 @@ double slcn_delta(NumericMatrix y,NumericMatrix old,NumericMatrix next_mu,int fa
   const R_xlen_t nw=weights.size(),np_sz=phi.size(),nt_sz=theta.size();
   const bool poisson=(family==1||family==2);
   std::vector<double> col_sums(m,0.0);
-  const bool use_omp=(family<=3 && (double)n*m>=32768.0);
+  const bool use_omp=((family<=3 || family==7) && (double)n*m>=32768.0);
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static) if(use_omp)
 #endif
@@ -244,7 +260,7 @@ double slcn_loglik(NumericMatrix y,NumericMatrix mu,int family,NumericVector phi
     normalizer=REAL(cached);
   }
 #ifdef _OPENMP
-#pragma omp parallel for schedule(dynamic,1) num_threads(nthreads)
+#pragma omp parallel for schedule(static) num_threads(nthreads)
 #endif
   for(int j=0;j<y.ncol();++j) {
     long double value=0;
@@ -279,7 +295,7 @@ List slcn_spectral(NumericMatrix y,NumericMatrix mean,S4 design,NumericMatrix sp
   const double *val_p=REAL(values),*yp=REAL(y);
   double *mup=REAL(mu),*sp=REAL(S);
 #ifdef _OPENMP
-#pragma omp parallel for schedule(dynamic,1) num_threads(nthreads)
+#pragma omp parallel for schedule(static) num_threads(nthreads)
 #endif
   for(int c=0;c<m;++c) {
     long double total=0;double biggest=0;
@@ -393,7 +409,7 @@ List slcn_background(NumericMatrix y,NumericMatrix signal,NumericMatrix basis,Nu
   std::vector<int> ptr(n+1),index;std::vector<double> value;
   for(int i=0;i<n;++i){for(int j=0;j<q;++j)if(B(i,j)!=0){index.push_back(j);value.push_back(B(i,j));}ptr[i+1]=index.size();}
 #ifdef _OPENMP
-#pragma omp parallel for schedule(dynamic,1) num_threads(nthreads)
+#pragma omp parallel for schedule(static) num_threads(nthreads)
 #endif
   for(int channel=0;channel<m;++channel) {
     VectorXd a(q),fixed(n);for(int j=0;j<q;++j)a[j]=start(j,channel);
@@ -416,7 +432,7 @@ List slcn_background(NumericMatrix y,NumericMatrix signal,NumericMatrix basis,Nu
       }
       for(int u=0;u<q;++u)for(int v=u+1;v<q;++v)G(v,u)=G(u,v);
       if(!G.allFinite() || !gradient.allFinite())break;
-      const VectorXd proposal=L0glm::nuisance_qp(G,G*a-gradient,std::vector<char>(q,1));
+      const VectorXd proposal=logcon::nuisance_qp(G,G*a-gradient,std::vector<char>(q,1));
       if(!proposal.allFinite())break;
       const VectorXd step=proposal-a;
       VectorXd dmu=VectorXd::Zero(n);

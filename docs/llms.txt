@@ -133,21 +133,31 @@ slope of its logarithm can only decrease or stay constant. This allows
 different rise and decay rates, including sharp asymmetric peaks. A
 signal with several separate bursts needs several components. The [noise
 model](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#noise-models)
-can be Gaussian, Poisson, quasi-Poisson, negative binomial or Gamma.
+can be Gaussian, Poisson, quasi-Poisson, negative binomial (NB2 or NB1),
+Gamma (standard/censored or common-scale), or inverse Gaussian.
 
 ### How the fit selects the rank
 
 1.  **Select candidates jointly across channels** by fitting shifted
     copies of an [estimated or supplied
     response](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.md)
-    with grouped L₀ regression in
-    [L0glm](https://tomwenseleers.github.io/L0glm/).
+    with native banded grouped L₀ adaptive-ridge screening (or
+    [autoSelect](https://tomwenseleers.github.io/autoSelect/) via
+    [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+    /
+    [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)),
+    optionally accelerated by
+    [autoCluster](https://tomwenseleers.github.io/autoCluster/) channel
+    preclustering.
 2.  **Match candidates across samples** and alternate updates of the
     shared loadings and individual log-concave profiles. Local updates
     and disk-backed storage limit memory use.
 3.  **Update the active set** by adding, dropping or merging components
-    when the generalised information criterion (GIC) decreases on the
-    original channels. The batch benchmarks enabled the optional [local
+    when the penalised deviance decreases on the original channels,
+    supporting unified `ic = "prediction"` (minimax predictive risk) and
+    `ic = "support"` (FWER-calibrated support recovery) alongside
+    `"gic"`, `"bic"`, `"ebic"`, `"mbic"`, and `"aic"`. The batch
+    benchmarks enabled the optional [local
     search](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
     with `control = list(penalty_search = TRUE)`.
 
@@ -270,58 +280,29 @@ software tested on the same simulated chromatograms.
 
 ## Installation
 
-Windows x64 with R 4.5 or 4.6 · No Rtools required
-
-Run this once in a fresh R session. R will select the binaries for your
-version.
-
-``` r
-
-install.packages(
-  c("L0glm", "logconNMF"),
-  repos = c("https://tomwenseleers.github.io/L0glm",
-            "https://tomwenseleers.github.io/logconNMF",
-            "https://cloud.r-project.org"),
-  type = "win.binary"
-)
-library(logconNMF)
-```
-
-In later sessions, just run
-[`library(logconNMF)`](https://tomwenseleers.github.io/logconNMF/).
-
-If you already have the dependencies, you can also download logconNMF
-0.1.0.9018 for manual installation. Choose the ZIP that matches your R
-version.
-
-[R 4.5.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.5/logconNMF_0.1.0.9018.zip)
-· [R 4.6.x
-ZIP](https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.6/logconNMF_0.1.0.9018.zip)
-
-Build from source on macOS, Linux or Windows
-
-Use this option on macOS or Linux with the R build tools installed, or
-to compile the development version on Windows. Windows source builds
-require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)
-(Rtools45 for R 4.5 and 4.6).
+Install `logconNMF` together with its companion `autoSelect` and
+`autoCluster` packages from GitHub (Windows source builds require
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
 
 ``` r
 
 install.packages("remotes")
 remotes::install_github(c(
-  "tomwenseleers/L0glm/L0glm",
+  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF"
 ))
+library(logconNMF)
 ```
 
-For a known fixed response,
-[L0glm](https://tomwenseleers.github.io/L0glm/articles/deconvolution.html)
-fits sparse convolution models. For data without single-peaked profiles,
-see [autoGMF](https://tomwenseleers.github.io/autoGMF/) for
-matrix factorisation,
-[autoGTF](https://tomwenseleers.github.io/autoGTF/) for tensors
-and [autoGRRR](https://tomwenseleers.github.io/autoGRRR/) for
+For general sparse best-subset selection and fixed-PSF deconvolution,
+see [autoSelect](https://tomwenseleers.github.io/autoSelect/). For
+exponential-family clustering and channel aggregation, see
+[autoCluster](https://tomwenseleers.github.io/autoCluster/). For data
+without single-peaked profiles, see
+[autoGMF](https://tomwenseleers.github.io/autoGMF/) for matrix
+factorisation, [autoGTF](https://tomwenseleers.github.io/autoGTF/) for
+tensors and [autoGRRR](https://tomwenseleers.github.io/autoGRRR/) for
 reduced-rank regression.
 
 ## Selected literature
@@ -418,10 +399,10 @@ An article describing the method is in preparation.
 
 ## Acknowledgements
 
-OpenAI Codex, using GPT-6 Astra and GPT-6.1 Sol, was used to optimize
-and refactor code and help draft the documentation. The key ideas and
-methodological decisions are the authors’ own, and the authors take full
-responsibility for the work presented here.
+Antigravity (Google Gemini 4 Neon) and OpenAI Codex (GPT-6.3 Astra) were
+used to optimize and refactor code and help draft the documentation. The
+key ideas and methodological decisions are the authors’ own, and the
+authors take full responsibility for the work presented here.
 
 # Package index
 
@@ -436,12 +417,13 @@ responsibility for the work presented here.
   : Estimate constant or time-varying point spread functions
 - [`estimatePSFFromStd()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSFFromStd.md)
   : Estimate a time-varying PSF matrix from an alkane ladder TIC
-- [`l0glmBlindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmBlindDeco.md)
+- [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
   : Alternating sparse L0 glm powered blind deconvolution
-- [`l0glmSparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmSparseDeco.md)
+- [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
   : Sparse deconvolution with a fixed PSF via L0-penalised GLMs
-- [`l0glmDecoEstKernel()`](https://tomwenseleers.github.io/logconNMF/reference/l0glmDecoEstKernel.md)
-  : Estimate the PSF given a spike train estimate via L0-penalised GLMs
+- [`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md)
+  : Estimate the PSF given a spike train estimate via nonnegative
+  penalized GLMs
 
 ## Sparse and simultaneous factorization
 
@@ -473,10 +455,22 @@ responsibility for the work presented here.
   [`aggregateChannels()`](https://tomwenseleers.github.io/logconNMF/reference/channelGroups.md)
   : Learn and reuse a common channel aggregation
 
-## Noise calibration and profile constraints
+## Noise calibration, criteria, and profile constraints
 
 - [`estimateSignalNoise()`](https://tomwenseleers.github.io/logconNMF/reference/estimateSignalNoise.md)
   : Estimate a shared noise model for ordered multichannel signals
+- [`temporalDispersion()`](https://tomwenseleers.github.io/logconNMF/reference/temporalDispersion.md)
+  : Estimate noise dispersion from temporal differences
+- [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  : Scalar noise models for nonnegative signals
+- [`GIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  [`EBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  [`MBIC()`](https://tomwenseleers.github.io/logconNMF/reference/model_criteria.md)
+  : Information-criterion generics for fitted log-concave NMF models
+- [`presetLambda()`](https://tomwenseleers.github.io/logconNMF/reference/presetLambda.md)
+  : Information-criterion penalty presets
 - [`fitLogConcaveProfile()`](https://tomwenseleers.github.io/logconNMF/reference/fitLogConcaveProfile.md)
   : Fit a log-concave rate profile to an ordered multichannel signal
 - [`refitCandidate()`](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.md)
@@ -484,6 +478,10 @@ responsibility for the work presented here.
 - [`logConcSmooth()`](https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.md)
   : Log-concave spline smoothing of a discrete convolution kernel
   estimate
+- [`logconThreads()`](https://tomwenseleers.github.io/logconNMF/reference/logconThreads.md)
+  : Query or set BLAS and OpenMP thread limits
+- [`plotMat()`](https://tomwenseleers.github.io/logconNMF/reference/plotMat.md)
+  : Plot a (Possibly Sparse) Matrix as a False-Colour Image
 
 ## Simulations and experimental data
 
@@ -497,14 +495,11 @@ responsibility for the work presented here.
   Cataglyphis iberica Ant Queen
 - [`gcmsData2`](https://tomwenseleers.github.io/logconNMF/reference/gcmsData2.md)
   : GC/MS Chromatogram Section - Beer Headspace Volatiles
+- [`simulatedSpectra`](https://tomwenseleers.github.io/logconNMF/reference/simulatedSpectra.md)
+  : Reference Mass Spectral Library for GC/MS Simulation Benchmarks
 
-## Shared tools and package overview
+## Package overview
 
-- [`reexports`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`GIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`EBIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  [`MBIC`](https://tomwenseleers.github.io/logconNMF/reference/reexports.md)
-  : Objects exported from other packages
 - [`logconNMF-package`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF-package.md)
   : Log-Concave Nonnegative Matrix Factorization with Automatic Rank
   Selection

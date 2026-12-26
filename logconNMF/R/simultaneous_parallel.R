@@ -12,9 +12,9 @@ sinmf_runtime <- function(ncores,n,workers=NULL,cache=TRUE) {
   env<-new.env(parent=emptyenv());env$cl<-NULL
   env$budget<-list(ncores=ncores,workers=workers,threads=threads)
   env$cache_previous<-as.list(.sinmf_cache)
-  env$threads_previous<-L0glm::l0glmThreads(blas=1L)
-  success<-FALSE
-  on.exit(if(!success)do.call(L0glm::l0glmThreads,env$threads_previous),add=TRUE)
+  env$threads_previous <- logconThreads(blas = 1L)
+  success <- FALSE
+  on.exit(if (!success) do.call(logconThreads, env$threads_previous), add = TRUE)
   on.exit(if(!success)sinmf_cache_restore(env$cache_previous),add=TRUE)
   sinmf_cache_reset(isTRUE(cache)&&workers==1L)
   if(workers>1L) {
@@ -26,8 +26,8 @@ sinmf_runtime <- function(ncores,n,workers=NULL,cache=TRUE) {
     env$cl<-parallel::makePSOCKcluster(workers,rscript_args="--vanilla",useXDR=FALSE)
     ok<-FALSE;on.exit(if(!ok)parallel::stopCluster(env$cl),add=TRUE)
     initialize<-function(paths,cache) {
-      .libPaths(paths);loadNamespace("logconNMF")
-      L0glm::l0glmThreads(blas=1L)
+      .libPaths(paths); loadNamespace("logconNMF")
+      get("logconThreads", asNamespace("logconNMF"))(blas = 1L)
       get("sinmf_cache_reset",asNamespace("logconNMF"))(cache);NULL
     }
     environment(initialize)<-baseenv()
@@ -37,7 +37,7 @@ sinmf_runtime <- function(ncores,n,workers=NULL,cache=TRUE) {
   success<-TRUE;env
 }
 sinmf_close_runtime <- function(runtime) {
-  on.exit(do.call(L0glm::l0glmThreads,runtime$threads_previous),add=TRUE)
+  on.exit(do.call(logconThreads, runtime$threads_previous), add = TRUE)
   on.exit(sinmf_cache_restore(runtime$cache_previous),add=TRUE)
   if(!is.null(runtime$cl))parallel::stopCluster(runtime$cl)
 }

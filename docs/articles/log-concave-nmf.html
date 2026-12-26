@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,43 +112,17 @@ every component shape and spectrum on all original channels.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="section level3">
-<h3 id="windows-x64-with-r-4-5-or-4-6">Windows x64 with R 4.5 or 4.6<a class="anchor" aria-label="anchor" href="#windows-x64-with-r-4-5-or-4-6"></a>
-</h3>
-<p><strong>No Rtools required.</strong> In a fresh R session, paste this
-block into the console. R selects the matching Windows binaries and
-installs the dependencies from CRAN.</p>
+<p>Install <code>logconNMF</code> together with its companion
+<code>autoSelect</code> and <code>autoCluster</code> packages from
+GitHub (Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L0glm"</span>, <span class="st">"logconNMF"</span><span class="op">)</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/L0glm"</span>,</span>
-<span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
-<span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
-<p>In later sessions, just run <code><a href="https://tomwenseleers.github.io/logconNMF/">library(logconNMF)</a></code>.</p>
-<p>If you already have the dependencies, you can also download logconNMF
-0.1.0.9018 for manual installation. Choose the ZIP that matches your R
-version.</p>
-<p><a href="https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.5/logconNMF_0.1.0.9018.zip" class="external-link">R
-4.5.x ZIP</a> · <a href="https://raw.githubusercontent.com/tomwenseleers/logconNMF/master/docs/bin/windows/contrib/4.6/logconNMF_0.1.0.9018.zip" class="external-link">R
-4.6.x ZIP</a></p>
-</div>
-<div class="section level3">
-<h3 id="building-from-source">Building from source<a class="anchor" aria-label="anchor" href="#building-from-source"></a>
-</h3>
-<p>Use this option on macOS or Linux with the R build tools installed,
-or to compile the development version on Windows. Windows source builds
-require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>
-(Rtools45 for R 4.5 and 4.6).</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"tomwenseleers/L0glm/L0glm"</span>,</span>
+<span>  <span class="st">"tomwenseleers/autoSelect/autoSelect"</span>,</span>
+<span>  <span class="st">"tomwenseleers/autoCluster/autoCluster"</span>,</span>
 <span>  <span class="st">"tomwenseleers/logconNMF/logconNMF"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</div>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example-1-six-co-eluting-hydrocarbons-gcmsdata1">Example 1: Six co-eluting hydrocarbons (<code>gcmsData1</code>)<a class="anchor" aria-label="anchor" href="#example-1-six-co-eluting-hydrocarbons-gcmsdata1"></a>
@@ -158,7 +132,7 @@ channels) contains six strongly overlapping cuticular hydrocarbons on a
 flat baseline. Supply a quick starting Gaussian PSF
 (<code><a href="../reference/estimatePSF.html">estimatePSF()</a></code>), a constant background column, and fit with
 <code><a href="../reference/logconNMF.html">logconNMF()</a></code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData1</span><span class="op">)</span></span>
@@ -178,7 +152,7 @@ flat baseline. Supply a quick starting Gaussian PSF
 <span><span class="va">fit</span><span class="op">$</span><span class="va">rank</span>            <span class="co"># 6 recovered components</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>          <span class="co"># 119 x 6 unit-sum log-concave elution profiles</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>      <span class="co"># 6 x 670 integrated mass spectra</span></span>
-<span><span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/model_criteria.html" class="external-link">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>            <span class="co"># 215,547 (quasi-GIC, ~2.25 s on 8 threads)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>            <span class="co"># 214,702 (quasi-GIC, ~2.3 s on 8 threads)</span></span></code></pre></div>
 <p>When the initial peak shape is unknown or varies across retention
 time, omit <code>kernel_est</code> / <code>maxiter = 0L</code> so
 <code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> learns a smoothly time-varying PSF
@@ -187,7 +161,7 @@ tutorial</a>).</p>
 <div class="section level3">
 <h3 id="inspect-the-recovered-components">Inspect the recovered components<a class="anchor" aria-label="anchor" href="#inspect-the-recovered-components"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">H</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Scan"</span>, ylab <span class="op">=</span> <span class="st">"Profile"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"h"</span>, lty <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"Channel"</span>, ylab <span class="op">=</span> <span class="st">"Loading"</span><span class="op">)</span></span>
 <span><span class="va">spectra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span>   <span class="co"># unit-L1 normalized spectra</span></span>
@@ -209,9 +183,8 @@ scans × 518 ions) mixes narrow co-eluting peaks with a broad, sharply
 asymmetric shark-fin acid peak on a drifting baseline. Replacing the
 constant column <code>B</code> with a low-dimensional B-spline basis
 handles the baseline automatically while log-concave profile refinement
-adapts to both narrow and shark-fin shapes (~25.1 s on 8 threads,
-recovering <strong>36 components</strong>):</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+adapts to both narrow and shark-fin shapes (quasi-GIC 1,003,853):</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData2</span><span class="op">)</span></span>
 <span><span class="va">Y2</span> <span class="op">&lt;-</span> <span class="va">gcmsData2</span></span>
 <span><span class="va">t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">Y2</span><span class="op">)</span><span class="op">)</span></span>
@@ -237,7 +210,7 @@ including the broad component</div>
 <div class="section level2">
 <h2 id="supported-noise-models-and-key-options">Supported noise models and key options<a class="anchor" aria-label="anchor" href="#supported-noise-models-and-key-options"></a>
 </h2>
-<p>All seven identity-link noise models work on the original observation
+<p>All eight identity-link noise models work on the original observation
 scale:</p>
 <table class="table">
 <colgroup>
@@ -269,7 +242,10 @@ scale:</p>
 </tr>
 <tr class="even">
 <td align="left">NB2</td>
-<td align="left"><code>mgcv::nb(link="identity")</code></td>
+<td align="left">
+<code>mgcv::nb(link="identity")</code> or
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/select_nb.html" class="external-link">autoSelect::select_nb()</a></code>
+</td>
 <td align="left"><span class="math inline">\mu+\mu^2/\theta</span></td>
 </tr>
 <tr class="odd">
@@ -290,6 +266,11 @@ censoring</td>
 <td align="left">
 <span class="math inline">\sigma\mu</span> before
 censoring</td>
+</tr>
+<tr class="even">
+<td align="left">Inverse Gaussian</td>
+<td align="left"><code>inverse.gaussian("identity")</code></td>
+<td align="left"><span class="math inline">\phi\mu^3</span></td>
 </tr>
 </tbody>
 </table>

@@ -1,4 +1,4 @@
-library(L0glm)
+library(logconNMF)
 set.seed(12)
 n <- 500L
 time <- seq_len(n) / 60

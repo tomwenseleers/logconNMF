@@ -114,7 +114,7 @@ function (f, Y, H, S, fixed, rows = seq_len(nrow(Y)), maxit = 80L,
         z <- if (f$spec$kind == 0L)
             nuisance_gaussian_cpp(as.matrix(H), Y[rows, , drop = FALSE],
                 fixed, W, S, rep(1L, ncol(H)), as.integer(f$ncores))
-        else nuisance_poisson_cpp(as.matrix(H), Y[rows, , drop = FALSE],
+        else nuisance_poisson_checked_cpp(as.matrix(H), Y[rows, , drop = FALSE],
             fixed, W, S, as.integer(maxit), 1e-08, as.integer(f$ncores))
         return(list(S = z$coefficients, mu = fixed + z$background))
     }

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9018</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,16 +93,17 @@
 blur, an instrument response or a chromatographic peak. Its
 <strong>point spread function (PSF)</strong> describes that response.
 With a known time-invariant PSF, shifted copies form a convolution
-design matrix, and <a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link"><code>l0glmFit()</code></a>
+design matrix, and <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> (powered by <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::gselect()</code></a>)
 can estimate a sparse set of impulse locations and amplitudes
 directly.</p>
-<p>When the PSF is unknown, alternate two conditional fits. Estimate the
-spike train with the current kernel, then estimate the kernel with those
-spikes held fixed. <code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> can also calibrate the
-kernel from isolated standards and estimate how it changes across
-overlapping windows.</p>
+<p>When the PSF is unknown, <code><a href="../reference/blindDeco.html">blindDeco()</a></code> alternates two
+conditional fits: <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> estimates the spike train
+with the current kernel, then <code><a href="../reference/estimateKernel.html">estimateKernel()</a></code> estimates
+the kernel with those spikes held fixed. <code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> can
+also calibrate the kernel from isolated standards and estimate how it
+changes across overlapping windows.</p>
 <p>The resulting sparse matrix <code>X</code> serves two purposes. Use
-it directly in <code><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit()</a></code> when a common response shape at
+it directly in <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> when a common response shape at
 each position is adequate. Use it to initialize <a href="log-concave-nmf.html">log-concave NMF</a> when components at the
 same position may have different widths or tails.</p>
 <div class="section level2">
@@ -112,8 +113,7 @@ same position may have different widths or tails.</p>
 PSF with left and right widths of 1.25 and 5 scans, and Poisson noise.
 Channels share impulse locations but have different amplitudes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/L0glm/" class="external-link">L0glm</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">611</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600L</span>; <span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">6L</span></span>
 <span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">/</span> <span class="fl">50</span></span>
@@ -124,10 +124,14 @@ Channels share impulse locations but have different amplitudes.</p>
 <span><span class="va">A</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">65</span>,<span class="fl">125</span>,<span class="fl">190</span>,<span class="fl">255</span>,<span class="fl">335</span>,<span class="fl">405</span>,<span class="fl">475</span>,<span class="fl">540</span><span class="op">)</span>,<span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">8L</span><span class="op">*</span><span class="va">m</span>, <span class="fl">1500</span>, <span class="fl">3500</span><span class="op">)</span></span>
 <span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n</span><span class="op">*</span><span class="va">m</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">A</span><span class="op">)</span><span class="op">+</span><span class="fl">3</span><span class="op">)</span>, <span class="va">n</span>, <span class="va">m</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">known</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit</a></span><span class="op">(</span><span class="va">X</span>, <span class="va">Y</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, offset<span class="op">=</span><span class="fl">3</span>,</span>
-<span>  nonnegative<span class="op">=</span><span class="cn">TRUE</span>, grouped<span class="op">=</span><span class="cn">TRUE</span>, relaxed<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Selected rows in <code>coef(known)</code> locate the impulses. The <a href="https://tomwenseleers.github.io/L0glm/articles/deconvolution.html" class="external-link">fixed-PSF
-tutorial</a> develops this regression model.</p>
+<span><span class="va">known</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sparseDeco.html">sparseDeco</a></span><span class="op">(</span><span class="va">Y</span>, X<span class="op">=</span><span class="va">X</span>, family<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, offset<span class="op">=</span><span class="fl">3</span>,</span>
+<span>  grouped<span class="op">=</span><span class="cn">TRUE</span>, ic<span class="op">=</span><span class="st">"support"</span><span class="op">)</span></span></code></pre></div>
+<p>Selected rows in <code>known$coef_spikes</code> locate the impulses.
+Both unified criteria (<code>ic = "prediction"</code> for minimax
+predictive risk and <code>ic = "support"</code> for FWER-calibrated
+support recovery) and classic criteria (<code>"gic"</code>,
+<code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>,
+<code>"aic"</code>) are supported.</p>
 </div>
 <div class="section level2">
 <h2 id="estimate-an-unknown-kernel-from-overlapping-signals">Estimate an unknown kernel from overlapping signals<a class="anchor" aria-label="anchor" href="#estimate-an-unknown-kernel-from-overlapping-signals"></a>
@@ -147,9 +151,10 @@ criterion. Unit-sum normalization places scale in spike amplitudes;
 centroid alignment fixes the shift convention.</p>
 <p>The default <code>precluster=1L</code> uses the total across
 channels. <code>FALSE</code> uses the original channels; an integer
-requests at most that many intensity-adjusted groups. The returned
-<code>blind$X</code> is a sparse scan-by-scan design ready for
-<code><a href="https://tomwenseleers.github.io/L0glm/reference/l0glmFit.html" class="external-link">l0glmFit()</a></code> or <code><a href="../reference/logconNMF.html">logconNMF()</a></code>.</p>
+requests at most that many intensity-adjusted groups via
+<code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>. The returned <code>blind$X</code>
+is a sparse scan-by-scan design ready for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> or
+<code><a href="../reference/logconNMF.html">logconNMF()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="calibrate-from-isolated-standard-peaks">Calibrate from isolated standard peaks<a class="anchor" aria-label="anchor" href="#calibrate-from-isolated-standard-peaks"></a>
@@ -217,10 +222,10 @@ each sample’s scan grid:</p>
 design on its own time grid and can have a different number of scans.
 Use <code>method="auto"</code> if the sample also needs blind refinement
 from those starting shapes.</p>
-<p>Gaussian, Poisson, quasipoisson, NB2, NB1 and the two Gamma
-parameterizations are supported with identity links. Noise scales are
-shared across channels. Aggregation diagnostics record the variance
-matching used in reduced models.</p>
+<p>Gaussian, Poisson, quasipoisson, NB2, NB1, the two Gamma
+parameterizations, and inverse Gaussian are supported with identity
+links. Noise scales are shared across channels. Aggregation diagnostics
+record the variance matching used in reduced models.</p>
 <p>A position-dependent PSF describes a common instrumental response.
 Components whose shapes also depend on their identity or intensity can
 be modeled using <a href="log-concave-nmf.html">sparse log-concave

@@ -1,5 +1,5 @@
 #include <RcppEigen.h>
-#include <L0glm/scalar_families.h>
+#include "scalar_families.h"
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -13,7 +13,7 @@ List slcn_pooled_terms(NumericMatrix y,NumericMatrix mean,NumericVector design,
  if(mean.nrow()!=n||mean.ncol()!=m||design.size()!=n||weights.nrow()!=n||!(weights.ncol()==1||weights.ncol()==m))
    stop("Incompatible pooled-spectrum dimensions.");
  if(!(phi.size()==1||phi.size()==m)||!(theta.size()==1||theta.size()==m)||
-    nthreads<1||family<0||family>6)stop("Invalid pooled-spectrum parameters.");
+    nthreads<1||family<0||family>7)stop("Invalid pooled-spectrum parameters.");
  NumericVector gradient(m),information(m);
  #ifdef _OPENMP
  #pragma omp parallel for schedule(static) num_threads(nthreads)
@@ -21,7 +21,7 @@ List slcn_pooled_terms(NumericMatrix y,NumericMatrix mean,NumericVector design,
  for(int j=0;j<m;++j) {
    long double g=0,I=0;
    for(int i=0;i<n;++i)if(weights(i,weights.ncol()==1?0:j)>0&&design[i]>0) {
-     auto z=L0glmScalar::derivatives_only(y(i,j),std::max(1e-15,mean(i,j)),family,phi[phi.size()==1?0:j],theta[theta.size()==1?0:j],censor);
+     auto z=logconScalar::derivatives_only(y(i,j),std::max(1e-15,mean(i,j)),family,phi[phi.size()==1?0:j],theta[theta.size()==1?0:j],censor);
      g+=weights(i,weights.ncol()==1?0:j)*design[i]*z.gradient;
      I+=weights(i,weights.ncol()==1?0:j)*design[i]*design[i]*z.information;
    }
@@ -41,7 +41,7 @@ List slcn_pooled_spectra(NumericMatrix y,NumericMatrix mean,
  if(mean.nrow()!=n||mean.ncol()!=m||profiles.rows()!=n||exposure.size()!=n||amplitude.size()!=K||
     !(weights.size()==1||weights.size()==n||weights.size()==n*m)||
     !(phi.size()==1||phi.size()==m)||!(theta.size()==1||theta.size()==m)||
-    nthreads<1||family<0||family>6)stop("Invalid pooled profile dimensions.");
+    nthreads<1||family<0||family>7)stop("Invalid pooled profile dimensions.");
  NumericMatrix gradient(K,m),information(K,m);
  #ifdef _OPENMP
  #pragma omp parallel for schedule(static) num_threads(nthreads)
@@ -51,7 +51,7 @@ List slcn_pooled_spectra(NumericMatrix y,NumericMatrix mean,
    for(int i=0;i<n;++i) {
      w[i]=weights[weights.size()==1?0:i+(weights.size()==n?0:n*j)];
      if(w[i]<=0)continue;
-     const auto z=L0glmScalar::derivatives_only(y(i,j),std::max(1e-15,mean(i,j)),family,
+     const auto z=logconScalar::derivatives_only(y(i,j),std::max(1e-15,mean(i,j)),family,
        phi[phi.size()==1?0:j],theta[theta.size()==1?0:j],censor);
      g[i]=z.gradient;I[i]=z.information;
    }

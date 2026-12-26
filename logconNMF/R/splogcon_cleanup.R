@@ -97,7 +97,8 @@ slcn_cleanup_residual <- function(f, Y, X, width = 512L, candidates = 16L, max_a
     variance <- switch(f$spec$name, gaussian = matrix(f$spec$dispersion, nrow(mu), m),
       poisson = mu, quasipoisson = mu * f$spec$dispersion,
       nb = mu + mu^2 / f$spec$theta, nb1 = mu * f$spec$dispersion,
-      Gamma_scale = mu * f$spec$dispersion, Gamma = mu^2 * f$spec$dispersion)
+      Gamma_scale = mu * f$spec$dispersion, Gamma = mu^2 * f$spec$dispersion,
+      inverse.gaussian = mu^3 * f$spec$dispersion)
     W <- if (length(f$weights) == 1L) f$weights else f$weights[rows, , drop = FALSE]
     G <- as.matrix(crossprod(D, W * (Y[rows, , drop = FALSE] - mu) / variance))
     I <- as.matrix(crossprod(D^2, W / variance))

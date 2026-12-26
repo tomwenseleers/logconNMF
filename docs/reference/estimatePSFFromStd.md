@@ -16,7 +16,7 @@ The returned sparse matrix `X` has one column per requested output
 retention time. Column `j` contains the PSF centred at
 `output_timepoints[j]` and is normalised to sum to one. It can be passed
 as the `X` argument to
-[`l0glmSparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/l0glmSparseDeco.md)
+[`sparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 for deconvolution with a time-varying PSF.
 
 ## Usage
@@ -185,14 +185,14 @@ By default, a sparse `dgCMatrix` with dimensions
 
 [`estimatePSF`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.md)
 for unified standard and blind estimation,
-[`l0glmSparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/l0glmSparseDeco.md),
+[`sparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md),
 [`logConcSmooth`](https://tomwenseleers.github.io/logconNMF/reference/logConcSmooth.md),
 [`convMatrix`](https://tomwenseleers.github.io/logconNMF/reference/convMatrix.md)
 
 ## Examples
 
 ``` r
-library(L0glm)
+library(logconNMF)
 data(gcmsData1)
 # total ion chromatogram of C9 to C40 alkane ladder
 tic <- attr(gcmsData1, "alkanes_TIC")
@@ -245,59 +245,41 @@ matplot(X,
         xlab = "Time index", ylab = "Intensity",
         main = "Estimated time-varying PSF\nfor chromatogram subsection")
 
-system.time(fit.mc <- l0glmFit(
-  X,
-  gcmsData1,
+system.time(fit.mc <- sparseDeco(
+  y = gcmsData1,
+  X = X,
   family = poisson(identity),
-  nonnegative = TRUE,
-  lambda = "gic",
+  IC = "gic",
   grouped = TRUE,
-  ncores = round(parallel::detectCores(logical = FALSE))
+  ncores = min(4L, parallel::detectCores(logical = FALSE))
 ))
 #>    user  system elapsed 
-#>   26.48    0.34    3.48
+#>   16.32    0.20    4.71 
 
-plotMat(gcmsData1, 
+plotMat(gcmsData1,
         xlab = "Elution time (min)",
         ylab = "Mass (m/z)",
         main = "Section of Cataglyphis iberica\nant queen cuticular GC/MS profile")
-sum(Matrix::rowSums(fit.mc$coefficients)!=0)
-#> [1] 25
-rows = Matrix::rowSums(fit.mc$coefficients)[which(Matrix::rowSums(fit.mc$coefficients)!=0)]
-nrows = rows/max(rows)
-abline(v = which(Matrix::rowSums(fit.mc$coefficients)!=0),
-       col = sapply(nrows, function (alpha) adjustcolor("cyan", alpha = alpha)))
+nz <- which(Matrix::rowSums(fit.mc$coef_spikes) != 0)
+length(nz)
+#> [1] 10
+rows <- Matrix::rowSums(fit.mc$coef_spikes)[nz]
+nrows <- rows / max(rows)
+abline(v = nz,
+       col = sapply(nrows, function(alpha) adjustcolor("cyan", alpha = alpha)))
 
 
+hist(rows)
 
-hist(Matrix::rowSums(fit.mc$coefficients)[which(Matrix::rowSums(fit.mc$coefficients)!=0)])
 
-
-for (i in 1:length(which(Matrix::rowSums(fit.mc$coefficients)!=0)) ) {
+for (i in seq_along(nz)) {
   plot(x = as.numeric(colnames(gcmsData1)),
-       y = fit.mc$coefficients[which(Matrix::rowSums(fit.mc$coefficients)!=0)[i],],
-       main = paste0("Spectrum deconvoluted compound ", as.character(i),
-                     "\nRT ",
-                     rownames(gcmsData1)[which(Matrix::rowSums(fit.mc$coefficients)!=0)[1]],
-                     " min"),
+       y = fit.mc$coef_spikes[nz[i], ],
+       main = paste0("Spectrum deconvoluted compound ", i,
+                     "\nRT ", rownames(gcmsData1)[nz[i]], " min"),
        ylab = "Intensity", xlab = "Mass",
        col = "blue", type = "h")
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
