@@ -1,0 +1,2 @@
+"sample","method","rank","true_interior","TP","FN","edge_calls","unassigned","median_area_error_pct","median_tp_area_error_pct","q25_tp_area_error_pct","q75_tp_area_error_pct","min_tp_area_error_pct","max_tp_area_error_pct","acid_area_pct","median_profile_cosine","elapsed_s","timing_scope"
+"all","GCMSprime",18,15,120,0,20,0,0.181754970405745,0.181754970405745,0.0963171729929074,0.455765066230662,0.00572771553267737,4.63595729579169,99.8482327164752,0.999993999833071,20.56,"Fit-reported elapsed time, excluding prepared CDFs and the separate standard."

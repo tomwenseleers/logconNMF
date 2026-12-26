@@ -15,6 +15,32 @@
 #endif
 #include "count_profile.h"
 #include "spectral_coordinate.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <winioctl.h>
+#include <io.h>
+
+// Repeated partial writes to NTFS-compressed time tiles require recompression.
+// This handle refers to a new, empty scratch file owned by the current fit.
+// If the volume cannot change compression the ordinary I/O path still works.
+static void prepare_scratch(FILE *file) {
+    HANDLE handle = reinterpret_cast<HANDLE>(_get_osfhandle(_fileno(file)));
+    BY_HANDLE_FILE_INFORMATION info;
+    if (!GetFileInformationByHandle(handle, &info) ||
+        !(info.dwFileAttributes & FILE_ATTRIBUTE_COMPRESSED)) return;
+    USHORT compression = COMPRESSION_FORMAT_NONE;
+    DWORD returned = 0;
+    DeviceIoControl(handle, FSCTL_SET_COMPRESSION, &compression, sizeof(compression),
+                    nullptr, 0, &returned, nullptr);
+}
+#endif
 using namespace Rcpp;
 using logcon_counts::Vec;
 using logcon_counts::Window;
@@ -55,11 +81,16 @@ struct Tiles {
         if (n < 1 || m < 1 || rows < 1) stop("Invalid tile dimensions");
         directory=path.substr(0,path.find_last_of("/\\\\"));
 #ifdef _WIN32
-        file=_wfopen(std::filesystem::u8path(path).c_str(),create ? L"w+b" : L"r+b");
+        // These files are disposable. Let Windows defer writing dirty pages
+        // until the system needs the memory for something else.
+        file=_wfopen(std::filesystem::u8path(path).c_str(),create ? L"w+bT" : L"r+b");
 #else
         file=std::fopen(path.c_str(),create ? "w+b" : "r+b");
 #endif
         if (!file) stop("Cannot open tile store: %s", path);
+#ifdef _WIN32
+        if (create) prepare_scratch(file);
+#endif
         open_tiles[directory].insert(this);
     }
     void close() noexcept {
@@ -154,11 +185,39 @@ NumericMatrix disk_stripe(SEXP ptr,int first,int width) {
     XPtr<Tiles> t(ptr); if(first<1||width<1||first+width-1>t->m) stop("Invalid stripe");
     NumericMatrix out(t->n,width); t->stripe(first-1,width,REAL(out),false); return out;
 }
+// Transfer disjoint sample files concurrently, within the same stripe budget.
+// Resolve R objects on the calling thread. Workers only handle native buffers.
 // [[Rcpp::export]]
-void disk_load_stripe(SEXP ptr,int first,NumericMatrix buffer) {
-    XPtr<Tiles> t(ptr);
-    if(first<1||buffer.nrow()!=t->n||first+buffer.ncol()-1>t->m)stop("Invalid reusable stripe");
-    t->stripe(first-1,buffer.ncol(),REAL(buffer),false);
+void disk_sweep_io(List samples, List buffers, int first, int width, bool profile,
+                   bool store, int threads) {
+    if (samples.size() != buffers.size() || first < 1 || width < 1)
+        stop("Invalid sweep stripe");
+    struct Transfer { Tiles *file; double *ptr; };
+    std::vector<Transfer> jobs;
+    std::set<Tiles*> files;
+    std::set<double*> blocks;
+    for (R_xlen_t i = 0; i < samples.size(); ++i) {
+        Environment x((SEXP)samples[i]), b((SEXP)buffers[i]);
+        for (const char *key : {"y", "mu", "bg"}) {
+            if ((store && key[0] == 'y') || (profile && key[0] == 'b')) continue;
+            List src = x[key];
+            Tiles *file = XPtr<Tiles>((SEXP)src["ptr"]).get();
+            if (first > file->m || width > file->m - first + 1)
+                stop("Invalid sweep dimensions");
+            if (!store && (!b.exists(key) || Rf_nrows(b[key]) != file->n || Rf_ncols(b[key]) != width))
+                b[key] = NumericMatrix(no_init(file->n, width));
+            SEXP target = b[key];
+            if (TYPEOF(target) != REALSXP || !Rf_isMatrix(target) ||
+                Rf_nrows(target) != file->n || Rf_ncols(target) != width)
+                stop("Invalid sweep buffer");
+            double *ptr = REAL(target);
+            if (!files.insert(file).second || !blocks.insert(ptr).second) threads = 1;
+            jobs.push_back({file, ptr});
+        }
+    }
+    parallel_blocks(jobs.size(), threads, [&](int j) {
+        jobs[j].file->stripe(first - 1, width, jobs[j].ptr, store);
+    });
 }
 // [[Rcpp::export]]
 void disk_store_stripe(SEXP ptr,int first,NumericMatrix a) {
@@ -386,6 +445,46 @@ struct View {
     double &operator()(int i,int j) const{return ptr[i+(size_t)rows*j];}
 };
 std::vector<int> indexes(IntegerVector ids){std::vector<int> a(ids.begin(),ids.end());for(int &i:a)--i;return a;}
+// With the proposed common spectrum fixed, candidate elution profiles are
+// independent across injections. Only the subsequent spectrum fit couples them.
+// [[Rcpp::export]]
+List cc_fusion_profiles(List blocks, List starts, NumericVector spectrum,
+                        double price, int threads) {
+    if (blocks.size() != starts.size()) stop("Incompatible fusion starts.");
+    if (!blocks.size()) return List::create();
+    const Vec p(spectrum.begin(), spectrum.end());
+    struct Input { View y, off; Vec time, h; double phi; };
+    std::vector<Input> jobs;
+    for (R_xlen_t i = 0; i < blocks.size(); ++i) {
+        List b = blocks[i];
+        Input x{View(as<NumericMatrix>(b["y"])), View(as<NumericMatrix>(b["off"])),
+                as<Vec>(b["t"]), as<Vec>(starts[i]), as<double>(b["phi"])};
+        if (x.y.rows != x.off.rows || x.y.cols != x.off.cols ||
+            x.y.rows != (int)x.h.size() || x.h.size() != x.time.size() || x.y.cols != (int)p.size())
+            stop("Incompatible fusion window.");
+        jobs.push_back(std::move(x));
+    }
+    parallel_blocks(jobs.size(), std::min<int>(threads, jobs.size()), [&](int i) {
+        auto &x = jobs[i];
+        Window w(x.y.rows, x.y.cols);
+        for (int r = 0; r < w.n; ++r)
+            for (int j = 0; j < w.m; ++j) {
+                size_t k = (size_t)r * w.m + j;
+                w.y[k] = x.y(r, j);
+                w.o[k] = x.off(r, j);
+            }
+        double gain;
+        x.h = w.update(x.time, p, x.h, x.phi, price, gain);
+    });
+    List result(jobs.size());
+    for (size_t i = 0; i < jobs.size(); ++i) {
+        NumericMatrix h(jobs[i].y.rows, 1);
+        std::copy(jobs[i].h.begin(), jobs[i].h.end(), h.begin());
+        result[i] = h;
+    }
+    return result;
+}
+
 struct CompactSample {
   View y,bg,mean,z,alpha; Profiles *h; Vec t,warp; double phi,width;
   CompactSample(Environment x):y(as<NumericMatrix>(x["y"])),bg(as<NumericMatrix>(x["bg"])),mean(as<NumericMatrix>(x["mu"])),

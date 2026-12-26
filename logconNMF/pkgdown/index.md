@@ -15,8 +15,8 @@
 <span id="cross-sample-compound-grouping"></span>
 
 <div class="ln-results">
-<a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples &nbsp; · &nbsp; 88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.1% median absolute peak area error</span> <span>27 s per sample &nbsp; · &nbsp; 7.2 GiB peak RAM</span></a>
-<a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples &nbsp; · &nbsp; 550 million measurements</span> <strong>5,003 / 5,000</strong> <span>Estimated / true rank</span> <b>All 50,000 peaks, only one false positive</b> <span>0.06% median absolute peak area error</span> <span>80 s per sample &nbsp; · &nbsp; 8.1 GiB peak RAM</span></a>
+<a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples &nbsp; · &nbsp; 88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.097% median absolute peak area error</span> <span>22.2 s per sample &nbsp; · &nbsp; 6.4 GiB peak RAM</span></a>
+<a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples &nbsp; · &nbsp; 550 million measurements</span> <strong>5,002 / 5,000</strong> <span>Estimated / true rank</span> <b>49,999 of 50,000 peaks, only 5 false positives</b> <span>0.062% median absolute peak area error</span> <span>54.5 s per sample &nbsp; · &nbsp; 12.1 GiB peak RAM</span></a>
 </div>
 
 [GC–MS](articles/log-concave-nmf.html) · [Two-photon calcium imaging](articles/calcium-imaging.html) · [HPLC–DAD](articles/hplc-dad.html) · [Fit a batch](articles/simultaneous-nmf.html)
@@ -24,8 +24,7 @@
 We ran both simulations through [GCMSprime](https://tomwenseleers.github.io/GCMSprime/)
 on a 64 GB laptop. Each sample contained 10,000 scans × 550 channels.
 In the 16-sample fit, each factor matched one compound across all eight of
-its occurrences. In the 100-sample fit, three compounds each split across
-two factors, explaining the three extra components.
+its occurrences. For 4,999 of 5,000 compounds, the 100-sample fit assigned all ten occurrences to the same factor. The remaining compound was detected in nine of its ten injections. The two extra factors closely matched mixtures of neighbouring compounds.
 [How we scored recovery](articles/benchmarks.html#cross-sample-compound-grouping)
 
 ## How can 550 channels resolve 1,000 components?
@@ -94,7 +93,7 @@ Each curve and footprint is scaled to its own maximum.*
   truth. Here the rank counts events because one neuron can fire repeatedly.
 - In **[HPLC–DAD](articles/hplc-dad.html)**, a Gaussian fit to diode-array
   absorbances recovered all six simulated analytes and their UV–visible
-  spectra across 91 wavelengths. Median absolute area error was about 1%.
+  spectra across 91 wavelengths. Median absolute area error was 1.72%.
 
 <span id="simultaneous-log-concave-nmf-for-multiple-samples"></span>
 <span id="nonnegative-matrix-and-tensor-factorisation-to-separate-overlapping-peaks"></span>
@@ -167,9 +166,9 @@ nothing. This favours sparse channel loadings and sparse occurrence across
 samples. [Count objective](articles/algorithm.html#conditional-count-objective) ·
 [Other noise models and penalties](articles/algorithm.html#common-rank-objective)
 
-In a separate 16-sample run the GIC decreased monotonically over eight sweeps.
-The final score differed by **0.19%** from a fit initialised with the true
-profiles and identities and refined for the same number of sweeps.
+In a separate 16-sample run, the GIC decreased monotonically over eight sweeps.
+The final score differed by **0.29%** from that of a fit started from the true
+profiles and identities and refined for eight sweeps.
 This measures agreement between two starts of a nonconvex optimisation.
 
 [![GIC during eight alternating sweeps of the blind fit on 16 chromatograms.](reference/figures/full-benchmark-gic-gap.png)](reference/figures/full-benchmark-gic-gap.png)
@@ -236,17 +235,17 @@ matrix. Neither formulation uses the one-peak-per-sample constraint to count
 components across a batch.
 
 In a [150-scan window across 16 samples](articles/benchmarks.html#mcr-window),
-logconNMF selected 19 factors including neighbouring tails. It recovered
-all 120 peaks with apices inside the window at **0.16% median absolute area
-error**. Given the 15-component interior rank, MCR-ALS 2.0 also recovered
-all 120, with **1.99%** error.
+the calibrated fit selected 18 factors, including neighbouring tails.
+It recovered 120 of 120 interior peaks at **0.182% median absolute area error**.
+Given the 15-component interior rank, MCR-ALS 2.0 recovered 120 of
+120 at **1.99%** error.
 
 <details>
 <summary>Starting values, tensor fits and commercial GC–MS software</summary>
 
 With 19 starting components and a background supplied by GCMSprime,
 MCR-ALS 2.0 recovered 120 of 120 interior peaks, CP recovered 115 and flexible
-PARAFAC2 recovered 111. These tests isolate refinement from the initial
+PARAFAC2 recovered 120. The corresponding median absolute area errors were 1.21%, 8.62% and 17.05%. These tests isolate refinement from the initial
 selection of components.
 
 [Initialisation and solver comparisons](articles/benchmarks.html#solver-controls-using-gcmsprime-initialisation) ·
@@ -262,10 +261,29 @@ tested on the same simulated chromatograms.
 
 ## Installation
 
+**Windows x64 with R 4.5 or 4.6**
+
+Run this in a fresh R session to install the compiled package and its dependencies without Rtools.
+
+```r
+install.packages(
+  c("autoSelect", "autoCluster", "logconNMF"),
+  repos = c("https://tomwenseleers.github.io/autoSelect",
+            "https://tomwenseleers.github.io/autoCluster",
+            "https://tomwenseleers.github.io/logconNMF",
+            "https://cloud.r-project.org"),
+  type = "win.binary"
+)
+library(logconNMF)
+```
+
+**logconNMF 0.2.1** · [R 4.5 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.1.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.1.zip) · [Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.1.tar.gz)
+
 <span id="building-from-source"></span>
 
-Install `logconNMF` together with its companion `autoSelect` and `autoCluster`
-packages from GitHub (Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
+**Build from source**
+
+Install the development versions from GitHub with a C++17 compiler. Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/).
 
 ```r
 install.packages("remotes")

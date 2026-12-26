@@ -55,10 +55,10 @@ data.frame(
   seconds = round(elapsed, 2)
 )
 #>   true_rank estimated_rank rank_exact seconds
-#> 1        10             10       TRUE    7.35
+#> 1        10             10       TRUE    5.93
 ```
 
-In **7.35 seconds**,
+In **5.93 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 automatically recovers **10 / 10** shared compounds without specifying
 the rank or supplying reference spectra.
@@ -82,15 +82,15 @@ dim(S_shared)
 # Sample-by-compound integrated peak areas (NA = compound absent)
 round(fit$areas, 0)
 #>            compound1 compound2 compound3 compound4 compound5 compound6
-#> sample_001      2173      5673      8182        NA      1356      1347
-#> sample_002      2058      5511        NA      2903       934      1095
-#> sample_003        NA      5810     12355      2332      1484       737
-#> sample_004      1717      1589      8079      5392      2077      3737
+#> sample_001      2173      5673      8182        NA      1355      1347
+#> sample_002      2058      5511        NA      2907       930      1095
+#> sample_003        NA      5807     12354      2341      1478       737
+#> sample_004      1717      1589      8078      5419      2053      3738
 #>            compound7 compound8 compound9 compound10
-#> sample_001        NA      1147      3609       1932
-#> sample_002      1516        NA      1061       1048
+#> sample_001        NA      1146      3614       1907
+#> sample_002      1516        NA      1062       1041
 #> sample_003      2892      2729        NA         NA
-#> sample_004      2351       918        NA       2028
+#> sample_004      2351       919        NA       2029
 
 # Extract sample 1 on its native scan grid
 s1 <- sampleNMF(fit, sample = 1L)
@@ -139,16 +139,16 @@ variable peak widths and missing compounds).
   `family = poisson("identity")`, `quasipoisson("identity")`,
   `gaussian("identity")`, `mgcv::nb(link = "identity")`,
   [`nb1()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
-  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
-  or
-  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
-  Each sample entry in `samples` can also carry an optional `exposure`,
-  `offset`, `weights` or smooth `background` spline basis.
+  [`gammaCensored()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md),
+  [`gammaScale()`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md)
+  or `inverse.gaussian("identity")`. Each sample entry in `samples` can
+  also carry an optional `exposure`, `offset`, `weights` or smooth
+  `background` spline basis.
 - **Memory and parallelism:** The default conditional count solver
   stores original observations and fitted means in tiled disk-backed
-  scratch files, keeping peak RAM bounded even on hundreds of
-  full-length chromatograms. Set `ncores` to control the total thread
-  budget and `control = list(workers = 4L)` to cap concurrent sample
+  scratch files, reading only the blocks needed for each update. Set
+  `ncores` to control the total thread budget and
+  `control = list(workers = 4L)` to cap concurrent sample
   initialisations.
 - **Local rank search:** For large chromatograms with dense co-elution,
   enable the post-refinement local rank search via
@@ -161,14 +161,15 @@ variable peak widths and missing compounds).
 
 ## Scalability and software benchmarks
 
-On full-length simulated batches, simultaneous
-[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
-scales from 16 samples (**88 million** measurements; exact rank **1,000
-/ 1,000**, **8,000 / 8,000** true positives, **0** false positives,
-median area error **0.095%**, **26.79 s/sample**, peak RAM **7.17 GiB**)
-up to 100 samples (**550 million** measurements; rank **5,003 / 5,000**,
-**50,000 / 50,000** true positives, **1** false positive, peak RAM
-**8.10 GiB**).
+We fitted both simulated GC–MS batches through GCMSprime with logconNMF
+0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0. Each chromatogram
+contained 10,000 scans and 550 channels. The same 64 GB laptop processed
+both batches.
+
+| Batch | Estimated / true rank | True positives | False positives | Median absolute area error | Seconds/sample | Peak RAM |
+|:---|---:|---:|---:|---:|---:|---:|
+| [16 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.097% | 22.19 | 6.38 GiB |
+| [100 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#rank5000) | 5,002 / 5,000 | 49,999 / 50,000 | 5 | 0.062% | 54.53 | 12.13 GiB |
 
 [Compare rank, GIC, area accuracy and run time under R 4.5.0 and
 4.6.2](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#r-versions).

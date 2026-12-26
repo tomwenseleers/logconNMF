@@ -214,15 +214,7 @@ cc_support_sweep <- function(data,spectra,order,price)disk_support(data,spectra,
 native_sample <- function(x,first,width,profile=FALSE,reuse=NULL) {
   a <- if(is.null(reuse))new.env(parent=emptyenv()) else reuse
   a$ptr <- x$h$ptr;a$t <- x$t;a$warp <- x$warp;a$width <- x$width;a$phi <- x$phi
-  if(identical(dim(a$y),as.integer(c(nrow(x$y),width)))){
-    disk_load_stripe(x$y$ptr,first,a$y)
-    disk_load_stripe(x$mu$ptr,first,a$mu)
-    if(!profile)disk_load_stripe(x$bg$ptr,first,a$bg)
-  } else{
-    a$y <- disk_stripe(x$y$ptr,first,width)
-    a$mu <- disk_stripe(x$mu$ptr,first,width)
-    a$bg <- if(profile)matrix(0,0,0) else disk_stripe(x$bg$ptr,first,width)
-  }
+  if(profile) a$bg <- matrix(0,0,0)
   a$alpha <- x$alpha[,seq.int(first,length.out=width),drop=FALSE]
   a$z <- x$z
   a
@@ -245,8 +237,9 @@ cc_profile_sweep <- function(data,spectra,order,bands,price,birth,threads){
     ix <- seq.int(first,min(length(data),first+step-1L))
     for(j in seq_along(ix))pool[[j]]<-native_sample(data[[ix[j]]],1L,ncol(spectra),TRUE,pool[[j]])
     slab<-pool[seq_along(ix)]
+    disk_sweep_io(data[ix], slab, 1L, ncol(spectra), TRUE, FALSE, threads)
     delta <- delta+span_profile_sweep(slab,spectra,order,bands,price,birth,min(threads,length(ix)))
-    for(j in seq_along(ix))disk_store_stripe(data[[ix[j]]]$mu$ptr,1L,slab[[j]]$mu)
+    disk_sweep_io(data[ix], slab, 1L, ncol(spectra), TRUE, TRUE, threads)
     rm(slab)
   }
   delta
@@ -291,13 +284,13 @@ cc_spectrum_sweep <- function(data,spectra,order,price,track,threads,background=
   if(background)for(first in seq.int(1L,m,by=step)){
     cols <- seq.int(first,min(m,first+step-1L))
     for(j in seq_along(data))slab[[j]]<-native_sample(data[[j]],first,length(cols),reuse=slab[[j]])
+    disk_sweep_io(data, slab, first, length(cols), FALSE, FALSE, threads)
     p <- spectra[,cols,drop=FALSE]
     delta <- delta+span_spectral_stripe(slab,p,order,price,track,threads,background)
     cc_write_block(spectra,seq_len(nrow(p)),cols,p)
+    disk_sweep_io(data, slab, first, length(cols), FALSE, TRUE, threads)
     for(j in seq_along(data)){
       x <- data[[j]]
-      disk_store_stripe(x$mu$ptr,first,slab[[j]]$mu)
-      disk_store_stripe(x$bg$ptr,first,slab[[j]]$bg)
       x$alpha[,cols] <- slab[[j]]$alpha
     }
   }

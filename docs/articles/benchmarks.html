@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,21 +126,22 @@ factorization.</p>
 <td align="right">119</td>
 <td align="right">670</td>
 <td align="right">6</td>
-<td align="right">215,547</td>
-<td align="right">2.25</td>
+<td align="right">214,702</td>
+<td align="right">2.01</td>
 </tr>
 <tr class="even">
 <td align="left">
 <code>gcmsData2</code> (beer volatiles)</td>
 <td align="right">1,764</td>
 <td align="right">518</td>
-<td align="right">36</td>
-<td align="right">1,010,183</td>
-<td align="right">25.06</td>
+<td align="right">43</td>
+<td align="right">1,003,853</td>
+<td align="right">34.91</td>
 </tr>
 </tbody>
 </table>
-<p>The reproducible benchmark script and CSV log live in <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/gcms_windows.csv" class="external-link"><code>benchmarks/results/gcms_windows.csv</code></a>.</p>
+<p>The <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/benchmark_gcms_windows.R" class="external-link">benchmark
+script</a> writes its results to <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/gcms_windows.csv" class="external-link"><code>benchmarks/results/gcms_windows.csv</code></a>.</p>
 </div>
 <div class="section level2">
 <h2 id="benchmark-scales">Automatic rank recovery on 16 full chromatograms<a class="anchor" aria-label="anchor" href="#benchmark-scales"></a>
@@ -159,9 +160,9 @@ recovered all 1,000 compounds at the exact shared rank and called all
 8,000 peaks with zero false positives</strong>, including all 80 acid
 peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took <strong>26.79
+physical cores and 16 logical processors, the fit took <strong>22.19
 seconds per sample</strong> for the 88 million ion measurements and
-peaked at <strong>7.17 GiB</strong> of sampled process-tree working
+peaked at <strong>6.38 GiB</strong> of sampled process-tree working
 memory. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
 times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/run-order.csv" class="external-link">Timing
 and peak memory</a></p>
@@ -196,18 +197,18 @@ denotes an unreported estimate.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime (<code>logconNMF</code>)</td>
-<td align="right">26.79</td>
+<td align="right">22.19</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.095 [0.041, 0.197]</td>
+<td align="right">0.097 [0.042, 0.198]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
-<td align="right">13.39</td>
+<td align="right">10.58</td>
 <td align="right">1,199 (aligned groups)</td>
 <td align="right">1,000 (989 aligned)</td>
 <td align="right">7,728 (96.6%)</td>
@@ -218,7 +219,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="odd">
 <td>mzmine GC-EI (Wavelet)</td>
-<td align="right">4.24</td>
+<td align="right">5.59</td>
 <td align="right">1,626 (aligned groups)</td>
 <td align="right">1,000</td>
 <td align="right">7,570 (94.6%)</td>
@@ -229,7 +230,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="even">
 <td>eRah</td>
-<td align="right">25.94</td>
+<td align="right">21.62</td>
 <td align="right">—</td>
 <td align="right">1,000</td>
 <td align="right">7,172 (89.7%)</td>
@@ -240,7 +241,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="odd">
 <td>AMDIS</td>
-<td align="right">28.99</td>
+<td align="right">22.59</td>
 <td align="right">—</td>
 <td align="right">1,000</td>
 <td align="right">7,878 (98.5%)</td>
@@ -251,7 +252,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="even">
 <td>xcms + CAMERA (per sample)</td>
-<td align="right">4.22</td>
+<td align="right">3.51</td>
 <td align="right">—</td>
 <td align="right">998</td>
 <td align="right">7,261 (90.8%)</td>
@@ -262,7 +263,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="odd">
 <td>xcms + CAMERA (multisample)</td>
-<td align="right">9.78</td>
+<td align="right">8.76</td>
 <td align="right">4,167 (1,904 with calls)</td>
 <td align="right">698</td>
 <td align="right">4,682 (58.5%)</td>
@@ -273,7 +274,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="even">
 <td>MSHub</td>
-<td align="right">15.05</td>
+<td align="right">14.21</td>
 <td align="right">1,414</td>
 <td align="right">928</td>
 <td align="right">7,179 (89.7%)</td>
@@ -284,7 +285,7 @@ denotes an unreported estimate.</p>
 </tr>
 <tr class="odd">
 <td>alsace (unimodal windowed MCR-ALS)</td>
-<td align="right">182.63</td>
+<td align="right">188.85</td>
 <td align="right">1,506 (aligned groups)</td>
 <td align="right">973</td>
 <td align="right">7,732 (96.7%)</td>
@@ -404,14 +405,13 @@ identity.</p>
 </tbody>
 </table>
 <p>The windowed alsace fit placed 907 true compounds in one-to-one
-groups, split 56 compounds across groups and produced five groups with
-verified matches to different compounds. MS-DIAL detected all 1,000 true
-compounds in individual injections, with 989 represented among the
-aligned groups. The per-sample CAMERA run returned 8,151 pseudospectra
-without cross-sample IDs. In multisample mode, CAMERA formed 4,167
-native pseudospectra. Of those, 1,904 had at least four detected ions in
-one or more samples, and 714 had a correct compound match. The plots use
-the per-sample CAMERA result, which had the higher occurrence F1 (0.899
+groups, split 56 compounds and mixed different compounds in 5 groups.
+MS-DIAL detected 1,000 true compounds in individual injections, with 989
+represented in aligned groups. In separate runs CAMERA returned 8,151
+pseudospectra without cross-sample IDs. In multisample mode it formed
+4,167 pseudospectra, of which 1,904 had four or more detected ions in at
+least one sample and 714 matched a true compound. The plots use the
+per-sample CAMERA result, which had the higher occurrence F1 (0.899
 versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
 summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual
 groups and verified compounds</a></p>
@@ -433,12 +433,13 @@ analysis. For GCMSprime this included PSF calibration and results
 export. Simulation and accuracy scoring ran separately.</p>
 <p><span id="local-rank-search"></span></p>
 <p>We calibrated the PSF against a separately generated 20-peak
-standard, grouped the ions into 32 channels for initial screening and
-allowed up to eight parallel sample initialisations. The benchmark
-enabled local rank search with
+standard, refined the pooled PSF with ten workers
+(<code>psf_control = list(standard = standard, workers = 10L)</code>),
+grouped the ions into 32 channels and used eight workers for the initial
+sample regressions. The benchmark enabled local rank search with
 <code>batch = list(workers = 8L, coupling = list(penalty_search = TRUE))</code>.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was <strong>32,610,787.50</strong>.</p>
+GIC was <strong>32,571,281.22</strong>.</p>
 <p>Here the shared rank counts distinct compounds across injections. At
 a detection height of 1% of each peak’s own apex, the median number of
 co-eluting peaks per scan was one, the 95th percentile was three and the
@@ -448,8 +449,8 @@ stacked scan-by-ion matrix is at most 550, its number of ion
 columns.</p>
 <p>Across all 8,000 matched peaks the median elution-profile cosine was
 <strong>0.999994</strong>, the median absolute peak area error was
-<strong>0.095% [0.041%, 0.197%]</strong>, and the ordinary adjusted R²
-for log₁₀ peak area was <strong>0.999983</strong>.</p>
+<strong>0.097% [0.042%, 0.198%]</strong>, and the ordinary adjusted R²
+for log₁₀ peak area was <strong>0.999987</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
 before examining any fit. Solid curves show fitted profiles and dashed
@@ -466,7 +467,7 @@ eight-program comparison and reproduction code</a>.</p>
 <h3 id="r-versions">Reproducibility across R versions<a class="anchor" aria-label="anchor" href="#r-versions"></a>
 </h3>
 <p>We fitted the same 16 full chromatograms twice on the same Windows
-laptop, first with R 4.5.0 and then with R 4.6.2. Both fits recovered
+laptop, once with R 4.5.0 and once with R 4.6.2. Both fits recovered
 <strong>all 1,000 compounds</strong>. Each fitted factor corresponded to
 exactly one compound and accounted for all eight of its occurrences.
 Neither fit split a compound or mixed different compounds in one
@@ -500,69 +501,89 @@ factor.</p>
 </tr>
 <tr class="even">
 <td align="left">Original-ion GIC</td>
-<td align="right">32,610,787.498358</td>
-<td align="right">32,610,787.498603</td>
+<td align="right">32,571,281.223</td>
+<td align="right">32,538,392.187</td>
 </tr>
 <tr class="odd">
 <td align="left">Absolute peak area error (%)</td>
-<td align="right">0.09535 [0.04136, 0.19685]</td>
-<td align="right">0.09535 [0.04136, 0.19685]</td>
+<td align="right">0.09729 [0.04233, 0.19803]</td>
+<td align="right">0.09497 [0.04179, 0.19788]</td>
 </tr>
 <tr class="even">
 <td align="left">Median absolute acid area error (%)</td>
-<td align="right">0.13874</td>
-<td align="right">0.13874</td>
+<td align="right">0.12969</td>
+<td align="right">0.13505</td>
 </tr>
 <tr class="odd">
 <td align="left">Adjusted R² for log₁₀ areas</td>
-<td align="right">0.99998251</td>
-<td align="right">0.99998251</td>
+<td align="right">0.99998676</td>
+<td align="right">0.99998195</td>
+</tr>
+<tr class="even">
+<td align="left">Standard calibration and other overhead (s/sample)</td>
+<td align="right">0.32</td>
+<td align="right">0.31</td>
+</tr>
+<tr class="odd">
+<td align="left">CDF import, pooled PSF and ion grouping (s/sample)</td>
+<td align="right">8.54</td>
+<td align="right">8.49</td>
+</tr>
+<tr class="even">
+<td align="left">Grouped regressions, joint fit and rank search
+(s/sample)</td>
+<td align="right">11.54</td>
+<td align="right">11.81</td>
+</tr>
+<tr class="odd">
+<td align="left">Result construction and export (s/sample)</td>
+<td align="right">1.80</td>
+<td align="right">1.85</td>
 </tr>
 <tr class="even">
 <td align="left">Wall time (seconds per sample)</td>
-<td align="right"><strong>26.79</strong></td>
-<td align="right"><strong>27.32</strong></td>
+<td align="right"><strong>22.19</strong></td>
+<td align="right"><strong>22.47</strong></td>
 </tr>
 <tr class="odd">
 <td align="left">Peak working set (GiB)</td>
-<td align="right">7.17</td>
-<td align="right">7.39</td>
+<td align="right">6.38</td>
+<td align="right">6.55</td>
 </tr>
 </tbody>
 </table>
-<p>The two fits assigned the same peaks to the same factors. The largest
-relative difference between corresponding peak areas was
-<strong>0.0000431%</strong>, using the R 4.6.2 area as the denominator.
-The GIC values differed by 0.000245 across all 550 ion channels. We
-report the median [25th, 75th percentiles] of the absolute percentage
-errors for the 8,000 true positives and the adjusted R² from a
+<p>All 8,000 assignments agreed. The median absolute difference in peak
+area between builds was <strong>0.020%</strong> of the R 4.5.0 estimate.
+For 37 peaks the difference exceeded 1%. The largest difference was
+<strong>11.14%</strong> for compound 85 in sample 002. The GICs differed
+by 0.101%. The table reports absolute area errors against simulation
+truth as the median [25th, 75th percentiles] and adjusted R² from a
 least-squares regression of log₁₀ estimated area on log₁₀ true area.</p>
-<p>The software comparison uses the R 4.5.0 run. Both runs used eight
-workers with two threads each for initialisation. We timed calibration
-on an independent standard, reading the CDF files, fitting, rank
-selection and native export. We scored the saved fits afterwards. Peak
-memory is the largest sampled sum of working sets across R processes.
-With one run per installation and different versions of Matrix (1.7-8
-and 1.7-6, respectively), these timings cannot isolate the effect of the
-R version. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Paired
+<p>The software comparison uses the R 4.5.0 run. Both fits used ten
+independent workers for the ten pooled PSF windows, then eight workers
+with two threads each for sample initialisation. We timed calibration on
+an independent standard, reading the CDFs, fitting, rank selection and
+native export. We scored the saved results separately. Peak memory is
+the largest sampled sum of working sets across R processes. These are
+single runs of two installations, using Matrix 1.7-8 and 1.7-6,
+respectively. Their timings describe the complete installations. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Paired
 results and times by stage</a>.</p>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
 </div>
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
-<p>In a separate run on the same 16 chromatograms, the blind fit showed
-smooth, monotonic descent in the original-ion GIC over eight sweeps. Its
-final GIC differed by only <strong>0.19%</strong> from that of a second
-fit started at the true elution profiles and compound identities and run
-for the same eight sweeps. Both fits estimated spectra, areas, elution
-profiles and background from the observed counts.</p>
+<p>In a separate run on the 16 chromatograms, the original-ion GIC
+decreased monotonically from 47,008,997 to 32,571,281 over eight sweeps.
+The blind fit finished within <strong>0.29%</strong> of the GIC obtained
+after the same eight sweeps from the true elution profiles and
+identities. Both runs estimated spectra, peak shapes, areas and
+background from the observed counts.</p>
 <p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
-<p>The curve joins 29 recorded updates. Several can occur within the
-same sweep as the active factors change. The percentage gap is the
-absolute difference in final GIC divided by the magnitude of the
-truth-initialised fit’s GIC. It is an empirical comparison of two
-attainable solutions.</p>
+<p>The curve joins 29 recorded values. Each sweep can update several
+blocks of the model. We divide the absolute difference in final GIC by
+the magnitude of the GIC from the truth-initialised fit. This empirical
+gap measures agreement between two starts.</p>
 <p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level
 GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final
 GIC values</a>.</p>
@@ -692,10 +713,10 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">8/8</td>
 <td align="right">0</td>
 <td align="right">0</td>
-<td align="right">1.73 [1.19, 2.82]</td>
-<td align="right">0.193–9.66</td>
-<td align="right">98.34%</td>
-<td align="right">—</td>
+<td align="right">0.782 [0.270, 2.32]</td>
+<td align="right">0.0647–10.17</td>
+<td align="right">99.94%</td>
+<td align="right">4.95</td>
 </tr>
 <tr class="even">
 <td align="left">Covariance, data-only</td>
@@ -707,7 +728,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">32.79 [25.38, 71.93]</td>
 <td align="right">4.89–187.58</td>
 <td align="right">0.00%</td>
-<td align="right">0.33</td>
+<td align="right">0.46</td>
 </tr>
 <tr class="odd">
 <td align="left">Covariance, data-only</td>
@@ -719,7 +740,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">19.78 [7.63, 60.07]</td>
 <td align="right">3.72–148.43</td>
 <td align="right">0.00%</td>
-<td align="right">31.45</td>
+<td align="right">34.92</td>
 </tr>
 <tr class="even">
 <td align="left">Correlation, data-only</td>
@@ -731,7 +752,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">29.11 [11.15, 30.99]</td>
 <td align="right">4.06–147.76</td>
 <td align="right">0.00%</td>
-<td align="right">0.50</td>
+<td align="right">0.31</td>
 </tr>
 <tr class="odd">
 <td align="left">Correlation, data-only</td>
@@ -743,7 +764,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">4.09 [1.99, 13.80]</td>
 <td align="right">0.702–30.54</td>
 <td align="right">0.00%</td>
-<td align="right">31.92</td>
+<td align="right">27.63</td>
 </tr>
 <tr class="even">
 <td align="left">Interior count supplied, data-only</td>
@@ -755,7 +776,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">30.22 [15.14, 32.20]</td>
 <td align="right">1.86–136.96</td>
 <td align="right">66.61%</td>
-<td align="right">0.14</td>
+<td align="right">0.11</td>
 </tr>
 <tr class="odd">
 <td align="left">Interior count supplied, data-only</td>
@@ -767,7 +788,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">7.14 [2.64, 9.20]</td>
 <td align="right">0.920–110.77</td>
 <td align="right">210.77%</td>
-<td align="right">27.05</td>
+<td align="right">28.83</td>
 </tr>
 </tbody>
 </table>
@@ -775,20 +796,14 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 detected interior peaks in the TP column. Brackets give the 25th and
 75th percentiles. The range gives the smallest and largest errors. Real
 tails come from identified compounds with an apex outside the window.
-The single-sample GCMSprime run overlapped a website build, so its time
-is omitted.</p>
-<p>The pure-variable MCR-ALS fit identified all eight compounds when
-given the interior count. It assigned <strong>211% of the true acid
-area</strong> to the acid factor, with a second contribution on its
-leading edge. Neither automatic rank diagnostic recovered the acid in
-this single injection.</p>
-<p>With the interior rank supplied and data-only starts, R ALS recovered
-seven of the eight peaks in sample 002 with a median absolute area error
-of <strong>30.22% [15.14%, 32.20%]</strong>. MCR-ALS 2.0 recovered all
-eight with <strong>7.14% [2.64%, 9.20%]</strong>. GCMSprime selected
-rank eight automatically, recovered all eight with zero unassigned
-calls, and gave <strong>1.73% [1.19%, 2.82%] median absolute area
-error</strong> and <strong>98.34% acid area recovery</strong>.</p>
+GCMSprime times cover CDF import, fitting and export using the supplied
+PSF calibration. They exclude preparing the files and scoring the
+results.</p>
+<p>With eight components supplied, MCR-ALS 2.0 identified 8 of eight
+compounds. It assigned <strong>210.77%</strong> of the true acid area to
+the acid factor. GCMSprime chose rank 8 automatically and assigned
+<strong>99.94%</strong>. The two permutation diagnostics estimated ranks
+4 and 7.</p>
 </div>
 <div class="section level3">
 <h3 id="all-16-samples-fitted-together">All 16 samples fitted together<a class="anchor" aria-label="anchor" href="#all-16-samples-fitted-together"></a>
@@ -822,14 +837,14 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <tr class="odd">
 <td align="left">Automatic, calibrated PSF</td>
 <td align="left">GCMSprime</td>
-<td align="right">19</td>
+<td align="right">18</td>
 <td align="right">120/120</td>
-<td align="right">21</td>
+<td align="right">20</td>
 <td align="right">0</td>
-<td align="right">0.160 [0.078, 0.408]</td>
-<td align="right">0.0013–2.11</td>
-<td align="right">99.74%</td>
-<td align="right">331.73</td>
+<td align="right">0.182 [0.0963, 0.456]</td>
+<td align="right">0.00573–4.64</td>
+<td align="right">99.85%</td>
+<td align="right">20.56</td>
 </tr>
 <tr class="even">
 <td align="left">Covariance, data-only</td>
@@ -841,7 +856,7 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">24.43 [7.06, 69.56]</td>
 <td align="right">0.529–571.78</td>
 <td align="right">0.00%</td>
-<td align="right">13.09</td>
+<td align="right">9.89</td>
 </tr>
 <tr class="odd">
 <td align="left">Covariance, data-only</td>
@@ -853,7 +868,7 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">21.71 [14.19, 44.85]</td>
 <td align="right">0.315–399.49</td>
 <td align="right">0.00%</td>
-<td align="right">36.56</td>
+<td align="right">37.08</td>
 </tr>
 <tr class="even">
 <td align="left">Correlation, data-only</td>
@@ -863,9 +878,9 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">11</td>
 <td align="right">57</td>
 <td align="right">2.68 [0.812, 4.89]</td>
-<td align="right">0.035–34.78</td>
+<td align="right">0.0353–34.78</td>
 <td align="right">101.62%</td>
-<td align="right">80.98</td>
+<td align="right">64.24</td>
 </tr>
 <tr class="odd">
 <td align="left">Correlation, data-only</td>
@@ -877,7 +892,7 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">2.03 [1.18, 4.27]</td>
 <td align="right">0.118–16.04</td>
 <td align="right">101.95%</td>
-<td align="right">89.55</td>
+<td align="right">96.32</td>
 </tr>
 <tr class="even">
 <td align="left">Interior count supplied, data-only</td>
@@ -887,9 +902,9 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">7</td>
 <td align="right">49</td>
 <td align="right">2.40 [1.10, 5.41]</td>
-<td align="right">0.039–35.35</td>
+<td align="right">0.0394–35.35</td>
 <td align="right">102.88%</td>
-<td align="right">59.95</td>
+<td align="right">59.38</td>
 </tr>
 <tr class="odd">
 <td align="left">Interior count supplied, data-only</td>
@@ -899,54 +914,45 @@ error</strong> and <strong>98.34% acid area recovery</strong>.</p>
 <td align="right">4</td>
 <td align="right">13</td>
 <td align="right">1.99 [1.09, 3.82]</td>
-<td align="right">0.023–16.10</td>
+<td align="right">0.0230–16.10</td>
 <td align="right">102.57%</td>
-<td align="right">84.91</td>
+<td align="right">92.95</td>
 </tr>
 </tbody>
 </table>
 <p>Standardising ion variances before rank selection changed the
-estimated count from <strong>6 to 16</strong>. Both MCR implementations
-then recovered all <strong>120</strong> interior occurrences. R ALS also
-called <strong>57</strong> occurrences without a corresponding interior
-compound or identifiable tail. For the MATLAB toolbox this count was
-<strong>16</strong>. With the interior rank of 15 supplied, their median
-absolute area errors were <strong>2.40% [1.10%, 5.41%]</strong> for R
-ALS and <strong>1.99% [1.09%, 3.82%]</strong> for MCR-ALS. Some factors
-can account for genuine signal from beyond either window boundary.</p>
-<p>For comparison, the calibrated GCMSprime fit selected
-<strong>19</strong> factors, recovered <strong>120/120</strong> interior
-occurrences and assigned its <strong>21</strong> additional calls to
-identifiable tails, leaving <strong>zero unassigned calls</strong>.
-Median absolute area error was <strong>0.160% [0.078%, 0.408%] across
-all 120 interior occurrences</strong>, and median acid area recovery
-across the eight positive injections was <strong>99.74%</strong>.
-Scoring just the same eight peaks in sample 002 gives
-<strong>0.636%</strong> area error in the joint fit, compared with
-<strong>1.73%</strong> when that injection was analysed alone. With
-data-only starting factors and the interior count supplied, the
-corresponding joint-fit errors for those same eight peaks were
-<strong>4.09% for R ALS</strong> and <strong>1.738% for MCR-ALS
-2.0</strong>. The latter matches the accuracy of the automatic
-single-sample GCMSprime fit on this window. Reading the window CDFs,
-estimating the dictionary, fitting and exporting the batch took
-<strong>331.73 s</strong>, with another <strong>5.63 s</strong> to
-calibrate the independent PSF standard. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Reference
+estimated count from <strong>6 to 16</strong>. With this choice R ALS
+recovered 120 interior peaks and left 57 calls unassigned. MCR-ALS 2.0
+recovered 120 and left 16 unassigned. With the interior rank of 15
+supplied, the two solvers gave median errors of 2.40% and 1.99%,
+respectively.</p>
+<p>GCMSprime selected <strong>18 factors</strong>. It matched
+<strong>120/120</strong> interior peaks and 20 identifiable tails,
+leaving <strong>0 unassigned</strong>. Median absolute area error was
+<strong>0.182%</strong> for the matched interior peaks. The median
+fitted acid area was <strong>99.85%</strong> of truth. For the eight
+peaks in sample 002 the joint fit gave a median error of
+<strong>0.306%</strong>, compared with <strong>0.782%</strong> in the
+single-sample fit. Given the interior count, R ALS and MCR-ALS 2.0 gave
+joint-fit errors of 4.09% and 1.74% for the matched peaks of this
+injection. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Reference
 fits, settings and timing scopes</a></p>
 <div class="float">
-<img src="figures/window-acid-mcr.png" alt="Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using data-only starts and the supplied interior ranks."><div class="figcaption">Fitted and true shark-fin profiles for the same
-injection, analysed alone and jointly using data-only starts and the
-supplied interior ranks.</div>
+<img src="figures/window-acid-mcr.png" alt="Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using a calibrated PSF for GCMSprime and data-only starts at the supplied interior ranks for the two MCR methods."><div class="figcaption">Fitted and true shark-fin profiles for the same
+injection, analysed alone and jointly using a calibrated PSF for
+GCMSprime and data-only starts at the supplied interior ranks for the
+two MCR methods.</div>
 </div>
-<p>Both panels show the same acid in sample 002. Sharing the spectra
-across injections changed the recovered area from 66.61% to 110.33% for
-R ALS and from 210.77% to 102.40% for MCR-ALS 2.0. The tables summarise
-the acid ratio across the positive injections in each fit. We matched
-shared spectra to interior identities one-to-one at cosine ≥0.70, then
-called an occurrence above 1% of that factor’s largest area across the
-selected injections. In the single sample this includes each positive
-factor. An extra call counted as a real tail if both its spectral and
-temporal cosines reached 0.70 against a distinct outside-window compound
+<p>The acid in sample 002 illustrates the change in recovered area from
+a single injection to a joint fit. GCMSprime recovered 99.94% and
+100.71% of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0
+210.77% and 102.40%, respectively. The tables summarise the acid ratio
+across the positive injections in each fit. We matched shared spectra to
+interior identities one-to-one at cosine ≥0.70, then called an
+occurrence above 1% of that factor’s largest area across the selected
+injections. In the single sample this includes each positive factor. An
+extra call counted as a real tail if both its spectral and temporal
+cosines reached 0.70 against a distinct outside-window compound
 contributing at least one count. Area accuracy is scored on
 true-positive interior occurrences. Acid area recovery is scored across
 all injections in which the acid was present. Timings are single serial
@@ -971,13 +977,12 @@ solver, choosing successively by total area times the squared length of
 the unit spectrum after projection away from the spectra already chosen.
 Simulated spectra and true areas were used only for scoring.</p>
 <p>Each solver fitted the observed counts after subtracting the
-GCMSprime background. R ALS used the prepared spectra and profiles and
-updated profiles first. MCR-ALS 2.0 started from the prepared spectra.
-The tensor controls used the spectra and profiles to initialise their
-factors. The times below start with the prepared factors. Constructing
-them took <strong>219.76 s for sample 002</strong> and <strong>283.99 s
-for the batch</strong> in the instrumented run, with the PSF standard
-already calibrated.</p>
+GCMSprime background. R ALS used the initial spectra and profiles and
+updated profiles first. MCR-ALS 2.0 started from the supplied spectra.
+We initialised the tensor models with the same spectra and profiles.
+These controls reuse the fixed starting factors distributed with
+<code>NMFbenchmarks</code>. Timings cover refinement only, excluding
+preparation of those factors.</p>
 <table style="width:100%;" class="table">
 <colgroup>
 <col width="10%">
@@ -1012,7 +1017,7 @@ already calibrated.</p>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">1.91 [0.244, 3.50]</td>
-<td align="right">0.080–8.55</td>
+<td align="right">0.0802–8.55</td>
 <td align="right">104.69%</td>
 <td align="right">0.06</td>
 </tr>
@@ -1026,7 +1031,7 @@ already calibrated.</p>
 <td align="right">0.440 [0.166, 1.66]</td>
 <td align="right">0.110–8.80</td>
 <td align="right">100.52%</td>
-<td align="right">23.72</td>
+<td align="right">24.64</td>
 </tr>
 <tr class="odd">
 <td align="left">16 samples</td>
@@ -1036,9 +1041,9 @@ already calibrated.</p>
 <td align="right">22</td>
 <td align="right">34</td>
 <td align="right">1.36 [0.633, 2.72]</td>
-<td align="right">0.016–18.29</td>
+<td align="right">0.0159–18.29</td>
 <td align="right">98.35%</td>
-<td align="right">8.12</td>
+<td align="right">7.72</td>
 </tr>
 <tr class="even">
 <td align="left">16 samples</td>
@@ -1048,9 +1053,9 @@ already calibrated.</p>
 <td align="right">20</td>
 <td align="right">15</td>
 <td align="right">1.21 [0.711, 2.68]</td>
-<td align="right">0.020–56.27</td>
+<td align="right">0.0198–56.27</td>
 <td align="right">96.94%</td>
-<td align="right">54.08</td>
+<td align="right">54.69</td>
 </tr>
 <tr class="odd">
 <td align="left">16 samples</td>
@@ -1062,31 +1067,29 @@ already calibrated.</p>
 <td align="right">8.62 [4.40, 17.08]</td>
 <td align="right">0.157–93.76</td>
 <td align="right">74.40%</td>
-<td align="right">4.50</td>
+<td align="right">6.19</td>
 </tr>
 <tr class="even">
 <td align="left">16 samples</td>
 <td align="left">Flexible PARAFAC2</td>
 <td align="right">19</td>
-<td align="right">111/120</td>
-<td align="right">5</td>
-<td align="right">56</td>
-<td align="right">17.63 [7.98, 28.41]</td>
-<td align="right">0.565–94.35</td>
-<td align="right">76.07%</td>
-<td align="right">12.59</td>
+<td align="right">120/120</td>
+<td align="right">6</td>
+<td align="right">50</td>
+<td align="right">17.05 [7.25, 27.20]</td>
+<td align="right">0.00323–62.26</td>
+<td align="right">75.90%</td>
+<td align="right">12.84</td>
 </tr>
 </tbody>
 </table>
-<p>In sample 002, <strong>GCMSprime followed by MCR-ALS</strong>
-recovered all eight compounds with <strong>0.44%</strong> median
-absolute area error and <strong>100.52%</strong> acid area recovery. The
-corresponding figures for MCR-ALS started from its own pure-variable
-estimates at the same rank were <strong>7.14%</strong> and
-<strong>210.77%</strong>. The control measures how well each solver
-refines an already resolved set of spectra, given the GCMSprime
-background and component count. The raw-data results above measure
-performance with each method’s data-only initialisation.</p>
+<p>In sample 002, MCR-ALS 2.0 refined the supplied starting factors to
+give <strong>0.440%</strong> median absolute area error and
+<strong>100.52%</strong> acid area recovery. Starting from its own
+pure-variable estimates at the same rank, the corresponding values were
+<strong>7.14%</strong> and <strong>210.77%</strong>. Giving the solver a
+background, component count and starting spectra changes the question to
+how well it refines the proposed solution.</p>
 </div>
 <div class="section level3">
 <h3 id="covering-a-full-chromatogram">Covering a full chromatogram<a class="anchor" aria-label="anchor" href="#covering-a-full-chromatogram"></a>
@@ -1097,9 +1100,9 @@ final window ending at scan 10,000. After baseline correction of each
 ion trace, we selected the local rank by parallel analysis of the
 correlation matrix, using 19 permutations of scan order within each ion
 and sample. We initialised the spectra by orthogonal projection (OPA)
-and fitted nonnegative spectra and unimodal concentration profiles. The
-local ranks ranged from 13 to 19 (median 16), and 10 windows reached the
-limit of 100 ALS iterations.</p>
+and fitted nonnegative spectra and unimodal concentration profiles.
+Local ranks ranged from 13 to 19 (median 16), and 12 windows reached 100
+ALS iterations.</p>
 <p>Within each component we called peaks with at least 1% of its largest
 peak area across samples, then aligned them with
 <code>alsace::getPeakTable()</code> using complete linkage and a
@@ -1111,8 +1114,8 @@ called an injection and the apices differed by more than half the
 narrower peak’s full width at half maximum, we retained the higher
 fitted total-ion peak. For closer apices we retained the fit farther
 from its window edge. Each retained call supplied its own spectrum, area
-and profile. The workflow took 2,922.16 seconds for 16 samples with
-eight workers (182.63 seconds per sample), including window merging. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R" class="external-link">Benchmark
+and profile. Including window merging, the workflow took 188.85 seconds
+per sample with eight workers. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/alsace-windows.R" class="external-link">Benchmark
 recipe</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/alsace-window-ranks.csv" class="external-link">Local
 ranks and iterations</a></p>
 <p><strong>osd</strong> accepts one time-by-ion matrix. Its ICA-OSD, ICR
@@ -1131,19 +1134,17 @@ across the chromatogram. The 550-column limit applies to a single direct
 fit. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/check-full-rank.R" class="external-link">Reproducible
 R check</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/NMFbenchmarks/inst/benchmarks/full-rank-eligibility.csv" class="external-link">Recorded
 results</a></p>
-<p>A 10,000-scan chromatogram takes <strong>133 windows</strong> of 150
-scans at a stride of 75, placing the last window flush with the
-chromatogram end. At the measured data-only, supplied-rank rates,
-fitting one injection at rank eight would take <strong>19 s with R ALS
-or 60 min with MCR-ALS 2.0</strong>. Fitting the entire 16-injection
-batch jointly at rank 15 would take <strong>2.21 h or 3.14 h</strong>,
-respectively. These are serial projections from one acid-containing
-window. They exclude window reconciliation and assume the same rank,
-overlap and convergence time in every window. The MATLAB projection
-includes a fresh process per window. Using just its measured
-pure-variable initialisation and numerical solve gives <strong>18
-min</strong> for one injection and <strong>2.44 h</strong> for the joint
-batch before I/O and stitching.</p>
+<p>Covering 10,000 scans at a stride of 75 takes <strong>133
+windows</strong> of 150 scans, with the last one flush with the
+chromatogram end. Extrapolating the supplied-rank, data-only fits gives
+<strong>14.6 s for R ALS and 63.9 min for MCR-ALS 2.0</strong> for one
+injection at rank eight. The corresponding projections for 16 injections
+fitted jointly at rank 15 are <strong>2.19 h and 3.43 h</strong> per
+batch. These projections assume the same convergence time in every
+window, serial processing and no time for stitching. They include a
+fresh MATLAB process per window. Counting only its pure-variable
+initialisation and numerical solve gives 21.4 min for one injection and
+2.70 h for the joint batch.</p>
 <p>We also timed a complete <strong>10,000 × 550</strong> chromatogram
 (sample 002) directly. With rank <strong>100</strong> and the spectrum
 of the brightest scan in each of 100 equal scan intervals as a start,
@@ -1173,14 +1174,14 @@ toolbox diagnostic</a></p>
 <code class="sourceCode R"><span><span class="co"># Window comparison against ALS / MCR-ALS 2.0 / CP / Flexible PARAFAC2</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tomwenseleers/logconNMF"</span>, subdir <span class="op">=</span> <span class="st">"NMFbenchmarks"</span>,</span>
 <span>                        dependencies <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">NMFbenchmarks</span><span class="op">)</span></span>
-<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">2</span>,    <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks" class="external-link">NMFbenchmarks</a></span><span class="op">)</span></span>
+<span><span class="va">one</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>,    <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="st">"ALS"</span>, rank <span class="op">=</span> <span class="st">"parallel_cor"</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">one</span><span class="op">$</span><span class="va">summary</span></span>
 <span><span class="va">joint</span><span class="op">$</span><span class="va">summary</span></span>
 <span></span>
-<span><span class="fu">installNMFtoolbox</span><span class="op">(</span><span class="st">"MCR-ALS"</span><span class="op">)</span>  <span class="co"># once, with MATLAB installed</span></span>
-<span><span class="fu">benchmarkNMFWindow</span><span class="op">(</span><span class="fl">2</span>, <span class="st">"MCR-ALS"</span>, rank <span class="op">=</span> <span class="fl">8</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/installNMFtoolbox.html" class="external-link">installNMFtoolbox</a></span><span class="op">(</span><span class="st">"MCR-ALS"</span><span class="op">)</span>  <span class="co"># once, with MATLAB installed</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/NMFbenchmarks/man/nmfBenchmark.html" class="external-link">benchmarkNMFWindow</a></span><span class="op">(</span><span class="fl">2</span>, <span class="st">"MCR-ALS"</span>, rank <span class="op">=</span> <span class="fl">8</span>, unimodal <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 16-sample full-chromatogram benchmark and GIC gap diagnostic</span></span>
 <span><span class="va">bench</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"benchmarks"</span>, package <span class="op">=</span> <span class="st">"GCMSbenchmark"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1220,7 +1221,7 @@ automatic local rank search.</p>
 <tbody>
 <tr class="odd">
 <td align="left">True / estimated shared rank</td>
-<td align="right">5,000 / 5,003</td>
+<td align="right">5,000 / 5,002</td>
 </tr>
 <tr class="even">
 <td align="left">True compounds with at least one reciprocal
@@ -1230,11 +1231,11 @@ detection</td>
 <tr class="odd">
 <td align="left">True positive / false positive / missed
 occurrences</td>
-<td align="right">50,000 / 1 / 0</td>
+<td align="right">49,999 / 5 / 1</td>
 </tr>
 <tr class="even">
 <td align="left">Sensitivity / precision</td>
-<td align="right">100% / 99.998%</td>
+<td align="right">99.998% / 99.990%</td>
 </tr>
 <tr class="odd">
 <td align="left">Shark-fin acid occurrences recovered</td>
@@ -1248,33 +1249,42 @@ P75])</td>
 <tr class="odd">
 <td align="left">Median absolute peak area error, matched acids (% [P25,
 P75])</td>
-<td align="right">0.066 [0.027, 0.133]</td>
+<td align="right">0.071 [0.032, 0.136]</td>
 </tr>
 <tr class="even">
 <td align="left">Original-ion quasi-GIC</td>
-<td align="right">243,809,331.9</td>
+<td align="right">244,243,306.8</td>
 </tr>
 <tr class="odd">
-<td align="left">Elapsed time per sample / whole batch</td>
-<td align="right">80.15 s / 133.58 min</td>
+<td align="left">Initialisation / joint analysis / export
+(s/sample)</td>
+<td align="right">8.14 / 44.37 / 1.90</td>
 </tr>
 <tr class="even">
+<td align="left">Elapsed time per sample / whole batch</td>
+<td align="right">54.53 s / 90.88 min</td>
+</tr>
+<tr class="odd">
 <td align="left">Sampled peak process-tree working set</td>
-<td align="right">8.095 GiB</td>
+<td align="right">12.13 GiB</td>
 </tr>
 </tbody>
 </table>
-<p>The run used 16 logical processors and included PSF calibration,
-reading the CDFs, building the dictionary, rank search and native
-exports. Truth scoring ran afterwards. The GCMSbenchmark scorer compared
-every called spectrum to all 5,000 references in each of the 100 samples
-and awarded one credit per reciprocal match within ±30 retention-index
-units at cosine ≥0.70. The shared rank counts fitted spectral factors
-across the batch. For 4,997 compounds, a single fitted factor accounted
-for all ten occurrences. The other three compounds each received two
-identities across their ten positive samples (9 + 1, 9 + 1 and 8 + 2).
-The one false-positive occurrence was a call for compound 4,886 in
-sample 29, where it was absent. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation,
+<p>We timed PSF calibration, CDF import, dictionary construction, rank
+search and native exports with a 16-thread budget. We fitted the ten
+pooled PSF windows in parallel and used eight workers for sample-level
+fits. Allowing 4 GiB for ion blocks reduced the number of passes in a
+full spectral update from 17 to four. The total time also includes
+calibration on the independent standard and setup. After fitting, we
+compared each spectrum against all 5,000 references. A reciprocal match
+within ±30 retention-index units at cosine ≥0.70 earned one credit per
+compound per sample. For <strong>4,999 compounds</strong>, one fitted
+factor accounted for all ten occurrences. No compound was split across
+two or more credited factors. Two additional factors accounted for four
+of the five extra peaks. Each spectrum closely matched a mixture of two
+neighbours. The other call matched a compound absent from that
+injection. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000#overlapping-peaks" class="external-link">Inspect
+the five calls and the missed peak</a>. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation,
 code and measured results</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

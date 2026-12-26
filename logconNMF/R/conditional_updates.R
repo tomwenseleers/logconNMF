@@ -71,7 +71,7 @@ cc_blocks<-function(z,ids,ions=seq_len(ncol(z$p)),floor_bg=TRUE){
   samples<-span_participating(z$data,ids)
   lapply(samples,function(i)cc_local_window(z$data[[i]],z$p,ids,ions,i,floor_bg))
 }
-cc_local_spectra <- function(bs, vs, ps, ms, price) {
+cc_local_spectra <- function(bs, vs, ps, ms, price, threads = 1L) {
   mass <- Reduce("+", lapply(vs, colSums))
   for (j in order(-mass)) {
     use <- lapply(vs, function(v) which(v[, j] > 0))
@@ -92,7 +92,7 @@ cc_local_spectra <- function(bs, vs, ps, ms, price) {
       hs[[l]] <- v/b$phi
     }
     q <- cc_local_spectrum(do.call(rbind, ys), do.call(rbind, os), unlist(hs, use.names = FALSE),
-      ps[j, ], price)
+      ps[j, ], price, threads)
     size <- sum(q)
     for (l in seq_along(at)) {
       i <- at[l]
@@ -160,13 +160,9 @@ cc_contract <- function (z)
             vs <- lapply(bs, function(b) matrix(cc_area_shape(b$t, rowSums(b$h)), ncol = 1L))
             ok <- TRUE
             for (it in 1:2) {
-                ms <- vector("list", length(bs))
-                for (i in seq_along(bs)) {
-                  b <- bs[[i]]
-                  vs[[i]][, 1] <- cc_local_profile(b$t, b$y, b$off, q[1, ], vs[[i]][, 1], b$phi, z$price)
-                  ms[[i]] <- b$off + vs[[i]] %*% q
-                }
-                fit <- cc_local_spectra(bs, vs, q, ms, z$price)
+                vs <- cc_fusion_profiles(bs, vs, q[1, ], z$price, z$threads)
+                ms <- Map(function(b, v) b$off + v %*% q, bs, vs)
+                fit <- cc_local_spectra(bs, vs, q, ms, z$price, z$threads)
                 vs <- fit$v
                 q <- fit$p
                 ms <- fit$m

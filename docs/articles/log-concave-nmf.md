@@ -66,7 +66,7 @@ fit <- logconNMF(Y, X = psf$X, time = t_scan, background = B,
 fit$rank            # 6 recovered components
 dim(fit$H)          # 119 x 6 unit-sum log-concave elution profiles
 dim(coef(fit))      # 6 x 670 integrated mass spectra
-GIC(fit)            # 214,689 (quasi-GIC, ~1.87 s on 8 threads)
+GIC(fit)            # 214,702 (quasi-GIC, 2.01 s on 8 threads)
 ```
 
 When the initial peak shape is unknown or varies across retention time,
@@ -103,7 +103,7 @@ mixes narrow co-eluting peaks with a broad, sharply asymmetric shark-fin
 acid peak on a drifting baseline. Replacing the constant column `B` with
 a low-dimensional B-spline basis handles the baseline automatically
 while log-concave profile refinement adapts to both narrow and shark-fin
-shapes (~18.4 s on 8 threads):
+shapes (rank 43, quasi-GIC 1,003,853, 34.91 s on eight threads):
 
 ``` r
 
@@ -134,7 +134,7 @@ component
 
 ## Supported noise models and key options
 
-All seven identity-link noise models work on the original observation
+All eight identity-link noise models work on the original observation
 scale:
 
 | Model | R specification | Variance at mean \mu |
@@ -142,10 +142,11 @@ scale:
 | Gaussian | `gaussian("identity")` | \phi |
 | Poisson | `poisson("identity")` | \mu |
 | Quasipoisson | `quasipoisson("identity")` | \phi\mu |
-| NB2 | `mgcv::nb(link="identity")` | \mu+\mu^2/\theta |
+| NB2 | `mgcv::nb(link="identity")` or [`autoSelect::select_nb()`](https://tomwenseleers.github.io/autoSelect/reference/select_nb.html) | \mu+\mu^2/\theta |
 | NB1 | `nb1(dispersion=2, link="identity")` | \phi\mu |
 | Censored Gamma | `gammaCensored(dispersion=.2, link="identity")` | \phi\mu^2 before censoring |
 | Common-scale Gamma | `gammaScale(scale=2, link="identity")` | \sigma\mu before censoring |
+| Inverse Gaussian | `inverse.gaussian("identity")` | \phi\mu^3 |
 
 - **`precluster = 32L`** accelerates the initial grouped PSF screening
   in up to 32 aggregated channel groups before lifting back to every

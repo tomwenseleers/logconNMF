@@ -1,0 +1,10 @@
+Package: logconNMF
+Version: 0.2.1
+Depends: R (>= 4.1.0)
+Imports: parallel, autoSelect (>= 0.1.1), autoCluster, Matrix, Rcpp,
+        cobs, gsignal, methods, stats, graphics, grDevices, utils
+LinkingTo: Rcpp, RcppEigen
+Suggests: ALS, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv
+License: GPL (>= 2)
+MD5sum: 4c16798b8fb916b2f7df58b2bd61cf42
+NeedsCompilation: yes

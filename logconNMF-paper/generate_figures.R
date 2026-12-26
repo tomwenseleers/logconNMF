@@ -3,12 +3,12 @@
 
 suppressPackageStartupMessages({
   library(logconNMF)
-  library(L0glm)
+  library(Matrix)
   library(splines)
 })
 
 dir.create("figures", showWarnings = FALSE, recursive = TRUE)
-L0glm::l0glmThreads(blas = 1L, openmp = 8L)
+logconNMF::logconThreads(blas = 1L, openmp = 8L)
 
 # Unified Okabe-Ito / IEEE publication palette
 pal_main <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9")
@@ -83,9 +83,25 @@ widths2 <- apply(H2, 2, function(h) {
   t2[max(pos)] - t2[min(pos)]
 })
 acid_idx <- which.max(widths2)
+# Record the exact components displayed, and define the width used in the text.
+inside <- which(H2[, acid_idx] > 0.01 * max(H2[, acid_idx]))
+apices <- apply(H2, 2, which.max)
+shown <- data.frame(
+  dataset = c("gcmsData1", "gcmsData2"),
+  fitted_rank = c(nrow(S1), nrow(S2)),
+  displayed_component = c(4L, acid_idx),
+  nonzero_ions = c(sum(S1[4L, ] > 0), sum(S2[acid_idx, ] > 0)),
+  apex_min = c(t1[which.max(H1[, 4L])], t2[apices[acid_idx]]),
+  width_at_one_percent_min = c(NA_real_, widths2[acid_idx]),
+  other_apices_in_interval = c(NA_integer_, sum(apices %in% inside) - 1L)
+)
+write.csv(shown, "data/gcms-components.csv", row.names = FALSE)
 cat(sprintf("gcmsData2 broadest component: #%d (width = %.2f min, apex = %.2f min)\n",
             acid_idx, widths2[acid_idx], t2[which.max(H2[, acid_idx])]))
 
+staged <- read.csv("../benchmarks/results/gcms_windows.csv")
+stopifnot(all(staged$compounds == shown$fitted_rank),
+          max(abs(staged$GIC - c(GIC(fit1), GIC(fit2)))/staged$GIC) < 1e-6)
 cairo_pdf("figures/fig_gcms_real.pdf", width = 7.16, height = 4.35, pointsize = 8.5)
 layout(matrix(c(1, 2, 1, 3, 4, 4), nrow = 3, byrow = TRUE),
        widths = c(1.38, 1.0), heights = c(0.95, 0.95, 1.48))
@@ -95,7 +111,7 @@ par(mar = c(3.1, 4.3, 1.8, 0.7), mgp = c(2.0, 0.55, 0), tcl = -0.25, las = 1)
 ymax1 <- max(sqrt(Y1_corr), sqrt(C1)) * 1.15
 plot(t1, sqrt(Y1_corr[, 1]), type = "n", ylim = c(0, ymax1),
      xlab = "Retention time (min)", ylab = "", axes = FALSE,
-     main = "(a) Cuticular hydrocarbons (gcmsData1: 119 × 670, rank 6)",
+     main = sprintf("(a) Cuticular hydrocarbons (119 scans, 670 ions, rank %d)", fit1$rank),
      cex.main = 0.96, font.main = 2)
 axis(1)
 yt1 <- c(0, 2e5, 4e5, 6e5, 8e5, 1e6)
@@ -171,7 +187,7 @@ lines(t2, sqrt(C2[, acid_idx]), col = "#B81D7A", lwd = 2.0)
 peak_h2 <- apply(C2, 2, max)
 peak_t2 <- t2[apply(C2, 2, which.max)]
 ord_top <- order(peak_h2, decreasing = TRUE)
-# Keep acid + top 3 distinct prominent peaks (#30, #10, #28)
+# Label the broad peak and the most prominent narrow peaks.
 label_idx <- unique(c(acid_idx, ord_top[1:4]))
 label_idx <- label_idx[!(label_idx %in% c(11L, 27L))]
 for (k in label_idx) {
@@ -189,7 +205,7 @@ cat("Saved figures/fig_gcms_real.pdf\n")
 # FIGURE 2: Two-Photon Calcium Imaging (Bi-exponential Poisson Transients)
 # ==============================================================================
 cat("\n=== [2/4] Fitting Two-Photon Calcium Imaging ===\n")
-L0glm::l0glmThreads(blas = 1L, openmp = 1L)
+logconNMF::logconThreads(blas = 1L, openmp = 1L)
 set.seed(42)
 T_frames <- 300L
 t_ca <- seq(0, 29.9, length.out = T_frames)
@@ -242,6 +258,7 @@ t_ca_fit <- system.time(
 
 H_ca_hat <- as.matrix(fit_ca$H)
 S_ca_hat <- as.matrix(coef(fit_ca))
+stopifnot(fit_ca$rank == length(ev_t0), !is.unsorted(fit_ca$apex_scan))
 H_ca_cos <- diag(cos_sim(H_ca_true, H_ca_hat))
 S_ca_cos <- diag(cos_sim(t(S_ca_true), t(S_ca_hat)))
 area_ca_err <- 100 * abs(rowSums(S_ca_hat) - rowSums(S_ca_true) * 20) / (rowSums(S_ca_true) * 20)
@@ -389,6 +406,7 @@ t_lc_fit <- system.time(
 
 H_lc_hat <- as.matrix(fit_lc$H)
 S_lc_hat <- as.matrix(coef(fit_lc))
+stopifnot(fit_lc$rank == length(lc_mu), !is.unsorted(fit_lc$apex_scan))
 H_lc_cos <- diag(cos_sim(H_lc_true, H_lc_hat))
 S_lc_cos <- diag(cos_sim(t(S_lc_true), t(S_lc_hat)))
 area_lc_err <- 100 * abs(rowSums(S_lc_hat) - lc_amp) / lc_amp
@@ -471,97 +489,60 @@ cat("\n=== [4/4] Plotting GIC Convergence & Multiset Window Benchmark ===\n")
 tr <- read.csv("data/gic-trace.csv", stringsAsFactors = FALSE)
 gap <- read.csv("data/gic-gap.csv", stringsAsFactors = FALSE)
 tr_std <- tr[tr$start == "standard", ]
-tr_ref <- tr[tr$start == "true profiles", ]
+n <- nrow(tr_std)
+stopifnot(n >= 2L, !is.unsorted(tr_std$sweep), isTRUE(all.equal(tr_std$GIC[n],gap$fitted_gic)))
+controls <- read.csv("../NMFbenchmarks/inst/benchmarks/window-results.csv")
+native <- read.csv("../NMFbenchmarks/inst/benchmarks/joint-gcmsprime.csv")
+ref <- subset(controls, samples == 16L)
+ix <- match(c("warm:MCR-ALS", "warm:ALS", "given:MCR-ALS", "correlation:MCR-ALS",
+              "given:ALS", "correlation:ALS", "warm:CP", "warm:PARAFAC2"),
+            paste(ref$arm, ref$method, sep = ":"))
+stopifnot(!anyNA(ix), nrow(native) == 1L)
+med <- c(native$median_tp_area_error_pct, ref$median_tp_area_error_pct[ix])
+lo <- c(native$q25_tp_area_error_pct, ref$q25_tp_area_error_pct[ix])
+hi <- c(native$q75_tp_area_error_pct, ref$q75_tp_area_error_pct[ix])
+stopifnot(all(0 < lo & lo <= med & med <= hi))
 
-cairo_pdf("figures/fig_multisample_bench.pdf", width = 7.16, height = 2.95, pointsize = 8.5)
-layout(matrix(c(1, 2), nrow = 1), widths = c(1.06, 1.0))
+cairo_pdf("figures/fig_multisample_bench.pdf", width = 7.16, height = 3.03, pointsize = 8.5)
+layout(matrix(c(1, 2), nrow = 1), widths = c(1, 1.05))
 
-# Panel (a): Monotonic GIC descent on 16 full chromatograms (88M ion counts)
-par(mar = c(3.2, 3.8, 2.0, 0.8), mgp = c(2.1, 0.55, 0), tcl = -0.25, las = 1)
-x_step <- seq_len(nrow(tr_std)) - 1L
-y_gic_m <- tr_std$GIC / 1e6
-ref_final_m <- gap$reference_gic[1] / 1e6
-blind_final_m <- gap$fitted_gic[1] / 1e6
+# All checkpoints are retained in the order recorded by the fitter.
+par(mar = c(3.2, 3.7, 2.0, 0.55), mgp = c(2.1, 0.55, 0), tcl = -0.25, las = 1)
+y <- tr_std$GIC/1e6
+s <- tr_std$sweep
+plot(s, y, type = "n", xlab = "Coupled refinement sweep",
+     ylab = "Original-ion GIC (millions)",
+     main = "(a) Full 16-sample fit", cex.main = 1, font.main = 2)
+grid(col = pal_grid, lwd = 0.55)
+lines(s, y, col = "#0072B2", lwd = 1.85)
+points(s, y, pch = 16, cex = .56, col = "#0072B2")
+points(s[c(1,n)], y[c(1,n)], pch = 21, bg = c("white","#0072B2"),
+       col = pal_dark, lwd = 1.15, cex = .96)
+legend("topright", bty = "n", cex = .81, text.col = pal_dark,
+       legend = c(sprintf("Initial rank  %s", format(tr_std$rank[1], big.mark = ",")),
+                  sprintf("Final rank  %s", format(tr_std$rank[n], big.mark = ",")),
+                  sprintf("Peak calls  %s", format(tr_std$calls[n], big.mark = ",")),
+                  sprintf("Final GIC  %.3f million", y[n])))
+box(col = "#333333", lwd = 0.65)
 
-plot(tr_std$sweep, y_gic_m, type = "n",
-     xlim = c(0, 8.35), ylim = c(32.0, 47.2),
-     xlab = "Coupled refinement sweep", ylab = "Original-ion GIC (×10⁶)",
-     main = "(a) 16-sample full-batch GIC descent (88M counts)",
-     cex.main = 0.92, font.main = 2)
-abline(h = seq(32, 46, by = 2), col = pal_grid, lwd = 0.55)
-abline(v = 0:8, col = pal_grid, lwd = 0.45)
-
-# Reference line (truth-initialized 8-sweep endpoint)
-abline(h = ref_final_m, col = "#D55E00", lwd = 1.35, lty = 2)
-lines(tr_std$sweep, y_gic_m, col = "#0072B2", lwd = 1.9)
-points(tr_std$sweep, y_gic_m, pch = 16, cex = 0.55, col = "#0072B2")
-
-# Annotate start, intermediate drop, and exact convergence
-points(0, y_gic_m[1], pch = 21, bg = "white", col = "#0072B2", cex = 0.95, lwd = 1.4)
-text(0.28, y_gic_m[1] - 0.1, "Start: rank 1,088\n(14,984 calls)", adj = c(0, 0.5),
-     cex = 0.72, col = pal_dark)
-
-idx_ex <- which(tr_std$stage == "support exchange")[1]
-points(tr_std$sweep[idx_ex], y_gic_m[idx_ex], pch = 17, col = "#009E73", cex = 0.95)
-text(5.85, y_gic_m[idx_ex] + 2.35, "Support exchange\n(rank 1,022 → 1,005)", adj = c(0.85, 0),
-     cex = 0.70, col = "#007A57")
-arrows(5.75, y_gic_m[idx_ex] + 2.1, tr_std$sweep[idx_ex] - 0.04, y_gic_m[idx_ex] + 0.35,
-       length = 0.055, col = "#007A57", lwd = 0.9)
-
-idx_end <- nrow(tr_std)
-points(tr_std$sweep[idx_end], y_gic_m[idx_end], pch = 21, bg = "#0072B2", col = pal_dark, cex = 1.05)
-text(7.95, 39.2, sprintf("Final blind fit:\nExact rank 1,000\n8,000 / 8,000 calls\nGIC = %.2fM (−0.19%%)", blind_final_m),
-     adj = c(1, 0.5), cex = 0.72, col = pal_dark, font = 2)
-arrows(7.55, 36.7, tr_std$sweep[idx_end] - 0.04, y_gic_m[idx_end] + 0.38,
-       length = 0.055, col = pal_dark, lwd = 0.9)
-
-legend("topright", bty = "n", cex = 0.73,
-       legend = c("Blind fit (29 updates)",
-                  sprintf("Truth-init ref. (%.2fM)", ref_final_m)),
-       col = c("#0072B2", "#D55E00"), lty = c(1, 2), lwd = c(1.8, 1.35))
-box(col = "#333333", lwd = 0.7)
-
-# Panel (b): 150-scan shark-fin acid multiset window (16 samples, 120 interior peaks)
-par(mar = c(3.2, 8.3, 2.0, 0.8), mgp = c(2.0, 0.5, 0), tcl = -0.22, las = 1)
-methods_lbl <- c(
-  "logconNMF (auto)",
-  "MCR-ALS 2.0 (ctrl)",
-  "R ALS (ctrl)",
-  "MCR-ALS 2.0 (K=15)",
-  "MCR-ALS 2.0 (PA)",
-  "R ALS (K=15)",
-  "R ALS (PA)",
-  "CP tensor (ctrl)",
-  "Flex. PARAFAC2 (ctrl)"
-)
-med_err <- c(0.160, 1.21, 1.36, 1.99, 2.03, 2.40, 2.68, 8.62, 17.63)
-fp_cnt  <- c(0L,    15L,  34L,  13L,  16L,  49L,  57L,  29L,  56L)
-bar_col <- c("#0072B2", "#56B4E9", "#56B4E9", "#009E73", "#009E73",
-             "#E69F00", "#E69F00", "#CC79A7", "#D55E00")
-
-# Plot horizontal log-scale bar chart with room for right-hand callout labels
-y_pos <- rev(seq_along(methods_lbl))
-plot(NA, xlim = c(0.1, 220), ylim = c(0.4, length(methods_lbl) + 0.6),
+par(mar = c(3.2, 8.0, 2.0, 0.8), mgp = c(2.0, 0.5, 0), tcl = -0.22, las = 1)
+methods_lbl <- c("logconNMF (auto)", "MCR-ALS (ctrl)", "R ALS (ctrl)",
+                 "MCR-ALS (K=15)", "MCR-ALS (PA)", "R ALS (K=15)", "R ALS (PA)",
+                 "CP (ctrl)", "PARAFAC2 (ctrl)")
+colours <- c("#0072B2", "#267962", "#AA6800", "#267962", "#267962",
+             "#AA6800", "#AA6800", "#995783", "#BE421A")
+y <- rev(seq_along(methods_lbl))
+plot(NA, xlim = c(min(lo)*.8, max(hi)*1.3), ylim = c(.4, length(y)+.6),
      log = "x", yaxt = "n", xaxt = "n",
-     xlab = "Median absolute area error (%, log scale)", ylab = "",
-     main = "(b) 16-sample acid window (120 interior peaks)",
-     cex.main = 0.92, font.main = 2)
-xt <- c(0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50)
-axis(1, at = xt, labels = as.character(xt))
-abline(v = xt, col = pal_grid, lwd = 0.55)
-axis(2, at = y_pos, labels = methods_lbl, tick = FALSE, cex.axis = 0.76)
-
-for (i in seq_along(methods_lbl)) {
-  rect(0.1, y_pos[i] - 0.30, med_err[i], y_pos[i] + 0.30,
-       col = bar_col[i], border = NA)
-  lbl_txt <- sprintf("%.2f%% (%d FP)", med_err[i], fp_cnt[i])
-  if (i == 1L) lbl_txt <- sprintf("%.3f%% (0 FP)", med_err[i])
-  text(med_err[i] * 1.15, y_pos[i], labels = lbl_txt,
-       adj = c(0, 0.5), cex = 0.69,
-       font = if (i == 1L) 2 else 1,
-       col = if (i == 1L) pal_dark else "#2B3442")
-}
-box(col = "#333333", lwd = 0.7)
+     xlab = "Absolute area error (%, log scale)", ylab = "",
+     main = "(b) 150-scan window", cex.main = 1, font.main = 2)
+xt <- c(.02,.05,.1,.2,.5,1,2,5,10,20,50,100)
+axis(1, at = xt, labels = as.character(xt), cex.axis = .86)
+axis(2, at = y, labels = methods_lbl, tick = FALSE, cex.axis = .80)
+abline(v = xt, col = pal_grid, lwd = .6)
+segments(lo,y,hi,y,col=colours,lwd=2.1)
+points(med,y,pch=21,bg=colours,col="white",cex=1.15,lwd=.8)
+box(col = "#333333", lwd = .65)
 dev.off()
 cat("Saved figures/fig_multisample_bench.pdf\n")
 
@@ -583,3 +564,14 @@ print(data.frame(
   H_cos = round(H_lc_cos, 4), S_cos = round(S_lc_cos, 4),
   area_err = round(area_lc_err, 2)
 ))
+
+measure <- function(label, fit, truth, h, v, err, sec) {
+  data.frame(example=label, true_rank=truth, fitted_rank=fit$rank,
+             seconds=sec, min_profile_cosine=min(h), median_profile_cosine=median(h),
+             min_spectral_cosine=min(v), median_spectral_cosine=median(v),
+             median_area_error_pct=median(err), max_area_error_pct=max(err))
+}
+metrics <- rbind(measure("Calcium imaging",fit_ca,8,H_ca_cos,S_ca_cos,area_ca_err,t_ca_fit),
+                 measure("HPLC-DAD",fit_lc,6,H_lc_cos,S_lc_cos,area_lc_err,t_lc_fit))
+write.csv(metrics, "data/application-results.csv", row.names=FALSE)
+print(metrics)

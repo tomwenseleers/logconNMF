@@ -66,7 +66,7 @@ signal used for estimation. In \code{method="standard"} these refer to the
 standard; in \code{"auto"} and \code{"blind"} they refer to the sample. An identity-link
 offset is an additive known signal. Grouped offsets are summed.}
 
-\item{ncores}{Number of native threads; defaults to the physical core count.}
+\item{ncores}{Total core budget. Defaults to the physical core count.}
 
 \item{control}{Named list. \code{L} fixes an odd kernel length; otherwise standard
 support is inferred from its fitted peak masses and blind support defaults
@@ -74,6 +74,8 @@ to 41 scans. \code{kernel_est} supplies a vector or one kernel row per window.
 \code{maxiter=8L} and \code{tol=1e-3} control blind iterations; \code{maxiter=0L} returns
 the supplied kernel design directly. \code{fit} is a named list of additional
 \code{\link[=blindDeco]{blindDeco()}} fitting options, such as \code{IC}.
+With several blind windows, set \code{workers} to run independent fits in
+parallel. The default is one worker. The workers share the \code{ncores} budget.
 Standard controls include \code{n_peaks=NULL}, \code{baseline_df=NULL},
 \code{baseline_tau=0.05}, \code{peak_snr=5}, \code{peak_height=NULL},
 \code{peak_min_distance=NULL}, \code{support_fraction=0.005}, \code{psf_mass=0.999} and

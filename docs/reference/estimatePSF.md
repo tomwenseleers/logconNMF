@@ -105,7 +105,7 @@ estimatePSF(
 
 - ncores:
 
-  Number of native threads; defaults to the physical core count.
+  Total core budget. Defaults to the physical core count.
 
 - control:
 
@@ -116,9 +116,11 @@ estimatePSF(
   returns the supplied kernel design directly. `fit` is a named list of
   additional
   [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
-  fitting options, such as `IC`. Standard controls include
-  `n_peaks=NULL`, `baseline_df=NULL`, `baseline_tau=0.05`, `peak_snr=5`,
-  `peak_height=NULL`, `peak_min_distance=NULL`,
+  fitting options, such as `IC`. With several blind windows, set
+  `workers` to run independent fits in parallel. The default is one
+  worker. The workers share the `ncores` budget. Standard controls
+  include `n_peaks=NULL`, `baseline_df=NULL`, `baseline_tau=0.05`,
+  `peak_snr=5`, `peak_height=NULL`, `peak_min_distance=NULL`,
   `support_fraction=0.005`, `psf_mass=0.999` and
   `support_quantile=0.95`. `linkage="ward"` controls channel clustering.
   `censor=0.5` is the Gamma detection limit, taken from a supplied

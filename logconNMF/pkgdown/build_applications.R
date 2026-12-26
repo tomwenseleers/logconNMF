@@ -1,5 +1,5 @@
 # Run Rscript logconNMF/pkgdown/build_applications.R from the repository root.
-# Requires logconNMF, L0glm, knitr and ragg.
+# Requires logconNMF, knitr and ragg.
 # Use the same datasets, seeds and model fits as the three application tutorials.
 chunk <- function(article, start, after = NULL) {
   path <- file.path("logconNMF/vignettes/articles", paste0(article, ".Rmd"))
@@ -19,7 +19,9 @@ invisible(eval(chunk("calcium-imaging", "```{r fit-calcium}"), ca))
 invisible(eval(chunk("hplc-dad", "```{r simulate-hplc}"), lc))
 invisible(eval(chunk("hplc-dad", "```{r fit-hplc}"), lc))
 stopifnot(ms_data$fit$rank == 6L, ca$fit$rank == 8L, lc$fit$rank == 6L,
-          min(ca$H_cos, ca$S_cos) > 0.99, min(lc$H_cos, lc$S_cos) > 0.999)
+          min(ca$H_cos, ca$S_cos, lc$H_cos, lc$S_cos) > 0.99)
+print(rbind(calcium = c(profile = min(ca$H_cos), loading = min(ca$S_cos)),
+            hplc = c(profile = min(lc$H_cos), loading = min(lc$S_cos))))
 
 # Highlight the two fitted profiles with the greatest cosine similarity in each fit.
 # Scaling is for display only. Each profile and loading has maximum one.

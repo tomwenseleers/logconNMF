@@ -53,8 +53,8 @@ disk_stripe <- function(ptr, first, width) {
     .Call(`_logconNMF_disk_stripe`, ptr, first, width)
 }
 
-disk_load_stripe <- function(ptr, first, buffer) {
-    invisible(.Call(`_logconNMF_disk_load_stripe`, ptr, first, buffer))
+disk_sweep_io <- function(samples, buffers, first, width, profile, store, threads) {
+    invisible(.Call(`_logconNMF_disk_sweep_io`, samples, buffers, first, width, profile, store, threads))
 }
 
 disk_store_stripe <- function(ptr, first, a) {
@@ -127,6 +127,10 @@ span_rescale <- function(ptr, scales, ids) {
 
 span_ranges <- function(ptr, fraction = 0) {
     .Call(`_logconNMF_span_ranges`, ptr, fraction)
+}
+
+cc_fusion_profiles <- function(blocks, starts, spectrum, price, threads) {
+    .Call(`_logconNMF_cc_fusion_profiles`, blocks, starts, spectrum, price, threads)
 }
 
 profile_tile_plan <- function(data, order, bands, birth) {

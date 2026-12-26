@@ -98,14 +98,19 @@ for (i in seq_len(length(samples))) {
 
 ## Practical options for real batches
 
-- **Noise families, exposures and offsets:** Pass `family = poisson("identity")`, `quasipoisson("identity")`, `gaussian("identity")`, `mgcv::nb(link = "identity")`, `nb1()`, `gammaCensored()` or `gammaScale()`. Each sample entry in `samples` can also carry an optional `exposure`, `offset`, `weights` or smooth `background` spline basis.
-- **Memory and parallelism:** The default conditional count solver stores original observations and fitted means in tiled disk-backed scratch files, keeping peak RAM bounded even on hundreds of full-length chromatograms. Set `ncores` to control the total thread budget and `control = list(workers = 4L)` to cap concurrent sample initialisations.
+- **Noise families, exposures and offsets:** Pass `family = poisson("identity")`, `quasipoisson("identity")`, `gaussian("identity")`, `mgcv::nb(link = "identity")`, `nb1()`, `gammaCensored()`, `gammaScale()` or `inverse.gaussian("identity")`. Each sample entry in `samples` can also carry an optional `exposure`, `offset`, `weights` or smooth `background` spline basis.
+- **Memory and parallelism:** The default conditional count solver stores original observations and fitted means in tiled disk-backed scratch files, reading only the blocks needed for each update. Set `ncores` to control the total thread budget and `control = list(workers = 4L)` to cap concurrent sample initialisations.
 - **Local rank search:** For large chromatograms with dense co-elution, enable the post-refinement local rank search via `control = list(penalty_search = TRUE)` (used by default in `GCMSprime` batch benchmarks).
 - **End-to-end GC–MS workflows:** For direct ANDI-MS `.cdf` input, alkane retention-index calibration, NIST/MoNA library search and Excel/MSP export, use the companion package [GCMSprime](https://tomwenseleers.github.io/GCMSprime/).
 
 ## Scalability and software benchmarks
 
-On full-length simulated batches, simultaneous `logconNMF()` scales from 16 samples (**88 million** measurements; exact rank **1,000 / 1,000**, **8,000 / 8,000** true positives, **0** false positives, median area error **0.095%**, **26.79 s/sample**, peak RAM **7.17 GiB**) up to 100 samples (**550 million** measurements; rank **5,003 / 5,000**, **50,000 / 50,000** true positives, **1** false positive, peak RAM **8.10 GiB**).
+We fitted both simulated GC–MS batches through GCMSprime with logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0. Each chromatogram contained 10,000 scans and 550 channels. The same 64 GB laptop processed both batches.
+
+| Batch | Estimated / true rank | True positives | False positives | Median absolute area error | Seconds/sample | Peak RAM |
+|:--|--:|--:|--:|--:|--:|--:|
+| [16 samples](benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.097% | 22.19 | 6.38 GiB |
+| [100 samples](benchmarks.html#rank5000) | 5,002 / 5,000 | 49,999 / 50,000 | 5 | 0.062% | 54.53 | 12.13 GiB |
 
 [Compare rank, GIC, area accuracy and run time under R 4.5.0 and 4.6.2](benchmarks.html#r-versions).
 

@@ -93,3 +93,18 @@ test_that("censored aggregation is identified independently of variance closure"
   expect_false(grouped$aggregation$moment_matched)
   expect_false(original$aggregation$censored_approximation)
 })
+
+test_that("independent blind windows preserve the ordered PSF and design", {
+  skip_on_cran()
+  x <- psf_test_data("quasipoisson")
+  # The shorter first and last windows need to be restored to time order.
+  run <- function(workers) estimatePSF(x$Y, x$family, time = seq_len(nrow(x$Y)),
+    nwindows = 3L, method = "blind", dispersion = x$dispersion, precluster = 1L,
+    weights = seq(.9, 1, length.out = nrow(x$Y)), offset = .1, ncores = 2L,
+    control = list(kernel_est = x$g, workers = workers, maxiter = 1L))
+  one <- run(1L)
+  two <- run(2L)
+  for (field in c("psf_kernels", "psf_timepoints", "windows", "X"))
+    expect_equal(two[[field]], one[[field]], tolerance = 1e-12)
+  expect_error(run(0L), "positive integer")
+})

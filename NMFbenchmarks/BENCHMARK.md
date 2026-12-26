@@ -12,60 +12,58 @@ The R ALS package takes starting concentrations. Its data-only runs here used NN
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % [P25, P75] | Range, % | Acid area / truth | Seconds |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 1.73 [1.19, 2.82] | 0.193–9.66 | 98.34% | — |
-| Covariance, data-only | R ALS | 4 | 4/8 | 0 | 0 | 32.79 [25.38, 71.93] | 4.89–187.58 | 0.00% | 0.33 |
-| Covariance, data-only | MCR-ALS 2.0 | 4 | 4/8 | 0 | 0 | 19.78 [7.63, 60.07] | 3.72–148.43 | 0.00% | 31.45 |
-| Correlation, data-only | R ALS | 7 | 6/8 | 0 | 1 | 29.11 [11.15, 30.99] | 4.06–147.76 | 0.00% | 0.50 |
-| Correlation, data-only | MCR-ALS 2.0 | 7 | 7/8 | 0 | 0 | 4.09 [1.99, 13.80] | 0.702–30.54 | 0.00% | 31.92 |
-| Interior count supplied, data-only | R ALS | 8 | 7/8 | 0 | 1 | 30.22 [15.14, 32.20] | 1.86–136.96 | 66.61% | 0.14 |
-| Interior count supplied, data-only | MCR-ALS 2.0 | 8 | 8/8 | 0 | 0 | 7.14 [2.64, 9.20] | 0.920–110.77 | 210.77% | 27.05 |
+| Automatic, calibrated PSF | GCMSprime | 8 | 8/8 | 0 | 0 | 0.782 [0.270, 2.32] | 0.0647–10.17 | 99.94% | 4.95 |
+| Covariance, data-only | R ALS | 4 | 4/8 | 0 | 0 | 32.79 [25.38, 71.93] | 4.89–187.58 | 0.00% | 0.46 |
+| Covariance, data-only | MCR-ALS 2.0 | 4 | 4/8 | 0 | 0 | 19.78 [7.63, 60.07] | 3.72–148.43 | 0.00% | 34.92 |
+| Correlation, data-only | R ALS | 7 | 6/8 | 0 | 1 | 29.11 [11.15, 30.99] | 4.06–147.76 | 0.00% | 0.31 |
+| Correlation, data-only | MCR-ALS 2.0 | 7 | 7/8 | 0 | 0 | 4.09 [1.99, 13.80] | 0.702–30.54 | 0.00% | 27.63 |
+| Interior count supplied, data-only | R ALS | 8 | 7/8 | 0 | 1 | 30.22 [15.14, 32.20] | 1.86–136.96 | 66.61% | 0.11 |
+| Interior count supplied, data-only | MCR-ALS 2.0 | 8 | 8/8 | 0 | 0 | 7.14 [2.64, 9.20] | 0.920–110.77 | 210.77% | 28.83 |
 
-Area errors are percentages of the true area for the correctly detected interior peaks in the TP column. Brackets give the 25th and 75th percentiles. The range gives the smallest and largest errors. Real tails come from identified compounds with an apex outside the window. The single-sample GCMSprime run overlapped a website build, so its time is omitted.
+Area errors are percentages of the true area for the correctly detected interior peaks in the TP column. Brackets give the 25th and 75th percentiles. The range gives the smallest and largest errors. Real tails come from identified compounds with an apex outside the window. GCMSprime times cover CDF import, fitting and export using the supplied PSF calibration. They exclude preparing the files and scoring the results.
 
-The pure-variable MCR-ALS fit identified all eight compounds when given the interior count. It assigned **211% of the true acid area** to the acid factor, with a second contribution on its leading edge. Neither automatic rank diagnostic recovered the acid in this single injection.
-
-With the interior rank supplied and data-only starts, R ALS recovered seven of the eight peaks in sample 002 with a median absolute area error of **30.22% [15.14%, 32.20%]**. MCR-ALS 2.0 recovered all eight with **7.14% [2.64%, 9.20%]**. GCMSprime selected rank eight automatically, recovered all eight with zero unassigned calls, and gave **1.73% [1.19%, 2.82%] median absolute area error** and **98.34% acid area recovery**.
+With eight components supplied, MCR-ALS 2.0 identified 8 of eight compounds. It assigned **210.77%** of the true acid area to the acid factor. GCMSprime chose rank 8 automatically and assigned **99.94%**. The two permutation diagnostics estimated ranks 4 and 7.
 
 ### All 16 samples fitted together
 
 | Rank and start | Solver | Rank | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % [P25, P75] | Range, % | Acid area / truth | Seconds |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Automatic, calibrated PSF | GCMSprime | 19 | 120/120 | 21 | 0 | 0.160 [0.078, 0.408] | 0.0013–2.11 | 99.74% | 331.73 |
-| Covariance, data-only | R ALS | 6 | 48/120 | 0 | 45 | 24.43 [7.06, 69.56] | 0.529–571.78 | 0.00% | 13.09 |
-| Covariance, data-only | MCR-ALS 2.0 | 6 | 48/120 | 0 | 45 | 21.71 [14.19, 44.85] | 0.315–399.49 | 0.00% | 36.56 |
-| Correlation, data-only | R ALS | 16 | 120/120 | 11 | 57 | 2.68 [0.812, 4.89] | 0.035–34.78 | 101.62% | 80.98 |
-| Correlation, data-only | MCR-ALS 2.0 | 16 | 120/120 | 5 | 16 | 2.03 [1.18, 4.27] | 0.118–16.04 | 101.95% | 89.55 |
-| Interior count supplied, data-only | R ALS | 15 | 120/120 | 7 | 49 | 2.40 [1.10, 5.41] | 0.039–35.35 | 102.88% | 59.95 |
-| Interior count supplied, data-only | MCR-ALS 2.0 | 15 | 120/120 | 4 | 13 | 1.99 [1.09, 3.82] | 0.023–16.10 | 102.57% | 84.91 |
+| Automatic, calibrated PSF | GCMSprime | 18 | 120/120 | 20 | 0 | 0.182 [0.0963, 0.456] | 0.00573–4.64 | 99.85% | 20.56 |
+| Covariance, data-only | R ALS | 6 | 48/120 | 0 | 45 | 24.43 [7.06, 69.56] | 0.529–571.78 | 0.00% | 9.89 |
+| Covariance, data-only | MCR-ALS 2.0 | 6 | 48/120 | 0 | 45 | 21.71 [14.19, 44.85] | 0.315–399.49 | 0.00% | 37.08 |
+| Correlation, data-only | R ALS | 16 | 120/120 | 11 | 57 | 2.68 [0.812, 4.89] | 0.0353–34.78 | 101.62% | 64.24 |
+| Correlation, data-only | MCR-ALS 2.0 | 16 | 120/120 | 5 | 16 | 2.03 [1.18, 4.27] | 0.118–16.04 | 101.95% | 96.32 |
+| Interior count supplied, data-only | R ALS | 15 | 120/120 | 7 | 49 | 2.40 [1.10, 5.41] | 0.0394–35.35 | 102.88% | 59.38 |
+| Interior count supplied, data-only | MCR-ALS 2.0 | 15 | 120/120 | 4 | 13 | 1.99 [1.09, 3.82] | 0.0230–16.10 | 102.57% | 92.95 |
 
-Standardising ion variances before rank selection changed the estimated count from **6 to 16**. Both MCR implementations then recovered all **120** interior occurrences. R ALS also called **57** occurrences without a corresponding interior compound or identifiable tail. For the MATLAB toolbox this count was **16**. With the interior rank of 15 supplied, their median absolute area errors were **2.40% [1.10%, 5.41%]** for R ALS and **1.99% [1.09%, 3.82%]** for MCR-ALS. Some factors can account for genuine signal from beyond either window boundary.
+Standardising ion variances before rank selection changed the estimated count from **6 to 16**. With this choice R ALS recovered 120 interior peaks and left 57 calls unassigned. MCR-ALS 2.0 recovered 120 and left 16 unassigned. With the interior rank of 15 supplied, the two solvers gave median errors of 2.40% and 1.99%, respectively.
 
-For comparison, the calibrated GCMSprime fit selected **19** factors, recovered **120/120** interior occurrences and assigned its **21** additional calls to identifiable tails, leaving **zero unassigned calls**. Median absolute area error was **0.160% [0.078%, 0.408%] across all 120 interior occurrences**, and median acid area recovery across the eight positive injections was **99.74%**. Scoring just the same eight peaks in sample 002 gives **0.636%** area error in the joint fit, compared with **1.73%** when that injection was analysed alone. With data-only starting factors and the interior count supplied, the corresponding joint-fit errors for those same eight peaks were **4.09% for R ALS** and **1.738% for MCR-ALS 2.0**. The latter matches the accuracy of the automatic single-sample GCMSprime fit on this window. Reading the window CDFs, estimating the dictionary, fitting and exporting the batch took **331.73 s**, with another **5.63 s** to calibrate the independent PSF standard. [Reference fits, settings and timing scopes](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
+GCMSprime selected **18 factors**. It matched **120/120** interior peaks and 20 identifiable tails, leaving **0 unassigned**. Median absolute area error was **0.182%** for the matched interior peaks. The median fitted acid area was **99.85%** of truth. For the eight peaks in sample 002 the joint fit gave a median error of **0.306%**, compared with **0.782%** in the single-sample fit. Given the interior count, R ALS and MCR-ALS 2.0 gave joint-fit errors of 4.09% and 1.74% for the matched peaks of this injection. [Reference fits, settings and timing scopes](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
 
-![Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using data-only starts and the supplied interior ranks.](inst/benchmarks/window-acid.png)
+![Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using a calibrated PSF for GCMSprime and data-only starts at the supplied interior ranks for the two MCR methods.](inst/benchmarks/window-acid.png)
 
-Both panels show the same acid in sample 002. Sharing the spectra across injections changed the recovered area from 66.61% to 110.33% for R ALS and from 210.77% to 102.40% for MCR-ALS 2.0. The tables summarise the acid ratio across the positive injections in each fit. We matched shared spectra to interior identities one-to-one at cosine ≥0.70, then called an occurrence above 1% of that factor's largest area across the selected injections. In the single sample this includes each positive factor. An extra call counted as a real tail if both its spectral and temporal cosines reached 0.70 against a distinct outside-window compound contributing at least one count. Area accuracy is scored on true-positive interior occurrences. Acid area recovery is scored across all injections in which the acid was present. Timings are single serial measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB computational threads). They include rank diagnostics for automatic runs and process startup for MATLAB. [Per-occurrence results and solver-only timings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
+The acid in sample 002 illustrates the change in recovered area from a single injection to a joint fit. GCMSprime recovered 99.94% and 100.71% of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0 210.77% and 102.40%, respectively. The tables summarise the acid ratio across the positive injections in each fit. We matched shared spectra to interior identities one-to-one at cosine ≥0.70, then called an occurrence above 1% of that factor's largest area across the selected injections. In the single sample this includes each positive factor. An extra call counted as a real tail if both its spectral and temporal cosines reached 0.70 against a distinct outside-window compound contributing at least one count. Area accuracy is scored on true-positive interior occurrences. Acid area recovery is scored across all injections in which the acid was present. Timings are single serial measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB computational threads). They include rank diagnostics for automatic runs and process startup for MATLAB. [Per-occurrence results and solver-only timings](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
 
 ### Solver controls using GCMSprime initialisation
 
 How much does the choice of starting spectrum and background affect the subsequent fit? For this control, GCMSprime supplied the starting factors. For sample 002 it used an independently measured PSF standard and the observed counts of that injection alone. Its grouped PSF fit (`splogconNMF`) produced **eight candidate spectra**, their elution profiles and an estimated background. All eight spectra were passed to the MCR methods. For the batch, GCMSprime constructed **27 cross-sample candidates** before shared-factor refinement. We supplied **19** to each solver, choosing successively by total area times the squared length of the unit spectrum after projection away from the spectra already chosen. Simulated spectra and true areas were used only for scoring.
 
-Each solver fitted the observed counts after subtracting the GCMSprime background. R ALS used the prepared spectra and profiles and updated profiles first. MCR-ALS 2.0 started from the prepared spectra. The tensor controls used the spectra and profiles to initialise their factors. The times below start with the prepared factors. Constructing them took **219.76 s for sample 002** and **283.99 s for the batch** in the instrumented run, with the PSF standard already calibrated.
+Each solver fitted the observed counts after subtracting the GCMSprime background. R ALS used the initial spectra and profiles and updated profiles first. MCR-ALS 2.0 started from the supplied spectra. We initialised the tensor models with the same spectra and profiles. These controls reuse the fixed starting factors distributed with `NMFbenchmarks`. Timings cover refinement only, excluding preparation of those factors.
 
 | Data passed to GCMSprime | Refinement solver | Rank supplied | Interior TP | Real tails | Unassigned (FP) | Median absolute area error, % [P25, P75] | Range, % | Acid area / truth | Refinement (s) |
 | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Sample 002 | R ALS | 8 | 8/8 | 0 | 0 | 1.91 [0.244, 3.50] | 0.080–8.55 | 104.69% | 0.06 |
-| Sample 002 | MCR-ALS 2.0 | 8 | 8/8 | 0 | 0 | 0.440 [0.166, 1.66] | 0.110–8.80 | 100.52% | 23.72 |
-| 16 samples | R ALS | 19 | 120/120 | 22 | 34 | 1.36 [0.633, 2.72] | 0.016–18.29 | 98.35% | 8.12 |
-| 16 samples | MCR-ALS 2.0 | 19 | 120/120 | 20 | 15 | 1.21 [0.711, 2.68] | 0.020–56.27 | 96.94% | 54.08 |
-| 16 samples | CP | 19 | 115/120 | 5 | 29 | 8.62 [4.40, 17.08] | 0.157–93.76 | 74.40% | 4.50 |
-| 16 samples | Flexible PARAFAC2 | 19 | 111/120 | 5 | 56 | 17.63 [7.98, 28.41] | 0.565–94.35 | 76.07% | 12.59 |
+| Sample 002 | R ALS | 8 | 8/8 | 0 | 0 | 1.91 [0.244, 3.50] | 0.0802–8.55 | 104.69% | 0.06 |
+| Sample 002 | MCR-ALS 2.0 | 8 | 8/8 | 0 | 0 | 0.440 [0.166, 1.66] | 0.110–8.80 | 100.52% | 24.64 |
+| 16 samples | R ALS | 19 | 120/120 | 22 | 34 | 1.36 [0.633, 2.72] | 0.0159–18.29 | 98.35% | 7.72 |
+| 16 samples | MCR-ALS 2.0 | 19 | 120/120 | 20 | 15 | 1.21 [0.711, 2.68] | 0.0198–56.27 | 96.94% | 54.69 |
+| 16 samples | CP | 19 | 115/120 | 5 | 29 | 8.62 [4.40, 17.08] | 0.157–93.76 | 74.40% | 6.19 |
+| 16 samples | Flexible PARAFAC2 | 19 | 120/120 | 6 | 50 | 17.05 [7.25, 27.20] | 0.00323–62.26 | 75.90% | 12.84 |
 
-In sample 002, **GCMSprime followed by MCR-ALS** recovered all eight compounds with **0.44%** median absolute area error and **100.52%** acid area recovery. The corresponding figures for MCR-ALS started from its own pure-variable estimates at the same rank were **7.14%** and **210.77%**. The control measures how well each solver refines an already resolved set of spectra, given the GCMSprime background and component count. The raw-data results above measure performance with each method’s data-only initialisation.
+In sample 002, MCR-ALS 2.0 refined the supplied starting factors to give **0.440%** median absolute area error and **100.52%** acid area recovery. Starting from its own pure-variable estimates at the same rank, the corresponding values were **7.14%** and **210.77%**. Giving the solver a background, component count and starting spectra changes the question to how well it refines the proposed solution.
 
 ### Covering a full chromatogram
 
-A 10,000-scan chromatogram takes **133 windows** of 150 scans at a stride of 75, placing the last window flush with the chromatogram end. At the measured data-only, supplied-rank rates, fitting one injection at rank eight would take **19 s with R ALS or 60 min with MCR-ALS 2.0**. Fitting the entire 16-injection batch jointly at rank 15 would take **2.21 h or 3.14 h**, respectively. These are serial projections from one acid-containing window. They exclude window reconciliation and assume the same rank, overlap and convergence time in every window. The MATLAB projection includes a fresh process per window. Using just its measured pure-variable initialisation and numerical solve gives **18 min** for one injection and **2.44 h** for the joint batch before I/O and stitching.
+Covering 10,000 scans at a stride of 75 takes **133 windows** of 150 scans, with the last one flush with the chromatogram end. Extrapolating the supplied-rank, data-only fits gives **14.6 s for R ALS and 63.9 min for MCR-ALS 2.0** for one injection at rank eight. The corresponding projections for 16 injections fitted jointly at rank 15 are **2.19 h and 3.43 h** per batch. These projections assume the same convergence time in every window, serial processing and no time for stitching. They include a fresh MATLAB process per window. Counting only its pure-variable initialisation and numerical solve gives 21.4 min for one injection and 2.70 h for the joint batch.
 
 We also timed a complete **10,000 × 550** chromatogram (sample 002) directly. With rank **100** and the spectrum of the brightest scan in each of 100 equal scan intervals as a start, **both R ALS and MCR-ALS 2.0 exceeded a 60-second fitting deadline** on this machine. The clock began with the observed matrix and starting spectra already in memory. The MATLAB measurement includes startup. [Deadline results and reproducible test](https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks)
 

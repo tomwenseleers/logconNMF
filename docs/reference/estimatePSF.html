@@ -13,7 +13,7 @@ recognised automatically."><meta property="og:image" content="https://tomwensele
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,7 +148,7 @@ offset is an additive known signal. Grouped offsets are summed.</p></dd>
 
 
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>
-<dd><p>Number of native threads; defaults to the physical core count.</p></dd>
+<dd><p>Total core budget. Defaults to the physical core count.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -158,6 +158,8 @@ to 41 scans. <code>kernel_est</code> supplies a vector or one kernel row per win
 <code>maxiter=8L</code> and <code>tol=1e-3</code> control blind iterations; <code>maxiter=0L</code> returns
 the supplied kernel design directly. <code>fit</code> is a named list of additional
 <code><a href="blindDeco.html">blindDeco()</a></code> fitting options, such as <code>IC</code>.
+With several blind windows, set <code>workers</code> to run independent fits in
+parallel. The default is one worker. The workers share the <code>ncores</code> budget.
 Standard controls include <code>n_peaks=NULL</code>, <code>baseline_df=NULL</code>,
 <code>baseline_tau=0.05</code>, <code>peak_snr=5</code>, <code>peak_height=NULL</code>,
 <code>peak_min_distance=NULL</code>, <code>support_fraction=0.005</code>, <code>psf_mass=0.999</code> and

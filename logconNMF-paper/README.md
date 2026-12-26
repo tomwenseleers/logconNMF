@@ -10,15 +10,23 @@ LaTeX source, reproducible figure-generation script, benchmark CSV inputs, and c
 - `logconNMF.tex` — Complete two-column IEEE TSP manuscript (`\documentclass[journal]{IEEEtran}`).
 - `logconNMF.bib` — IEEE BibTeX references (`IEEEtran.bst`).
 - `IEEEtran.cls`, `IEEEtran.bst` — Official IEEE Transactions LaTeX style files.
-- `generate_figures.R` — Reproducible R script generating vector `cairo_pdf` figures (`fig_gcms_real.pdf`, `fig_calcium.pdf`, `fig_hplc_dad.pdf`, `fig_multisample_bench.pdf`) from live `logconNMF` fits and `data/`.
-- `data/` — Self-contained 16-sample full-chromatogram GIC convergence trace (`gic-trace.csv`, `gic-gap.csv`).
+- `generate_figures.R` — Reproducible R script generating vector `cairo_pdf` figures (`fig_gcms_real.pdf`, `fig_calcium.pdf`, `fig_hplc_dad.pdf`, `fig_multisample_bench.pdf`) from live `logconNMF` fits, `data/` and the window controls in `../NMFbenchmarks/inst/benchmarks/`.
+- `data/` — 16-sample GIC trace and comparison (`gic-trace.csv`, `gic-gap.csv`), experimental fit summaries and application results.
 - `figures/` — Publication-ready vector PDF and high-resolution PNG figures.
 - `build.R` — One-command reproducible build script.
 - `logconNMF.pdf` — Compiled PDF manuscript ($\le 13$ pages, IEEE TSP initial submission limit).
 
-## Building from Source
+## Reproducing the results
 
-```r
+Use the complete repository and run the commands below from `logconNMF-paper/`.
+The 16-sample comparison and the 100-sample run used GCMSprime 0.2.1, logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0 on
+Windows x64 with R 4.5.0. [Benchmark inputs and scripts](../benchmarks/README.md)
+document the fits. The figure script uses saved cohort results and reruns
+the small examples. It does not time the cohorts again.
+
+## Building from source
+
+```sh
 # Regenerate all figures and compile logconNMF.pdf
 Rscript build.R --figures
 

@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -419,15 +419,13 @@ same objective differences.</p>
 <div class="section level3">
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
-<p>The blind fit converged to a solution very close to the simulated
-ground truth. It recovered <strong>all 1,000 compounds and all 8,000
-peak occurrences</strong>, with a median elution-profile cosine of
-<strong>0.999994</strong> and a median absolute relative area error of
-<strong>0.095%</strong>. In a separate convergence experiment, GIC
-decreased monotonically over eight sweeps. Its final value differed by
-only <strong>0.19%</strong> from that of a fit initialised with the true
-elution profiles and run for the same eight sweeps. <a href="benchmarks.html#convergence-behaviour">Full-chromatogram
-benchmark</a></p>
+<p>The blind fit recovered <strong>all 1,000 compounds and all 8,000
+peaks</strong>, with median profile cosine <strong>0.999994</strong> and
+median absolute area error <strong>0.097%</strong>. In a separate run,
+GIC decreased monotonically over eight sweeps. The final value differed
+by <strong>0.29%</strong> from that of a fit started from the true
+profiles and identities and refined for eight sweeps. See the <a href="benchmarks.html#convergence-behaviour">full chromatogram
+benchmark</a>.</p>
 <p>When simulation profiles and shared identities are available,
 <code>truth.profiles</code> starts a second fit from those profiles.
 Both starts estimate spectra, amplitudes, shapes and background from the
@@ -1751,14 +1749,32 @@ decides whether the combined proposal is retained.</p>
 <div class="section level3">
 <h3 id="streaming-and-parallel-computation">Streaming and parallel computation<a class="anchor" aria-label="anchor" href="#streaming-and-parallel-computation"></a>
 </h3>
-<p>Sparse profile supports restrict work to affected scan windows. The
-simultaneous spectral kernel evaluates each observation’s likelihood
-derivatives once and pools them across its active profiles. Channels can
-be processed independently in OpenMP; sample contributions are
-accumulated in a fixed order. The main optimization reads one sample at
-a time, with shared spectra and compact geometry summaries in memory.
-Shared row weights/offsets retain one vector. RT bins avoid an
-all-occurrence pairwise similarity matrix.</p>
+<p>Each pooled PSF window uses the same starting calibration and a local
+subset of scans. The window fits can run independently.
+<code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> uses one worker by default. To fit four
+windows at a time with eight logical cores, set <code>ncores = 8L</code>
+and <code>control = list(workers = 4L)</code>. The code assembles the
+estimates in retention-time order before interpolating the kernel for
+each scan.</p>
+<p>In a joint Poisson or quasi-Poisson fit, each sample keeps its
+original times, ion counts and fitted means. Profile updates access only
+the relevant scan intervals when support is sparse. For denser updates
+the solver reads a block of samples at a time. When it tests a possible
+merger, it holds the proposed spectrum fixed and fits a log-concave
+profile independently in each sample, then updates the shared spectrum.
+The acceptance test uses the original ions.</p>
+<p>During a full spectral sweep, counts, fitted means and background
+each require eight bytes per scan and ion. With <span class="math inline">N</span> scans across all samples and a buffer
+budget of <span class="math inline">B</span> bytes, the solver processes
+up to <span class="math inline">\max(1,\lfloor B/(24N)\rfloor)</span>
+ions at a time. It reads independent sample files in parallel and
+accumulates the contributions to each spectrum in a fixed order. With
+one million scans the default <code>logconNMF.stripe_MiB = 768L</code>
+allows 33 ions per pass. The 100-sample benchmark used
+<code>options(logconNMF.stripe_MiB = 4096L)</code> for 178 ions per
+pass. Across 550 channels this reduces the number of passes from 17 to
+four. The budget covers the three data buffers. Factor matrices, worker
+processes and temporary storage require additional memory.</p>
 </div>
 </div>
 <div class="section level2">
@@ -1905,8 +1921,8 @@ genuinely large Gram matrices or factor fill.</p>
 <p>The likelihood distributions follow the R <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html" class="external-link">Gamma</a>
 and <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html" class="external-link">negative-binomial</a>
 parameterisations. The compound-count criterion, local log-concave
-fusion and their integration with L0glm’s grouped initialisation were
-developed for this package.</p>
+fusion and their integration with grouped PSF regression using
+<code>autoSelect</code> were developed for this package.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

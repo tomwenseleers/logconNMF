@@ -40,13 +40,15 @@
 #'   signal used for estimation. In `method="standard"` these refer to the
 #'   standard; in `"auto"` and `"blind"` they refer to the sample. An identity-link
 #'   offset is an additive known signal. Grouped offsets are summed.
-#' @param ncores Number of native threads; defaults to the physical core count.
+#' @param ncores Total core budget. Defaults to the physical core count.
 #' @param control Named list. `L` fixes an odd kernel length; otherwise standard
 #'   support is inferred from its fitted peak masses and blind support defaults
 #'   to 41 scans. `kernel_est` supplies a vector or one kernel row per window.
 #'   `maxiter=8L` and `tol=1e-3` control blind iterations; `maxiter=0L` returns
 #'   the supplied kernel design directly. `fit` is a named list of additional
 #'   [blindDeco()] fitting options, such as `IC`.
+#'   With several blind windows, set `workers` to run independent fits in
+#'   parallel. The default is one worker. The workers share the `ncores` budget.
 #'   Standard controls include `n_peaks=NULL`, `baseline_df=NULL`,
 #'   `baseline_tau=0.05`, `peak_snr=5`, `peak_height=NULL`,
 #'   `peak_min_distance=NULL`, `support_fraction=0.005`, `psf_mass=0.999` and
@@ -137,7 +139,7 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
   defaults<-list(n_peaks=NULL,baseline_df=NULL,baseline_tau=.05,peak_snr=5,
     peak_min_distance=NULL,peak_height=NULL,support_fraction=.005,
     psf_mass=.999,support_quantile=.95,L=NULL,kernel_est=NULL,
-    maxiter=8L,tol=1e-3,censor=.5,linkage="ward",fit=list())
+    workers=1L,maxiter=8L,tol=1e-3,censor=.5,linkage="ward",fit=list())
   if(!is.list(control)||length(control)&&(is.null(names(control))||anyDuplicated(names(control))||
     any(!nzchar(names(control))))) stop("Use a named control list.",call.=FALSE)
   unknown<-setdiff(names(control),names(defaults))
@@ -225,42 +227,35 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
     if(L%%2L==0L) stop("L must be odd.",call.=FALSE)
     centres<-.5+(seq_len(nwindows)-.5)*n/nwindows
     points<-approx(seq_len(n),time,xout=centres,rule=2)$y
-    kernels<-matrix(0,nwindows,L);windows<-vector("list",nwindows)
-    for(j in seq_len(nwindows)) {
-      half<-max(2L*L,n/nwindows)
-      rows<-seq.int(max(1L,ceiling(centres[j]-half)),min(n,floor(centres[j]+half)))
-      initial<-if(is.matrix(control$kernel_est)) control$kernel_est[j,] else control$kernel_est
-      vector_noise<-max(length(local_spec$dispersion),length(local_spec$theta))>1L
-      parts<-if(vector_noise) lapply(seq_len(ncol(work)),identity) else list(seq_len(ncol(work)))
-      fitted<-lapply(parts,function(channels) {
-      channel_spec<-local_spec
-      if(length(channel_spec$dispersion)>1L)channel_spec$dispersion<-channel_spec$dispersion[channels]
-      if(length(channel_spec$theta)>1L)channel_spec$theta<-channel_spec$theta[channels]
-      args<-utils::modifyList(list(y=work[rows,channels,drop=FALSE],family=.psf_model_family(channel_spec,control$censor),
-        kernel_est=initial,L=L,baseline=if(length(rows)<300L) "intercept" else "bspline",
-        nknots=if(is.null(control$baseline_df)) max(4L,ceiling(length(rows)/1000)+3L) else control$baseline_df,
-        maxiter=control$maxiter,tol=control$tol,nwindows=1L,plot=FALSE,ncores=ncores,
-        weights=if(length(W)==1L) rep(W,length(rows)) else W[rows,channels,drop=FALSE],
-        offset=if(length(O)==1L) O else O[rows,channels,drop=FALSE],
-        dispersion=if(channel_spec$name%in%c("gaussian","quasipoisson")) channel_spec$dispersion else NULL),control$fit)
-      if(identical(args$family$family,"quasipoisson")&&
-        all(abs(args$y-round(args$y))<1e-7)&&length(args$dispersion)==1L&&args$dispersion>0) {
-        args$weights<-args$weights/args$dispersion
-        args$family<-poisson("identity");args$dispersion<-1
-      }
-      if(control$maxiter==0L) {
-        if(is.null(initial))stop("Supply kernel_est when maxiter=0.",call.=FALSE)
-        list(g_hat=deco_kernel(initial,normalize=TRUE),iterations=0L,
-          best_iteration=0L,converged=TRUE,selection_trace=numeric(),deviance_trace=numeric())
-      } else do.call(blindDeco,args)
-      })
-      value<-Reduce(`+`,lapply(fitted,function(z).psf_log_tail(z$g_hat)))/length(fitted)
-      kernels[j,]<-if(control$maxiter==0L)fitted[[1L]]$g_hat else exp(value-max(value))
-      kernels[j,]<-kernels[j,]/sum(kernels[j,])
-      windows[[j]]<-list(iterations=max(vapply(fitted,`[[`,0L,"iterations")),
-        converged=all(vapply(fitted,`[[`,FALSE,"converged")),
-        channels=lapply(fitted,function(z)z[c("best_iteration","selection_trace","deviance_trace")]))
+    # Independent blind fits use the same starting kernels and the original rows.
+    # Return results in window order even when workers finish out of order.
+    workers <- min(ncores, nwindows, sinmf_core_count(control$workers))
+    if (control$maxiter == 0L) workers <- 1L
+    runtime <- NULL
+    if (workers > 1L) {
+      runtime <- sinmf_runtime(ncores, nwindows, workers, cache = FALSE)
+      on.exit(sinmf_close_runtime(runtime), add = TRUE)
     }
+    half <- max(2L*L, n/nwindows)
+    job <- function(j) {
+      rows <- seq.int(max(1L, ceiling(centres[j]-half)), min(n, floor(centres[j]+half)))
+      list(work = work[rows,,drop=FALSE],
+           W = if (length(W)==1L) W else W[rows,,drop=FALSE],
+           O = if (length(O)==1L) O else O[rows,,drop=FALSE],
+           initial = if (is.matrix(control$kernel_est)) control$kernel_est[j,] else control$kernel_est,
+           L = L, spec = local_spec[c("name","dispersion","theta")],
+           control = control[c("maxiter","baseline_df","censor","tol","fit")],
+           ncores = ncores %/% workers)
+    }
+    if (workers == 1L) {
+      fits <- lapply(seq_len(nwindows), function(j) .psf_window_fit(job(j)))
+    } else {
+      tasks <- lapply(seq_len(nwindows), job)
+      idx <- order(vapply(tasks, function(x) nrow(x$work), 0L), decreasing = TRUE)
+      fits <- sinmf_apply(runtime, tasks[idx], .psf_window_fit)[order(idx)]
+    }
+    kernels <- unname(do.call(rbind, lapply(fits, "[[", "kernel")))
+    windows <- lapply(fits, "[[", "summary")
     offsets<-(seq_len(L)-(L+1L)%/%2L)*dt;calibration<-NULL
   }
   .psf_result(time,kernels,offsets,points,ncores,method,calibration,windows,spec,
@@ -407,4 +402,48 @@ estimatePSF <- function(y, family=quasipoisson("identity"), time=NULL,
   list(psf_kernels=kernels,psf_offsets=offsets,
     peak_timepoints=vapply(fitted,`[[`,0,"time"),peak_indices=vapply(windows,`[[`,0L,"peak_index"),
     peak_widths=vapply(fitted,`[[`,0,"width"),baseline_df=df,excluded_timepoints=discarded)
+}
+
+# Send only one window to each worker. No spectral matrix or batch state is captured.
+.psf_window_fit <- function(task) {
+  work <- task$work
+  W <- task$W
+  O <- task$O
+  initial <- task$initial
+  L <- task$L
+  local_spec <- task$spec
+  control <- task$control
+  ncores <- task$ncores
+  vector_noise<-max(length(local_spec$dispersion),length(local_spec$theta))>1L
+  parts<-if(vector_noise) lapply(seq_len(ncol(work)),identity) else list(seq_len(ncol(work)))
+  fitted<-lapply(parts,function(channels) {
+    channel_spec<-local_spec
+    if(length(channel_spec$dispersion)>1L)channel_spec$dispersion<-channel_spec$dispersion[channels]
+    if(length(channel_spec$theta)>1L)channel_spec$theta<-channel_spec$theta[channels]
+    args<-utils::modifyList(list(y=work[,channels,drop=FALSE],family=.psf_model_family(channel_spec,control$censor),
+      kernel_est=initial,L=L,baseline=if(nrow(work)<300L) "intercept" else "bspline",
+      nknots=if(is.null(control$baseline_df)) max(4L,ceiling(nrow(work)/1000)+3L) else control$baseline_df,
+      maxiter=control$maxiter,tol=control$tol,nwindows=1L,plot=FALSE,ncores=ncores,
+      weights=if(length(W)==1L) rep(W,nrow(work)) else W[,channels,drop=FALSE],
+      offset=if(length(O)==1L) O else O[,channels,drop=FALSE],
+      dispersion=if(channel_spec$name%in%c("gaussian","quasipoisson")) channel_spec$dispersion else NULL),control$fit)
+    # A nested fit can use fewer threads, but cannot exceed its worker's share.
+    args$ncores <- if (is.null(args$ncores)) ncores else min(ncores, sinmf_core_count(args$ncores))
+    if(identical(args$family$family,"quasipoisson")&&
+      all(abs(args$y-round(args$y))<1e-7)&&length(args$dispersion)==1L&&args$dispersion>0) {
+      args$weights<-args$weights/args$dispersion
+      args$family<-poisson("identity");args$dispersion<-1
+    }
+    if(control$maxiter==0L) {
+      if(is.null(initial))stop("Supply kernel_est when maxiter=0.",call.=FALSE)
+      list(g_hat=deco_kernel(initial,normalize=TRUE),iterations=0L,
+        best_iteration=0L,converged=TRUE,selection_trace=numeric(),deviance_trace=numeric())
+    } else do.call(blindDeco,args)
+  })
+  value<-Reduce(`+`,lapply(fitted,function(z).psf_log_tail(z$g_hat)))/length(fitted)
+  kernel <- if (control$maxiter == 0L) fitted[[1L]]$g_hat else exp(value-max(value))
+  list(kernel = kernel / sum(kernel),
+       summary = list(iterations=max(vapply(fitted, "[[", 0L, "iterations")),
+                      converged=all(vapply(fitted, "[[", FALSE, "converged")),
+                      channels=lapply(fitted,function(z) z[c("best_iteration","selection_trace","deviance_trace")])))
 }

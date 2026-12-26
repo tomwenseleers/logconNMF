@@ -279,15 +279,13 @@ specification give the same objective differences.
 
 ### Convergence behaviour
 
-The blind fit converged to a solution very close to the simulated ground
-truth. It recovered **all 1,000 compounds and all 8,000 peak
-occurrences**, with a median elution-profile cosine of **0.999994** and
-a median absolute relative area error of **0.095%**. In a separate
-convergence experiment, GIC decreased monotonically over eight sweeps.
-Its final value differed by only **0.19%** from that of a fit
-initialised with the true elution profiles and run for the same eight
-sweeps. [Full-chromatogram
-benchmark](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#convergence-behaviour)
+The blind fit recovered **all 1,000 compounds and all 8,000 peaks**,
+with median profile cosine **0.999994** and median absolute area error
+**0.097%**. In a separate run, GIC decreased monotonically over eight
+sweeps. The final value differed by **0.29%** from that of a fit started
+from the true profiles and identities and refined for eight sweeps. See
+the [full chromatogram
+benchmark](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#convergence-behaviour).
 
 When simulation profiles and shared identities are available,
 `truth.profiles` starts a second fit from those profiles. Both starts
@@ -1484,14 +1482,33 @@ decides whether the combined proposal is retained.
 
 ### Streaming and parallel computation
 
-Sparse profile supports restrict work to affected scan windows. The
-simultaneous spectral kernel evaluates each observation’s likelihood
-derivatives once and pools them across its active profiles. Channels can
-be processed independently in OpenMP; sample contributions are
-accumulated in a fixed order. The main optimization reads one sample at
-a time, with shared spectra and compact geometry summaries in memory.
-Shared row weights/offsets retain one vector. RT bins avoid an
-all-occurrence pairwise similarity matrix.
+Each pooled PSF window uses the same starting calibration and a local
+subset of scans. The window fits can run independently.
+[`estimatePSF()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.md)
+uses one worker by default. To fit four windows at a time with eight
+logical cores, set `ncores = 8L` and `control = list(workers = 4L)`. The
+code assembles the estimates in retention-time order before
+interpolating the kernel for each scan.
+
+In a joint Poisson or quasi-Poisson fit, each sample keeps its original
+times, ion counts and fitted means. Profile updates access only the
+relevant scan intervals when support is sparse. For denser updates the
+solver reads a block of samples at a time. When it tests a possible
+merger, it holds the proposed spectrum fixed and fits a log-concave
+profile independently in each sample, then updates the shared spectrum.
+The acceptance test uses the original ions.
+
+During a full spectral sweep, counts, fitted means and background each
+require eight bytes per scan and ion. With N scans across all samples
+and a buffer budget of B bytes, the solver processes up to
+\max(1,\lfloor B/(24N)\rfloor) ions at a time. It reads independent
+sample files in parallel and accumulates the contributions to each
+spectrum in a fixed order. With one million scans the default
+`logconNMF.stripe_MiB = 768L` allows 33 ions per pass. The 100-sample
+benchmark used `options(logconNMF.stripe_MiB = 4096L)` for 178 ions per
+pass. Across 550 channels this reduces the number of passes from 17 to
+four. The budget covers the three data buffers. Factor matrices, worker
+processes and temporary storage require additional memory.
 
 ## Methodological foundations and implementation
 
@@ -1639,8 +1656,8 @@ The likelihood distributions follow the R
 and
 [negative-binomial](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html)
 parameterisations. The compound-count criterion, local log-concave
-fusion and their integration with L0glm’s grouped initialisation were
-developed for this package.
+fusion and their integration with grouped PSF regression using
+`autoSelect` were developed for this package.
 
 ## References
 

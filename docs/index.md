@@ -16,12 +16,12 @@ benchmarks](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.md)
 ![logconNMF](logo-dark.svg)
 
 [16 samples   ·   88 million measurements **1,000 / 1,000 *Exact rank***
-Estimated / true rank **All 8,000 peaks, zero false positives** 0.1%
-median absolute peak area error 27 s per sample   ·   7.2 GiB peak
+Estimated / true rank **All 8,000 peaks, zero false positives** 0.097%
+median absolute peak area error 22.2 s per sample   ·   6.4 GiB peak
 RAM](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#benchmark-scales)
-[100 samples   ·   550 million measurements **5,003 / 5,000** Estimated
-/ true rank **All 50,000 peaks, only one false positive** 0.06% median
-absolute peak area error 80 s per sample   ·   8.1 GiB peak
+[100 samples   ·   550 million measurements **5,002 / 5,000** Estimated
+/ true rank **49,999 of 50,000 peaks, only 5 false positives** 0.062%
+median absolute peak area error 54.5 s per sample   ·   12.1 GiB peak
 RAM](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#rank5000)
 
 [GC–MS](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.md)
@@ -36,8 +36,10 @@ We ran both simulations through
 [GCMSprime](https://tomwenseleers.github.io/GCMSprime/) on a 64 GB
 laptop. Each sample contained 10,000 scans × 550 channels. In the
 16-sample fit, each factor matched one compound across all eight of its
-occurrences. In the 100-sample fit, three compounds each split across
-two factors, explaining the three extra components. [How we scored
+occurrences. For 4,999 of 5,000 compounds, the 100-sample fit assigned
+all ten occurrences to the same factor. The remaining compound was
+detected in nine of its ten injections. The two extra factors closely
+matched mixtures of neighbouring compounds. [How we scored
 recovery](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#cross-sample-compound-grouping)
 
 ## How can 550 channels resolve 1,000 components?
@@ -112,7 +114,7 @@ profiles. Each curve and footprint is scaled to its own maximum.*
   **[HPLC–DAD](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.md)**,
   a Gaussian fit to diode-array absorbances recovered all six simulated
   analytes and their UV–visible spectra across 91 wavelengths. Median
-  absolute area error was about 1%.
+  absolute area error was 1.72%.
 
 ## Simultaneous NMF and multiset MCR
 
@@ -180,11 +182,10 @@ objective](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#con
 · [Other noise models and
 penalties](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#common-rank-objective)
 
-In a separate 16-sample run the GIC decreased monotonically over eight
-sweeps. The final score differed by **0.19%** from a fit initialised
-with the true profiles and identities and refined for the same number of
-sweeps. This measures agreement between two starts of a nonconvex
-optimisation.
+In a separate 16-sample run, the GIC decreased monotonically over eight
+sweeps. The final score differed by **0.29%** from that of a fit started
+from the true profiles and identities and refined for eight sweeps. This
+measures agreement between two starts of a nonconvex optimisation.
 
 [![GIC during eight alternating sweeps of the blind fit on 16
 chromatograms.](reference/figures/full-benchmark-gic-gap.png)](https://tomwenseleers.github.io/logconNMF/reference/figures/full-benchmark-gic-gap.png)
@@ -254,17 +255,18 @@ across a batch.
 
 In a [150-scan window across 16
 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#mcr-window),
-logconNMF selected 19 factors including neighbouring tails. It recovered
-all 120 peaks with apices inside the window at **0.16% median absolute
-area error**. Given the 15-component interior rank, MCR-ALS 2.0 also
-recovered all 120, with **1.99%** error.
+the calibrated fit selected 18 factors, including neighbouring tails. It
+recovered 120 of 120 interior peaks at **0.182% median absolute area
+error**. Given the 15-component interior rank, MCR-ALS 2.0 recovered 120
+of 120 at **1.99%** error.
 
 Starting values, tensor fits and commercial GC–MS software
 
 With 19 starting components and a background supplied by GCMSprime,
 MCR-ALS 2.0 recovered 120 of 120 interior peaks, CP recovered 115 and
-flexible PARAFAC2 recovered 111. These tests isolate refinement from the
-initial selection of components.
+flexible PARAFAC2 recovered 120. The corresponding median absolute area
+errors were 1.21%, 8.62% and 17.05%. These tests isolate refinement from
+the initial selection of components.
 
 [Initialisation and solver
 comparisons](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#solver-controls-using-gcmsprime-initialisation)
@@ -280,9 +282,36 @@ software tested on the same simulated chromatograms.
 
 ## Installation
 
-Install `logconNMF` together with its companion `autoSelect` and
-`autoCluster` packages from GitHub (Windows source builds require
-[Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
+**Windows x64 with R 4.5 or 4.6**
+
+Run this in a fresh R session to install the compiled package and its
+dependencies without Rtools.
+
+``` r
+
+install.packages(
+  c("autoSelect", "autoCluster", "logconNMF"),
+  repos = c("https://tomwenseleers.github.io/autoSelect",
+            "https://tomwenseleers.github.io/autoCluster",
+            "https://tomwenseleers.github.io/logconNMF",
+            "https://cloud.r-project.org"),
+  type = "win.binary"
+)
+library(logconNMF)
+```
+
+**logconNMF 0.2.1** · [R 4.5
+ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.1.zip)
+· [R 4.6
+ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.1.zip)
+·
+[Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.1.tar.gz)
+
+**Build from source**
+
+Install the development versions from GitHub with a C++17 compiler.
+Windows source builds require
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/).
 
 ``` r
 

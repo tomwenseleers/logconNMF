@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection • logconNMF</title>
+<title>logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,10 +76,7 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="logconnmf">logconNMF<a class="anchor" aria-label="anchor" href="#logconnmf"></a>
-</h1>
-</div>
+
 <div class="l0-hero">
 <div class="l0-hero-copy">
 <p class="l0-eyebrow">
@@ -99,10 +96,10 @@ Separate overlapping peaks or transients in one matrix or across samples. From 5
 </div>
 <p><span id="automatic-rank-recovery-on-full-chromatograms"></span> <span id="id_100-sample-scalability-benchmark"></span> <span id="cross-sample-compound-grouping"></span></p>
 <div class="ln-results">
-<p><a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples   ·   88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.1% median absolute peak area error</span> <span>27 s per sample   ·   7.2 GiB peak RAM</span></a> <a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples   ·   550 million measurements</span> <strong>5,003 / 5,000</strong> <span>Estimated / true rank</span> <b>All 50,000 peaks, only one false positive</b> <span>0.06% median absolute peak area error</span> <span>80 s per sample   ·   8.1 GiB peak RAM</span></a></p>
+<p><a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples   ·   88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.097% median absolute peak area error</span> <span>22.2 s per sample   ·   6.4 GiB peak RAM</span></a> <a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples   ·   550 million measurements</span> <strong>5,002 / 5,000</strong> <span>Estimated / true rank</span> <b>49,999 of 50,000 peaks, only 5 false positives</b> <span>0.062% median absolute peak area error</span> <span>54.5 s per sample   ·   12.1 GiB peak RAM</span></a></p>
 </div>
 <p><a href="articles/log-concave-nmf.html">GC–MS</a> · <a href="articles/calcium-imaging.html">Two-photon calcium imaging</a> · <a href="articles/hplc-dad.html">HPLC–DAD</a> · <a href="articles/simultaneous-nmf.html">Fit a batch</a></p>
-<p>We ran both simulations through <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> on a 64 GB laptop. Each sample contained 10,000 scans × 550 channels. In the 16-sample fit, each factor matched one compound across all eight of its occurrences. In the 100-sample fit, three compounds each split across two factors, explaining the three extra components. <a href="articles/benchmarks.html#cross-sample-compound-grouping">How we scored recovery</a></p>
+<p>We ran both simulations through <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> on a 64 GB laptop. Each sample contained 10,000 scans × 550 channels. In the 16-sample fit, each factor matched one compound across all eight of its occurrences. For 4,999 of 5,000 compounds, the 100-sample fit assigned all ten occurrences to the same factor. The remaining compound was detected in nine of its ten injections. The two extra factors closely matched mixtures of neighbouring compounds. <a href="articles/benchmarks.html#cross-sample-compound-grouping">How we scored recovery</a></p>
 <div class="section level2">
 <h2 id="how-can-550-channels-resolve-1000-components">How can 550 channels resolve 1,000 components?<a class="anchor" aria-label="anchor" href="#how-can-550-channels-resolve-1000-components"></a>
 </h2>
@@ -127,7 +124,7 @@ Peak profiles and area recovery in the 16-sample benchmark
 <ul>
 <li>In <strong><a href="articles/log-concave-nmf.html">GC–MS deconvolution</a></strong>, a quasi-Poisson fit separated six overlapping hydrocarbons in the measured <code>gcmsData1</code> window. The mirror plot compares two of their 670-channel mass spectra.</li>
 <li>In <strong><a href="articles/calcium-imaging.html">two-photon calcium imaging</a></strong>, a Poisson fit recovered all eight simulated transients from five neurons. Every fitted waveform and spatial footprint had a cosine similarity above 0.99 to the truth. Here the rank counts events because one neuron can fire repeatedly.</li>
-<li>In <strong><a href="articles/hplc-dad.html">HPLC–DAD</a></strong>, a Gaussian fit to diode-array absorbances recovered all six simulated analytes and their UV–visible spectra across 91 wavelengths. Median absolute area error was about 1%.</li>
+<li>In <strong><a href="articles/hplc-dad.html">HPLC–DAD</a></strong>, a Gaussian fit to diode-array absorbances recovered all six simulated analytes and their UV–visible spectra across 91 wavelengths. Median absolute area error was 1.72%.</li>
 </ul>
 <p><span id="simultaneous-log-concave-nmf-for-multiple-samples"></span> <span id="nonnegative-matrix-and-tensor-factorisation-to-separate-overlapping-peaks"></span></p>
 </div>
@@ -163,7 +160,7 @@ J = \sum_s D_{\mathrm{Pois}}(Y_s,\mu_s)/\phi_s
 \left[\sum_k(\lVert p_k\rVert_0-1)+\sum_{s,k}d(q_{sk})\right].
 </span></p>
 <p>The first term measures lack of fit, allowing for overdispersion. Each shared loading vector costs one parameter fewer than its number of positive entries. A present profile costs the dimension of its fitted piecewise-linear log profile, including amplitude. An absent profile costs nothing. This favours sparse channel loadings and sparse occurrence across samples. <a href="articles/algorithm.html#conditional-count-objective">Count objective</a> · <a href="articles/algorithm.html#common-rank-objective">Other noise models and penalties</a></p>
-<p>In a separate 16-sample run the GIC decreased monotonically over eight sweeps. The final score differed by <strong>0.19%</strong> from a fit initialised with the true profiles and identities and refined for the same number of sweeps. This measures agreement between two starts of a nonconvex optimisation.</p>
+<p>In a separate 16-sample run, the GIC decreased monotonically over eight sweeps. The final score differed by <strong>0.29%</strong> from that of a fit started from the true profiles and identities and refined for eight sweeps. This measures agreement between two starts of a nonconvex optimisation.</p>
 <p><a href="reference/figures/full-benchmark-gic-gap.png"><img src="reference/figures/full-benchmark-gic-gap.png" alt="GIC during eight alternating sweeps of the blind fit on 16 chromatograms."></a></p>
 <p><a href="articles/benchmarks.html#convergence-behaviour">Convergence results</a> · <a href="https://tomwenseleers.github.io/logconNMF/benchmark-gic-trace.csv">Block-level GIC trace</a></p>
 </details><p><span id="choose-a-workflow"></span></p>
@@ -232,10 +229,10 @@ J = \sum_s D_{\mathrm{Pois}}(Y_s,\mu_s)/\phi_s
 </tbody>
 </table>
 <p>Other NMF methods also select rank. <a href="https://doi.org/10.1109/TPAMI.2012.240" class="external-link">Automatic relevance determination</a> prunes an initially oversized model. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al.</a> selected rank 150 by minimum description length on a simulated 1,000 × 2,000 matrix. Neither formulation uses the one-peak-per-sample constraint to count components across a batch.</p>
-<p>In a <a href="articles/benchmarks.html#mcr-window">150-scan window across 16 samples</a>, logconNMF selected 19 factors including neighbouring tails. It recovered all 120 peaks with apices inside the window at <strong>0.16% median absolute area error</strong>. Given the 15-component interior rank, MCR-ALS 2.0 also recovered all 120, with <strong>1.99%</strong> error.</p>
+<p>In a <a href="articles/benchmarks.html#mcr-window">150-scan window across 16 samples</a>, the calibrated fit selected 18 factors, including neighbouring tails. It recovered 120 of 120 interior peaks at <strong>0.182% median absolute area error</strong>. Given the 15-component interior rank, MCR-ALS 2.0 recovered 120 of 120 at <strong>1.99%</strong> error.</p>
 <details><summary>
 Starting values, tensor fits and commercial GC–MS software
-</summary><p>With 19 starting components and a background supplied by GCMSprime, MCR-ALS 2.0 recovered 120 of 120 interior peaks, CP recovered 115 and flexible PARAFAC2 recovered 111. These tests isolate refinement from the initial selection of components.</p>
+</summary><p>With 19 starting components and a background supplied by GCMSprime, MCR-ALS 2.0 recovered 120 of 120 interior peaks, CP recovered 115 and flexible PARAFAC2 recovered 120. The corresponding median absolute area errors were 1.21%, 8.62% and 17.05%. These tests isolate refinement from the initial selection of components.</p>
 <p><a href="articles/benchmarks.html#solver-controls-using-gcmsprime-initialisation">Initialisation and solver comparisons</a> · <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks" class="external-link">Reproducible R benchmarks</a></p>
 <p>Commercial GC–MS packages also expose settings such as peak widths, detection thresholds and correlation windows that can change the number of calls. The <a href="https://tomwenseleers.github.io/GCMSprime/articles/software-comparison.html#commercial-gcms-deconvolution-software" class="external-link">commercial comparison</a> covers documented capabilities. The eight-program benchmark uses software tested on the same simulated chromatograms.</p>
 </details>
@@ -243,9 +240,23 @@ Starting values, tensor fits and commercial GC–MS software
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p><span id="building-from-source"></span></p>
-<p>Install <code>logconNMF</code> together with its companion <code>autoSelect</code> and <code>autoCluster</code> packages from GitHub (Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>):</p>
+<p><strong>Windows x64 with R 4.5 or 4.6</strong></p>
+<p>Run this in a fresh R session to install the compiled package and its dependencies without Rtools.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"autoSelect"</span>, <span class="st">"autoCluster"</span>, <span class="st">"logconNMF"</span><span class="op">)</span>,</span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://tomwenseleers.github.io/autoSelect"</span>,</span>
+<span>            <span class="st">"https://tomwenseleers.github.io/autoCluster"</span>,</span>
+<span>            <span class="st">"https://tomwenseleers.github.io/logconNMF"</span>,</span>
+<span>            <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
+<p><strong>logconNMF 0.2.1</strong> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.1.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.1.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.1.tar.gz">Source</a></p>
+<p><span id="building-from-source"></span></p>
+<p><strong>Build from source</strong></p>
+<p>Install the development versions from GitHub with a C++17 compiler. Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"tomwenseleers/autoSelect/autoSelect"</span>,</span>

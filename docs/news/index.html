@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,15 @@
       <small>Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.1" id="logconnmf-021">logconNMF 0.2.1<a class="anchor" aria-label="anchor" href="#logconnmf-021"></a></h2>
+<ul><li>Repeated the full chromatogram benchmarks. The 16-sample fit recovered the exact rank of 1,000 and all 8,000 peaks with zero false positives in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run took 22.47 s per sample and recovered the same compounds and peaks.</li>
+<li>The 100-sample fit selected 5,002 components for 5,000 generating compounds, recovered 49,999 of 50,000 peaks with only 5 false positives and took 54.53 s per sample (12.13 GiB peak process-tree working set).</li>
+<li>Independent windows in the blind PSF refinement can now be fitted in parallel. Set <code>control = list(workers = 2L)</code> in <code><a href="../reference/estimatePSF.html">estimatePSF()</a></code> to use two workers. The default is one worker. All workers share the <code>ncores</code> budget.</li>
+<li>Joint fits now read and write independent sample files concurrently within the existing memory and thread limits. On Windows, the solver requests deferred writes and uncompressed temporary files to avoid recompressing every update on an NTFS-compressed drive. It leaves the source files and directory settings unchanged.</li>
+<li>For candidate mergers, independent profile updates share the thread budget. The merge test and its acceptance criterion are unchanged.</li>
+<li>Updated the 16- and 100-sample benchmarks and the Windows binaries for R 4.5 and 4.6.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="logconnmf-020">logconNMF 0.2.0<a class="anchor" aria-label="anchor" href="#logconnmf-020"></a></h2>
 <ul><li>

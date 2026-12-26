@@ -139,20 +139,20 @@ knitr::kable(summary_tbl, align = "rrrrrrr")
 
 | Event | Neuron | True tau_d (s) | True apex (s) | Fitted apex (s) | Waveform cosine | Footprint cosine |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1 | 1 | 1.2 | 2.5 | 2.5 | 0.9989 | 0.9992 |
-| 2 | 2 | 2.6 | 3.9 | 3.9 | 0.9981 | 0.9979 |
-| 3 | 3 | 1.0 | 7.9 | 7.9 | 0.9992 | 0.9991 |
-| 4 | 1 | 1.3 | 9.3 | 9.2 | 0.9989 | 0.9996 |
+| 1 | 1 | 1.2 | 2.5 | 2.5 | 0.9988 | 0.9992 |
+| 2 | 2 | 2.6 | 3.9 | 4.0 | 0.9903 | 0.9975 |
+| 3 | 3 | 1.0 | 7.9 | 7.9 | 0.9991 | 0.9991 |
+| 4 | 1 | 1.3 | 9.3 | 9.2 | 0.9989 | 0.9961 |
 | 5 | 4 | 2.8 | 14.5 | 14.3 | 0.9951 | 0.9976 |
-| 6 | 5 | 1.1 | 15.2 | 15.3 | 0.9991 | 0.9998 |
-| 7 | 2 | 2.5 | 20.9 | 20.6 | 0.9967 | 0.9958 |
-| 8 | 3 | 1.0 | 21.9 | 22.0 | 0.9993 | 0.9991 |
+| 6 | 5 | 1.1 | 15.2 | 15.3 | 0.9990 | 0.9998 |
+| 7 | 2 | 2.5 | 20.9 | 20.6 | 0.9967 | 0.9957 |
+| 8 | 3 | 1.0 | 21.9 | 22.0 | 0.9994 | 0.9991 |
 
-In **0.78 seconds**,
+In **0.83 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 recovers the exact event count (**rank 8 / 8**), minimum temporal
-waveform cosine **0.9951** across both fast and slow decay kinetics, and
-minimum spatial footprint cosine **0.9958**.
+waveform cosine **0.9903** across both fast and slow decay kinetics, and
+minimum spatial footprint cosine **0.9957**.
 
 ## Recovered waveforms and spatial footprints
 

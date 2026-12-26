@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,8 +139,8 @@ a single call to <code><a href="../reference/logconNMF.html">logconNMF()</a></co
 <span>  seconds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elapsed</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   true_rank estimated_rank rank_exact seconds</span></span>
-<span><span class="co">#&gt; 1        10             10       TRUE    7.35</span></span></code></pre></div>
-<p>In <strong>7.35 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
+<span><span class="co">#&gt; 1        10             10       TRUE    5.93</span></span></code></pre></div>
+<p>In <strong>5.93 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
 automatically recovers <strong>10 / 10</strong> shared compounds without
 specifying the rank or supplying reference spectra.</p>
 </div>
@@ -163,15 +163,15 @@ elution profiles on its native scan grid.</p>
 <span><span class="co"># Sample-by-compound integrated peak areas (NA = compound absent)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">areas</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            compound1 compound2 compound3 compound4 compound5 compound6</span></span>
-<span><span class="co">#&gt; sample_001      2173      5673      8182        NA      1356      1347</span></span>
-<span><span class="co">#&gt; sample_002      2058      5511        NA      2903       934      1095</span></span>
-<span><span class="co">#&gt; sample_003        NA      5810     12355      2332      1484       737</span></span>
-<span><span class="co">#&gt; sample_004      1717      1589      8079      5392      2077      3737</span></span>
+<span><span class="co">#&gt; sample_001      2173      5673      8182        NA      1355      1347</span></span>
+<span><span class="co">#&gt; sample_002      2058      5511        NA      2907       930      1095</span></span>
+<span><span class="co">#&gt; sample_003        NA      5807     12354      2341      1478       737</span></span>
+<span><span class="co">#&gt; sample_004      1717      1589      8078      5419      2053      3738</span></span>
 <span><span class="co">#&gt;            compound7 compound8 compound9 compound10</span></span>
-<span><span class="co">#&gt; sample_001        NA      1147      3609       1932</span></span>
-<span><span class="co">#&gt; sample_002      1516        NA      1061       1048</span></span>
+<span><span class="co">#&gt; sample_001        NA      1146      3614       1907</span></span>
+<span><span class="co">#&gt; sample_002      1516        NA      1062       1041</span></span>
 <span><span class="co">#&gt; sample_003      2892      2729        NA         NA</span></span>
-<span><span class="co">#&gt; sample_004      2351       918        NA       2028</span></span>
+<span><span class="co">#&gt; sample_004      2351       919        NA       2029</span></span>
 <span></span>
 <span><span class="co"># Extract sample 1 on its native scan grid</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">sampleNMF</a></span><span class="op">(</span><span class="va">fit</span>, sample <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
@@ -219,17 +219,18 @@ variable peak widths and missing compounds).
 <code>quasipoisson("identity")</code>,
 <code>gaussian("identity")</code>,
 <code>mgcv::nb(link = "identity")</code>, <code><a href="../reference/signal_families.html">nb1()</a></code>,
-<code><a href="../reference/signal_families.html">gammaCensored()</a></code> or <code><a href="../reference/signal_families.html">gammaScale()</a></code>. Each sample
-entry in <code>samples</code> can also carry an optional
-<code>exposure</code>, <code>offset</code>, <code>weights</code> or
-smooth <code>background</code> spline basis.</li>
+<code><a href="../reference/signal_families.html">gammaCensored()</a></code>, <code><a href="../reference/signal_families.html">gammaScale()</a></code> or
+<code>inverse.gaussian("identity")</code>. Each sample entry in
+<code>samples</code> can also carry an optional <code>exposure</code>,
+<code>offset</code>, <code>weights</code> or smooth
+<code>background</code> spline basis.</li>
 <li>
 <strong>Memory and parallelism:</strong> The default conditional
 count solver stores original observations and fitted means in tiled
-disk-backed scratch files, keeping peak RAM bounded even on hundreds of
-full-length chromatograms. Set <code>ncores</code> to control the total
-thread budget and <code>control = list(workers = 4L)</code> to cap
-concurrent sample initialisations.</li>
+disk-backed scratch files, reading only the blocks needed for each
+update. Set <code>ncores</code> to control the total thread budget and
+<code>control = list(workers = 4L)</code> to cap concurrent sample
+initialisations.</li>
 <li>
 <strong>Local rank search:</strong> For large chromatograms with
 dense co-elution, enable the post-refinement local rank search via
@@ -244,16 +245,51 @@ library search and Excel/MSP export, use the companion package <a href="https://
 <div class="section level2">
 <h2 id="scalability-and-software-benchmarks">Scalability and software benchmarks<a class="anchor" aria-label="anchor" href="#scalability-and-software-benchmarks"></a>
 </h2>
-<p>On full-length simulated batches, simultaneous
-<code><a href="../reference/logconNMF.html">logconNMF()</a></code> scales from 16 samples (<strong>88
-million</strong> measurements; exact rank <strong>1,000 /
-1,000</strong>, <strong>8,000 / 8,000</strong> true positives,
-<strong>0</strong> false positives, median area error
-<strong>0.095%</strong>, <strong>26.79 s/sample</strong>, peak RAM
-<strong>7.17 GiB</strong>) up to 100 samples (<strong>550
-million</strong> measurements; rank <strong>5,003 / 5,000</strong>,
-<strong>50,000 / 50,000</strong> true positives, <strong>1</strong>
-false positive, peak RAM <strong>8.10 GiB</strong>).</p>
+<p>We fitted both simulated GC–MS batches through GCMSprime with
+logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0. Each
+chromatogram contained 10,000 scans and 550 channels. The same 64 GB
+laptop processed both batches.</p>
+<table style="width:100%;" class="table">
+<colgroup>
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+<col width="14%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Batch</th>
+<th align="right">Estimated / true rank</th>
+<th align="right">True positives</th>
+<th align="right">False positives</th>
+<th align="right">Median absolute area error</th>
+<th align="right">Seconds/sample</th>
+<th align="right">Peak RAM</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><a href="benchmarks.html#benchmark-scales">16
+samples</a></td>
+<td align="right"><strong>1,000 / 1,000 (exact)</strong></td>
+<td align="right">8,000 / 8,000</td>
+<td align="right">0</td>
+<td align="right">0.097%</td>
+<td align="right">22.19</td>
+<td align="right">6.38 GiB</td>
+</tr>
+<tr class="even">
+<td align="left"><a href="benchmarks.html#rank5000">100 samples</a></td>
+<td align="right">5,002 / 5,000</td>
+<td align="right">49,999 / 50,000</td>
+<td align="right">5</td>
+<td align="right">0.062%</td>
+<td align="right">54.53</td>
+<td align="right">12.13 GiB</td>
+</tr>
+</tbody>
+</table>
 <p><a href="benchmarks.html#r-versions">Compare rank, GIC, area accuracy
 and run time under R 4.5.0 and 4.6.2</a>.</p>
 <p>See the <strong><a href="benchmarks.html">Benchmarks</a></strong>

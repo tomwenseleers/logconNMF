@@ -1,5 +1,30 @@
 # Changelog
 
+## logconNMF 0.2.1
+
+- Repeated the full chromatogram benchmarks. The 16-sample fit recovered
+  the exact rank of 1,000 and all 8,000 peaks with zero false positives
+  in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run
+  took 22.47 s per sample and recovered the same compounds and peaks.
+- The 100-sample fit selected 5,002 components for 5,000 generating
+  compounds, recovered 49,999 of 50,000 peaks with only 5 false
+  positives and took 54.53 s per sample (12.13 GiB peak process-tree
+  working set).
+- Independent windows in the blind PSF refinement can now be fitted in
+  parallel. Set `control = list(workers = 2L)` in
+  [`estimatePSF()`](https://tomwenseleers.github.io/logconNMF/reference/estimatePSF.md)
+  to use two workers. The default is one worker. All workers share the
+  `ncores` budget.
+- Joint fits now read and write independent sample files concurrently
+  within the existing memory and thread limits. On Windows, the solver
+  requests deferred writes and uncompressed temporary files to avoid
+  recompressing every update on an NTFS-compressed drive. It leaves the
+  source files and directory settings unchanged.
+- For candidate mergers, independent profile updates share the thread
+  budget. The merge test and its acceptance criterion are unchanged.
+- Updated the 16- and 100-sample benchmarks and the Windows binaries for
+  R 4.5 and 4.6.
+
 ## logconNMF 0.2.0
 
 - **Harmonised `auto`-suite integration and removal of `L0glm`

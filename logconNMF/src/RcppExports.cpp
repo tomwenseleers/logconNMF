@@ -196,15 +196,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// disk_load_stripe
-void disk_load_stripe(SEXP ptr, int first, NumericMatrix buffer);
-RcppExport SEXP _logconNMF_disk_load_stripe(SEXP ptrSEXP, SEXP firstSEXP, SEXP bufferSEXP) {
+// disk_sweep_io
+void disk_sweep_io(List samples, List buffers, int first, int width, bool profile, bool store, int threads);
+RcppExport SEXP _logconNMF_disk_sweep_io(SEXP samplesSEXP, SEXP buffersSEXP, SEXP firstSEXP, SEXP widthSEXP, SEXP profileSEXP, SEXP storeSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
+    Rcpp::traits::input_parameter< List >::type samples(samplesSEXP);
+    Rcpp::traits::input_parameter< List >::type buffers(buffersSEXP);
     Rcpp::traits::input_parameter< int >::type first(firstSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type buffer(bufferSEXP);
-    disk_load_stripe(ptr, first, buffer);
+    Rcpp::traits::input_parameter< int >::type width(widthSEXP);
+    Rcpp::traits::input_parameter< bool >::type profile(profileSEXP);
+    Rcpp::traits::input_parameter< bool >::type store(storeSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    disk_sweep_io(samples, buffers, first, width, profile, store, threads);
     return R_NilValue;
 END_RCPP
 }
@@ -427,6 +431,21 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
     Rcpp::traits::input_parameter< double >::type fraction(fractionSEXP);
     rcpp_result_gen = Rcpp::wrap(span_ranges(ptr, fraction));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cc_fusion_profiles
+List cc_fusion_profiles(List blocks, List starts, NumericVector spectrum, double price, int threads);
+RcppExport SEXP _logconNMF_cc_fusion_profiles(SEXP blocksSEXP, SEXP startsSEXP, SEXP spectrumSEXP, SEXP priceSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type blocks(blocksSEXP);
+    Rcpp::traits::input_parameter< List >::type starts(startsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type spectrum(spectrumSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cc_fusion_profiles(blocks, starts, spectrum, price, threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1220,7 +1239,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_disk_slice", (DL_FUNC) &_logconNMF_disk_slice, 3},
     {"_logconNMF_disk_write", (DL_FUNC) &_logconNMF_disk_write, 4},
     {"_logconNMF_disk_stripe", (DL_FUNC) &_logconNMF_disk_stripe, 3},
-    {"_logconNMF_disk_load_stripe", (DL_FUNC) &_logconNMF_disk_load_stripe, 3},
+    {"_logconNMF_disk_sweep_io", (DL_FUNC) &_logconNMF_disk_sweep_io, 7},
     {"_logconNMF_disk_store_stripe", (DL_FUNC) &_logconNMF_disk_store_stripe, 3},
     {"_logconNMF_disk_selected_stripe", (DL_FUNC) &_logconNMF_disk_selected_stripe, 4},
     {"_logconNMF_disk_store_selected", (DL_FUNC) &_logconNMF_disk_store_selected, 4},
@@ -1239,6 +1258,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_span_stats", (DL_FUNC) &_logconNMF_span_stats, 4},
     {"_logconNMF_span_rescale", (DL_FUNC) &_logconNMF_span_rescale, 3},
     {"_logconNMF_span_ranges", (DL_FUNC) &_logconNMF_span_ranges, 2},
+    {"_logconNMF_cc_fusion_profiles", (DL_FUNC) &_logconNMF_cc_fusion_profiles, 5},
     {"_logconNMF_profile_tile_plan", (DL_FUNC) &_logconNMF_profile_tile_plan, 4},
     {"_logconNMF_span_profile_sweep", (DL_FUNC) &_logconNMF_span_profile_sweep, 7},
     {"_logconNMF_tile_profile_sweep", (DL_FUNC) &_logconNMF_tile_profile_sweep, 7},
