@@ -13,7 +13,7 @@ and shark-fin peaks while retaining all original outcome channels."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -345,10 +345,11 @@ count; spectral entries and profile complexity have no separate penalty.
 This is a compound-count model-selection convention. The IC methods use
 \(mK\) plus the number of estimated shared noise parameters as their
 complexity count; it is distinct from counting every free profile ordinate.</p>
-<p><strong>Initialization and local updates.</strong> A variance-matched grouped Poisson
-working fit supplies candidate components, using native banded adaptive-ridge
-IRLS (or <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when requested) with criterion-checked support
-refitting and compulsory background columns. The subsequent updates use
+<p><strong>Initialization and local updates.</strong> For an individual matrix the variance-
+matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
+(or <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when requested). The background columns are
+compulsory. For simultaneous count fits, see <code><a href="logconNMF.html">logconNMF()</a></code> for the
+grouped selection and background checks. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
 coefficient or profile ordinate, the conditional mean is
 \(\mu_i=r_i+x_i b\), with the other components fixed in \(r_i\).
@@ -536,12 +537,12 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span>  precluster <span class="op">=</span> <span class="fl">4L</span>, correlation <span class="op">=</span> <span class="st">"none"</span>, ncores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Sparse log-concave NMF (poisson)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.22 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.16 s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dispersion = 1; theta = 1; lag-one correlation = 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> GIC = 15440.6559</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> compounds       GIC   seconds </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15440.66      0.22 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15440.66      0.16 </span>
 <span class="r-in"><span><span class="co"># Broad profiles with nearly identical shapes can share complementary ion sets.</span></span></span>
 <span class="r-in"><span><span class="co"># A conservative fusion pass runs on all original channels after preclustering.</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">contained_fusion</span></span></span>
@@ -641,4 +642,3 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 
 
   </body></html>
-

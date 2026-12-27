@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,7 +128,8 @@ a single call to <code><a href="../reference/logconNMF.html">logconNMF()</a></co
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">t0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/proc.time.html" class="external-link">proc.time</a></span><span class="op">(</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">samples</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, ncores <span class="op">=</span> <span class="fl">4L</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">logconNMF</a></span><span class="op">(</span><span class="va">samples</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">quasipoisson</a></span><span class="op">(</span><span class="st">"identity"</span><span class="op">)</span>, ncores <span class="op">=</span> <span class="fl">4L</span>,</span>
+<span>                control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>penalty_search <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">elapsed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/proc.time.html" class="external-link">proc.time</a></span><span class="op">(</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">t0</span></span>
 <span></span>
 <span><span class="va">true_rank</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">present</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -139,10 +140,32 @@ a single call to <code><a href="../reference/logconNMF.html">logconNMF()</a></co
 <span>  seconds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">elapsed</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt;   true_rank estimated_rank rank_exact seconds</span></span>
-<span><span class="co">#&gt; 1        10             10       TRUE    5.93</span></span></code></pre></div>
-<p>In <strong>5.93 seconds</strong>, <code><a href="../reference/logconNMF.html">logconNMF()</a></code>
-automatically recovers <strong>10 / 10</strong> shared compounds without
-specifying the rank or supplying reference spectra.</p>
+<span><span class="co">#&gt; 1        10             10       TRUE    7.66</span></span></code></pre></div>
+<p>The fit selected <strong>10 components</strong> for a true rank of
+<strong>10</strong>. The generating rank and spectra are used only for
+scoring. For each sample, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> first
+selects candidate peaks jointly across channel groups.
+<code>fit$initial_selection</code> gives the number of candidates and
+shows whether a background estimated from quiet scans was needed. The
+joint fit then uses all channels. The optional search checks the limits
+of each profile and tests whether neighbouring peaks should share a
+spectrum.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">initial_selection</span></span>
+<span><span class="co">#&gt;       sample candidates staged_background</span></span>
+<span><span class="co">#&gt; 1 sample_001         23             FALSE</span></span>
+<span><span class="co">#&gt; 2 sample_002         16             FALSE</span></span>
+<span><span class="co">#&gt; 3 sample_003         22             FALSE</span></span>
+<span><span class="co">#&gt; 4 sample_004         28             FALSE</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">refinement</span><span class="op">$</span><span class="va">batch_moves</span></span>
+<span><span class="co">#&gt; singleton reassignment     conditional fusion      overlapping tails </span></span>
+<span><span class="co">#&gt;                      0                      0                      0 </span></span>
+<span><span class="co">#&gt;        shared spectrum          area transfer      spectral transfer </span></span>
+<span><span class="co">#&gt;                      0                      0                      0 </span></span>
+<span><span class="co">#&gt;      profile intervals        interval fusion         aligned fusion </span></span>
+<span><span class="co">#&gt;                     17                      0                      0 </span></span>
+<span><span class="co">#&gt;     occurrence support      paired assignment </span></span>
+<span><span class="co">#&gt;                      0                      0</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="inspect-shared-spectra-areas-and-per-sample-profiles">Inspect shared spectra, areas and per-sample profiles<a class="anchor" aria-label="anchor" href="#inspect-shared-spectra-areas-and-per-sample-profiles"></a>
@@ -154,7 +177,7 @@ absent), compound metadata (<code>fit$compounds</code>), and the
 monotone retention alignment (<code>fit$alignment</code>). Use
 <code>sampleNMF(fit, sample)</code> to extract any individual sample’s
 elution profiles on its native scan grid.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Consensus spectra (rows = compounds, cols = ions)</span></span>
 <span><span class="va">S_shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">S_shared</span><span class="op">)</span></span>
@@ -163,15 +186,15 @@ elution profiles on its native scan grid.</p>
 <span><span class="co"># Sample-by-compound integrated peak areas (NA = compound absent)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">areas</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            compound1 compound2 compound3 compound4 compound5 compound6</span></span>
-<span><span class="co">#&gt; sample_001      2173      5673      8182        NA      1355      1347</span></span>
-<span><span class="co">#&gt; sample_002      2058      5511        NA      2907       930      1095</span></span>
-<span><span class="co">#&gt; sample_003        NA      5807     12354      2341      1478       737</span></span>
-<span><span class="co">#&gt; sample_004      1717      1589      8078      5419      2053      3738</span></span>
+<span><span class="co">#&gt; sample_001      2176      5662      8192        NA      1355      1345</span></span>
+<span><span class="co">#&gt; sample_002      2057      5512        NA      2909       930      1094</span></span>
+<span><span class="co">#&gt; sample_003        NA      5807     12353      2341      1478       738</span></span>
+<span><span class="co">#&gt; sample_004      1717      1590      8073      5424      2053      3739</span></span>
 <span><span class="co">#&gt;            compound7 compound8 compound9 compound10</span></span>
-<span><span class="co">#&gt; sample_001        NA      1146      3614       1907</span></span>
-<span><span class="co">#&gt; sample_002      1516        NA      1062       1041</span></span>
+<span><span class="co">#&gt; sample_001        NA      1144      3609       1932</span></span>
+<span><span class="co">#&gt; sample_002      1515        NA      1059       1047</span></span>
 <span><span class="co">#&gt; sample_003      2892      2729        NA         NA</span></span>
-<span><span class="co">#&gt; sample_004      2351       919        NA       2029</span></span>
+<span><span class="co">#&gt; sample_004      2350       918        NA       2028</span></span>
 <span></span>
 <span><span class="co"># Extract sample 1 on its native scan grid</span></span>
 <span><span class="va">s1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/logconNMF.html">sampleNMF</a></span><span class="op">(</span><span class="va">fit</span>, sample <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
@@ -181,7 +204,7 @@ elution profiles on its native scan grid.</p>
 <div class="section level2">
 <h2 id="visualise-aligned-profiles-and-area-recovery">Visualise aligned profiles and area recovery<a class="anchor" aria-label="anchor" href="#visualise-aligned-profiles-and-area-recovery"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#087e83"</span>, <span class="st">"#2d6cdf"</span>, <span class="st">"#d04a78"</span>, <span class="st">"#e07a1f"</span>, <span class="st">"#6a4c93"</span>,</span>
 <span>          <span class="st">"#2a9d8f"</span>, <span class="st">"#c0392b"</span>, <span class="st">"#3d5a80"</span>, <span class="st">"#8d99ae"</span>, <span class="st">"#bc6c25"</span><span class="op">)</span></span>
 <span></span>
@@ -234,8 +257,8 @@ initialisations.</li>
 <li>
 <strong>Local rank search:</strong> For large chromatograms with
 dense co-elution, enable the post-refinement local rank search via
-<code>control = list(penalty_search = TRUE)</code> (used by default in
-<code>GCMSprime</code> batch benchmarks).</li>
+<code>control = list(penalty_search = TRUE)</code> (enabled in both
+batch benchmarks).</li>
 <li>
 <strong>End-to-end GC–MS workflows:</strong> For direct ANDI-MS
 <code>.cdf</code> input, alkane retention-index calibration, NIST/MoNA
@@ -246,7 +269,7 @@ library search and Excel/MSP export, use the companion package <a href="https://
 <h2 id="scalability-and-software-benchmarks">Scalability and software benchmarks<a class="anchor" aria-label="anchor" href="#scalability-and-software-benchmarks"></a>
 </h2>
 <p>We fitted both simulated GC–MS batches through GCMSprime with
-logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0. Each
+logconNMF 0.2.2, autoSelect 0.1.2 and autoCluster 0.1.0. Each
 chromatogram contained 10,000 scans and 550 channels. The same 64 GB
 laptop processed both batches.</p>
 <table style="width:100%;" class="table">
@@ -275,18 +298,18 @@ samples</a></td>
 <td align="right"><strong>1,000 / 1,000 (exact)</strong></td>
 <td align="right">8,000 / 8,000</td>
 <td align="right">0</td>
-<td align="right">0.097%</td>
-<td align="right">22.19</td>
-<td align="right">6.38 GiB</td>
+<td align="right">0.088%</td>
+<td align="right">26.40</td>
+<td align="right">6.56 GiB</td>
 </tr>
 <tr class="even">
 <td align="left"><a href="benchmarks.html#rank5000">100 samples</a></td>
-<td align="right">5,002 / 5,000</td>
-<td align="right">49,999 / 50,000</td>
-<td align="right">5</td>
+<td align="right"><strong>5,000 / 5,000 (exact)</strong></td>
+<td align="right">50,000 / 50,000</td>
+<td align="right">0</td>
 <td align="right">0.062%</td>
-<td align="right">54.53</td>
-<td align="right">12.13 GiB</td>
+<td align="right">67.65</td>
+<td align="right">12.02 GiB</td>
 </tr>
 </tbody>
 </table>

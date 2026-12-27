@@ -1,6 +1,6 @@
 conditional_native <- function(parts, group, price, trace, cycles, exchanges, ncores, reference=NULL,
                                refinement=nmf_refinement_control(list()), alternate=NULL, checkpoint=FALSE,
-                               minimum_sweeps=0L) {
+                               minimum_sweeps=0L, registration=NULL) {
   if (!length(parts) || !length(group) || anyNA(group) || any(group < 1) ||
       any(group != as.integer(group)) || !is.finite(price) || price < 0)
     stop("Invalid channel groups, penalty or empty count-factorization input.")
@@ -83,6 +83,14 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
     restart <- cc_restart_search(z, alternate, selective)
     objective <- cc_dimension(z$data, z$p, cc_D(z$data), price)
   }
+  alignment <- NULL
+  if (refinement$penalty_search && length(z$data) > 1L && nrow(z$p) > 1L && price > 0) {
+    local <- cc_batch_search(z, objective, registration, refinement$selective)
+    alignment <- local$alignment
+    objective <- local$objective
+    report$batch_moves <- local$moves
+    if (is.null(restart)) report$after <- objective$objective else restart$after <- objective$objective
+  }
   if (minimum_sweeps > 0L && nrow(z$p)) {
     completed <- sum(vapply(z$history, function(row) row$block == "spectra and background", logical(1)))
     remaining <- minimum_sweeps - completed
@@ -97,6 +105,7 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
     h <- select_h(x$h,idx)
     list(H = as_sparse(h), alpha = x$alpha, shape_df = cc_faces(x$t, h, TRUE))
   })
-  list(P = z$p[idx, , drop = FALSE], factors = factors, objective = objective, refinement = report, restart = restart, trace = if (z$trace) do.call(rbind,
+  list(P = z$p[idx, , drop = FALSE], factors = factors, objective = objective, alignment = alignment,
+    refinement = report, restart = restart, trace = if (z$trace) do.call(rbind,
     z$history) else NULL)
 }

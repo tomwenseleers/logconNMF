@@ -19,7 +19,7 @@ LaTeX source, reproducible figure-generation script, benchmark CSV inputs, and c
 ## Reproducing the results
 
 Use the complete repository and run the commands below from `logconNMF-paper/`.
-The 16-sample comparison and the 100-sample run used GCMSprime 0.2.1, logconNMF 0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0 on
+The 16-sample comparison and the 100-sample run used GCMSprime 0.2.1, logconNMF 0.2.2, autoSelect 0.1.2 and autoCluster 0.1.0 on
 Windows x64 with R 4.5.0. [Benchmark inputs and scripts](../benchmarks/README.md)
 document the fits. The figure script uses saved cohort results and reruns
 the small examples. It does not time the cohorts again.

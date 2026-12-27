@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,11 +160,11 @@ recovered all 1,000 compounds at the exact shared rank and called all
 8,000 peaks with zero false positives</strong>, including all 80 acid
 peaks. Each fitted identity matched the same compound in all eight
 injections in which it occurred. On a 64 GB Windows laptop with eight
-physical cores and 16 logical processors, the fit took <strong>22.19
+physical cores and 16 logical processors, the fit took <strong>26.40
 seconds per sample</strong> for the 88 million ion measurements and
-peaked at <strong>6.38 GiB</strong> of sampled process-tree working
-memory. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-stages.csv" class="external-link">Stage
-times</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/run-order.csv" class="external-link">Timing
+peaked at <strong>6.56 GiB</strong> of sampled process-tree working
+memory. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch16-gcmsprime-stages.csv" class="external-link">Stage
+times</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch-summary.csv" class="external-link">Timing
 and peak memory</a></p>
 <p>GCMSprime and GNPS/MSHub estimate rank by counting fitted spectral
 factors. GNPS/MSHub estimated 1,414, or 41.4% above the true rank. For
@@ -197,14 +197,14 @@ denotes an unreported estimate.</p>
 <tbody>
 <tr class="odd">
 <td>GCMSprime (<code>logconNMF</code>)</td>
-<td align="right">22.19</td>
+<td align="right">26.40</td>
 <td align="right"><strong>1,000 (exact)</strong></td>
 <td align="right">1,000</td>
 <td align="right">8,000 (100%)</td>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">80 / 80</td>
-<td align="right">0.097 [0.042, 0.198]</td>
+<td align="right">0.088 [0.040, 0.176]</td>
 </tr>
 <tr class="even">
 <td>MS-DIAL</td>
@@ -412,24 +412,27 @@ pseudospectra without cross-sample IDs. In multisample mode it formed
 4,167 pseudospectra, of which 1,904 had four or more detected ions in at
 least one sample and 714 matched a true compound. The plots use the
 per-sample CAMERA result, which had the higher occurrence F1 (0.899
-versus 0.389). <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-recovery.csv" class="external-link">Group
-summary</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/group-membership.csv" class="external-link">Individual
-groups and verified compounds</a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision across eight GC–MS programs"></a></p>
+versus 0.389). <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch16-group-recovery.csv" class="external-link">Group
+summary</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch16-by-sample.csv" class="external-link">Per-sample
+results</a></p>
+<p><a href="../reference/figures/simulated-16-performance.png"><img src="../reference/figures/simulated-16-performance.png" alt="Time per sample, sensitivity and precision across eight GC–MS programs"></a></p>
 <details><summary>
 Compare peak areas, spectra and elution profiles for all eight programs
-</summary><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-area-predictions.png" alt="Estimated versus true peak areas"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-violin.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-violin.png" alt="Reciprocal spectral similarity"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-support.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-spectral-support.png" alt="Ion-support F1"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-regular-profiles.png" alt="EMG elution profiles"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" class="external-link"><img src="https://tomwenseleers.github.io/GCMSprime/reference/figures/simulated-16-acid-profiles.png" alt="Shark-fin acid elution profiles"></a></p>
+</summary><p><a href="../reference/figures/simulated-16-area-predictions.png"><img src="../reference/figures/simulated-16-area-predictions.png" alt="Estimated versus true peak areas"></a></p>
+<p><a href="../reference/figures/simulated-16-spectral-violin.png"><img src="../reference/figures/simulated-16-spectral-violin.png" alt="Reciprocal spectral similarity"></a></p>
+<p><a href="../reference/figures/simulated-16-spectral-support.png"><img src="../reference/figures/simulated-16-spectral-support.png" alt="Ion-support F1"></a></p>
+<p><a href="../reference/figures/simulated-16-regular-profiles.png"><img src="../reference/figures/simulated-16-regular-profiles.png" alt="EMG elution profiles"></a></p>
+<p><a href="../reference/figures/simulated-16-acid-profiles.png"><img src="../reference/figures/simulated-16-acid-profiles.png" alt="Shark-fin acid elution profiles"></a></p>
 <p>For alsace the solid curves show the unimodal concentration profile
 for the retained peak in each injection, scaled to total-ion counts. Its
 reported peak area uses the fitted height and full width at half
 maximum.</p>
-</details><p>All eight programs received the same CDFs. The time for each is one
-full run divided by 16, including required input conversion and native
-analysis. For GCMSprime this included PSF calibration and results
+</details><p>All eight programs received the same CDFs. We ran GCMSprime 0.2.1
+with logconNMF 0.2.2, autoSelect 0.1.2 and autoCluster 0.1.0. The
+comparison uses the saved scores and timings of the seven other
+programs, including both xcms + CAMERA workflows. The time for each is
+one full run divided by 16, including required input conversion and
+native analysis. For GCMSprime this included PSF calibration and results
 export. Simulation and accuracy scoring ran separately.</p>
 <p><span id="local-rank-search"></span></p>
 <p>We calibrated the PSF against a separately generated 20-peak
@@ -439,7 +442,11 @@ grouped the ions into 32 channels and used eight workers for the initial
 sample regressions. The benchmark enabled local rank search with
 <code>batch = list(workers = 8L, coupling = list(penalty_search = TRUE))</code>.
 The blind fit used the observed data throughout. Its final original-ion
-GIC was <strong>32,571,281.22</strong>.</p>
+GIC was <strong>32,500,294.15</strong>. The initial regressions selected
+26,992 candidates across the 16 samples. The subsequent local search
+refined the limits of 1,961 profiles. The background check found no need
+to repeat the regression in either batch. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch-search.csv" class="external-link">Accepted
+changes</a></p>
 <p>Here the shared rank counts distinct compounds across injections. At
 a detection height of 1% of each peak’s own apex, the median number of
 co-eluting peaks per scan was one, the 95th percentile was three and the
@@ -449,8 +456,8 @@ stacked scan-by-ion matrix is at most 550, its number of ion
 columns.</p>
 <p>Across all 8,000 matched peaks the median elution-profile cosine was
 <strong>0.999994</strong>, the median absolute peak area error was
-<strong>0.097% [0.042%, 0.198%]</strong>, and the ordinary adjusted R²
-for log₁₀ peak area was <strong>0.999987</strong>.</p>
+<strong>0.088% [0.040%, 0.176%]</strong>, and the ordinary adjusted R²
+for log₁₀ peak area was <strong>0.999989</strong>.</p>
 <p>To compare whole elution profiles, we chose the EMG compound and the
 acid with the largest total simulated area in their respective classes
 before examining any fit. Solid curves show fitted profiles and dashed
@@ -460,8 +467,9 @@ samples and had zero true intensity in the other eight. The mean profile
 cosine includes all eight positive occurrences, with a missed peak
 scoring zero.</p>
 <p><a href="../reference/figures/simultaneous-benchmark-elution-profiles.png"><img src="../reference/figures/simultaneous-benchmark-elution-profiles.png" alt="EMG and shark-fin acid profiles in all 16 samples"></a></p>
-<p><a href="https://tomwenseleers.github.io/GCMSprime/articles/benchmarks.html" class="external-link">Full
-eight-program comparison and reproduction code</a>.</p>
+<p><a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch16-benchmark.csv" class="external-link">Results
+for the eight programs</a> · <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/GCMSbenchmark/inst/benchmarks" class="external-link">Benchmark
+scripts</a></p>
 </div>
 <div class="section level3">
 <h3 id="r-versions">Reproducibility across R versions<a class="anchor" aria-label="anchor" href="#r-versions"></a>
@@ -501,62 +509,62 @@ factor.</p>
 </tr>
 <tr class="even">
 <td align="left">Original-ion GIC</td>
-<td align="right">32,571,281.223</td>
-<td align="right">32,538,392.187</td>
+<td align="right">32,500,294.153</td>
+<td align="right">32,479,513.122</td>
 </tr>
 <tr class="odd">
 <td align="left">Absolute peak area error (%)</td>
-<td align="right">0.09729 [0.04233, 0.19803]</td>
-<td align="right">0.09497 [0.04179, 0.19788]</td>
+<td align="right">0.08793 [0.03969, 0.17597]</td>
+<td align="right">0.08885 [0.03948, 0.17696]</td>
 </tr>
 <tr class="even">
 <td align="left">Median absolute acid area error (%)</td>
-<td align="right">0.12969</td>
-<td align="right">0.13505</td>
+<td align="right">0.13612</td>
+<td align="right">0.16220</td>
 </tr>
 <tr class="odd">
 <td align="left">Adjusted R² for log₁₀ areas</td>
-<td align="right">0.99998676</td>
-<td align="right">0.99998195</td>
+<td align="right">0.99998887</td>
+<td align="right">0.99998727</td>
 </tr>
 <tr class="even">
 <td align="left">Standard calibration and other overhead (s/sample)</td>
-<td align="right">0.32</td>
-<td align="right">0.31</td>
+<td align="right">0.36</td>
+<td align="right">0.36</td>
 </tr>
 <tr class="odd">
 <td align="left">CDF import, pooled PSF and ion grouping (s/sample)</td>
-<td align="right">8.54</td>
-<td align="right">8.49</td>
+<td align="right">8.42</td>
+<td align="right">8.45</td>
 </tr>
 <tr class="even">
 <td align="left">Grouped regressions, joint fit and rank search
 (s/sample)</td>
-<td align="right">11.54</td>
-<td align="right">11.81</td>
+<td align="right">15.81</td>
+<td align="right">15.83</td>
 </tr>
 <tr class="odd">
 <td align="left">Result construction and export (s/sample)</td>
-<td align="right">1.80</td>
-<td align="right">1.85</td>
+<td align="right">1.81</td>
+<td align="right">1.87</td>
 </tr>
 <tr class="even">
 <td align="left">Wall time (seconds per sample)</td>
-<td align="right"><strong>22.19</strong></td>
-<td align="right"><strong>22.47</strong></td>
+<td align="right"><strong>26.40</strong></td>
+<td align="right"><strong>26.52</strong></td>
 </tr>
 <tr class="odd">
 <td align="left">Peak working set (GiB)</td>
-<td align="right">6.38</td>
-<td align="right">6.55</td>
+<td align="right">6.56</td>
+<td align="right">6.67</td>
 </tr>
 </tbody>
 </table>
 <p>All 8,000 assignments agreed. The median absolute difference in peak
-area between builds was <strong>0.020%</strong> of the R 4.5.0 estimate.
-For 37 peaks the difference exceeded 1%. The largest difference was
-<strong>11.14%</strong> for compound 85 in sample 002. The GICs differed
-by 0.101%. The table reports absolute area errors against simulation
+area between builds was <strong>0.021%</strong> of the R 4.5.0 estimate.
+For 27 peaks the difference exceeded 1%. The largest difference was
+<strong>5.52%</strong> for compound 94 in sample 001. The GICs differed
+by 0.064%. The table reports absolute area errors against simulation
 truth as the median [25th, 75th percentiles] and adjusted R² from a
 least-squares regression of log₁₀ estimated area on log₁₀ true area.</p>
 <p>The software comparison uses the R 4.5.0 run. Both fits used ten
@@ -566,7 +574,7 @@ an independent standard, reading the CDFs, fitting, rank selection and
 native export. We scored the saved results separately. Peak memory is
 the largest sampled sum of working sets across R processes. These are
 single runs of two installations, using Matrix 1.7-8 and 1.7-6,
-respectively. Their timings describe the complete installations. <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gcmsprime-r-versions.csv" class="external-link">Paired
+respectively. Their timings describe the complete installations. <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch16-gcmsprime-r-versions.csv" class="external-link">Paired
 results and times by stage</a>.</p>
 <p><span id="optimality-gap-to-ground-truth-initialised-solution"></span></p>
 </div>
@@ -574,39 +582,32 @@ results and times by stage</a>.</p>
 <h3 id="convergence-behaviour">Convergence behaviour<a class="anchor" aria-label="anchor" href="#convergence-behaviour"></a>
 </h3>
 <p>In a separate run on the 16 chromatograms, the original-ion GIC
-decreased monotonically from 47,008,997 to 32,571,281 over eight sweeps.
-The blind fit finished within <strong>0.29%</strong> of the GIC obtained
-after the same eight sweeps from the true elution profiles and
-identities. Both runs estimated spectra, peak shapes, areas and
-background from the observed counts.</p>
-<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over eight sweeps of the blind fit on 16 full chromatograms"></a></p>
-<p>The curve joins 29 recorded values. Each sweep can update several
+decreased monotonically from 45,341,945 to 32,500,294 over 11 sweeps.
+The blind fit finished within <strong>0.50%</strong> of the GIC obtained
+after the same 11 sweeps from the true elution profiles and identities.
+Both runs estimated spectra, peak shapes, areas and background from the
+observed counts.</p>
+<p><a href="../reference/figures/full-benchmark-gic-gap.png"><img src="../reference/figures/full-benchmark-gic-gap.png" alt="Original-ion GIC over 11 sweeps of the blind fit on 16 full chromatograms"></a></p>
+<p>The curve joins 41 recorded values. Each sweep can update several
 blocks of the model. We divide the absolute difference in final GIC by
 the magnitude of the GIC from the truth-initialised fit. This empirical
 gap measures agreement between two starts.</p>
-<p><a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-trace.csv" class="external-link">Block-level
-GIC trace</a> · <a href="https://github.com/tomwenseleers/GCMSprime/blob/master/GCMSbenchmark/inst/benchmarks/results/gic-gap.csv" class="external-link">Final
+<p><a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/gic-trace.csv" class="external-link">Block-level
+GIC trace</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/gic-gap.csv" class="external-link">Final
 GIC values</a>.</p>
 <p><span id="evidence-for-automatic-rank-recovery"></span></p>
 </div>
 <div class="section level3">
 <h3 id="earlier-attempts-at-automatic-nmf-or-ntf-best-rank-recovery">Earlier attempts at automatic NMF or NTF best rank recovery<a class="anchor" aria-label="anchor" href="#earlier-attempts-at-automatic-nmf-or-ntf-best-rank-recovery"></a>
 </h3>
-<p><code>logconNMF</code> estimates the rank from the ion data in two
-stages. First, native banded grouped <span class="math inline">L_0</span> screening (or
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> via <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code>)
-regresses each chromatogram on shifted copies of the time-varying PSF.
-It selects peak positions jointly across ions with a grouped <span class="math inline">L_0</span> penalty, solving a sequence of convex,
-adaptively weighted ridge subproblems. After alignment,
-<code>logconNMF</code> alternates updates of the shared spectra and the
-sample-specific log-concave profiles. Its active-set search can drop a
-weak component, add a residual-supported candidate or fuse overlapping
-neighbours. A change is accepted only if it lowers the generalised
-information criterion (GIC) on the original ion channels. Each shared
-spectrum incurs a charge for its free positive ion proportions and each
-positive profile for the dimension of its fitted log-concave shape,
-including scale. The background spline basis is fixed. <a href="algorithm.html#conditional-count-objective">Rank-selection
-objective</a></p>
+<p>For these batches <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> fitted shifted
+copies of the time-varying PSF to 32 channel sums per sample. Grouped L₀
+selection supplied the initial peak positions. The joint fit returned to
+all 550 ions and alternated between shared spectra and sample-specific
+log-concave profiles. Local refits tested changes in peak limits,
+assignment and rank on these same ion counts. The <a href="algorithm.html#conditional-count-objective">original-channel
+criterion</a> charges for the free positive spectral proportions and the
+dimension of each positive profile, including its amplitude.</p>
 <p>Among the published tests of conventional NMF on noisy simulated data
 that we reviewed, the largest rank recovered exactly was
 <strong>150</strong>, which Squires et al. selected by minimum
@@ -1191,6 +1192,8 @@ toolbox diagnostic</a></p>
 <span><span class="fu">fitFullBenchmark</span><span class="op">(</span><span class="va">directory</span>, <span class="st">"GCMSprime"</span>, ncores <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">directory</span>, <span class="st">"runs"</span>, <span class="st">"GCMSprime"</span>, <span class="st">"native.rds"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">result</span><span class="op">$</span><span class="va">coupled</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">rank</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">initial_selection</span></span>
+<span><span class="va">fit</span><span class="op">$</span><span class="va">refinement</span><span class="op">$</span><span class="va">batch_moves</span></span>
 <span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">bench</span>, <span class="st">"full-gic.R"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="fu">runFullBenchmarkGIC</span><span class="op">(</span><span class="va">directory</span>, <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">directory</span>, <span class="st">"diagnostic"</span><span class="op">)</span>, ncores <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span>
@@ -1220,8 +1223,8 @@ automatic local rank search.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">True / estimated shared rank</td>
-<td align="right">5,000 / 5,002</td>
+<td align="left">Estimated / true shared rank</td>
+<td align="right"><strong>5,000 / 5,000 (exact)</strong></td>
 </tr>
 <tr class="even">
 <td align="left">True compounds with at least one reciprocal
@@ -1229,44 +1232,53 @@ detection</td>
 <td align="right">5,000 / 5,000</td>
 </tr>
 <tr class="odd">
-<td align="left">True positive / false positive / missed
-occurrences</td>
-<td align="right">49,999 / 5 / 1</td>
+<td align="left">One-to-one matches with all ten true occurrences and no
+extra calls</td>
+<td align="right">5,000 / 5,000</td>
 </tr>
 <tr class="even">
-<td align="left">Sensitivity / precision</td>
-<td align="right">99.998% / 99.990%</td>
+<td align="left">True positive / false positive / missed
+occurrences</td>
+<td align="right">50,000 / 0 / 0</td>
 </tr>
 <tr class="odd">
+<td align="left">Sensitivity / precision</td>
+<td align="right">100% / 100%</td>
+</tr>
+<tr class="even">
 <td align="left">Shark-fin acid occurrences recovered</td>
 <td align="right">500 / 500</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Median absolute peak area error, matched peaks (% [P25,
 P75])</td>
-<td align="right">0.062 [0.028, 0.119]</td>
+<td align="right">0.062 [0.027, 0.118]</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Median absolute peak area error, matched acids (% [P25,
 P75])</td>
-<td align="right">0.071 [0.032, 0.136]</td>
+<td align="right">0.072 [0.034, 0.132]</td>
+</tr>
+<tr class="odd">
+<td align="left">Adjusted R² for log₁₀ areas</td>
+<td align="right">0.999997</td>
 </tr>
 <tr class="even">
 <td align="left">Original-ion quasi-GIC</td>
-<td align="right">244,243,306.8</td>
+<td align="right">244,153,341.1</td>
 </tr>
 <tr class="odd">
 <td align="left">Initialisation / joint analysis / export
 (s/sample)</td>
-<td align="right">8.14 / 44.37 / 1.90</td>
+<td align="right">7.76 / 57.85 / 1.90</td>
 </tr>
 <tr class="even">
 <td align="left">Elapsed time per sample / whole batch</td>
-<td align="right">54.53 s / 90.88 min</td>
+<td align="right">67.65 s / 112.76 min</td>
 </tr>
 <tr class="odd">
 <td align="left">Sampled peak process-tree working set</td>
-<td align="right">12.13 GiB</td>
+<td align="right">12.02 GiB</td>
 </tr>
 </tbody>
 </table>
@@ -1278,14 +1290,22 @@ full spectral update from 17 to four. The total time also includes
 calibration on the independent standard and setup. After fitting, we
 compared each spectrum against all 5,000 references. A reciprocal match
 within ±30 retention-index units at cosine ≥0.70 earned one credit per
-compound per sample. For <strong>4,999 compounds</strong>, one fitted
-factor accounted for all ten occurrences. No compound was split across
-two or more credited factors. Two additional factors accounted for four
-of the five extra peaks. Each spectrum closely matched a mixture of two
-neighbours. The other call matched a compound absent from that
-injection. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000#overlapping-peaks" class="external-link">Inspect
-the five calls and the missed peak</a>. <a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation,
-code and measured results</a></p>
+compound per sample.</p>
+<p>The initial regressions selected 162,302 candidates across the 100
+samples. In the final search, five factors seen in only one sample could
+be explained by spectra present in other samples and by the tails of
+overlapping peaks. Reassigning these signals reduced the rank from 5,005
+to <strong>5,000</strong>. The search also refined the limits of 7,822
+profiles.</p>
+<p>Each of the 5,000 factors corresponded to a different compound in
+precisely its ten injections. No compound split across factors and no
+factor combined two identities. All 500 shark-fin acid peaks were
+recovered. The 95th percentile of the absolute peak area error was
+0.267% and the largest error was 3.12%.</p>
+<p><a href="https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000" class="external-link">Simulation
+and fit</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch100-by-sample.csv" class="external-link">Results
+by sample</a> · <a href="https://github.com/tomwenseleers/logconNMF/blob/master/benchmarks/results/batch-summary.csv" class="external-link">Batch
+summaries</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

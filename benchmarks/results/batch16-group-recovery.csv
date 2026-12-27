@@ -1,0 +1,7 @@
+"method","groups","groups_with_calls","linked_tp","represented","supported","one_to_one","complete_one_to_one","mixed","split","unsupported"
+"GCMSprime",1000,1000,8000,1000,1000,1000,1000,0,0,0
+"MS-DIAL",1199,1199,6698,989,809,453,335,288,151,390
+"mzmine",1626,1626,7570,1000,1029,961,715,6,32,597
+"MSHub",1414,1414,7179,928,1072,788,659,0,140,342
+"xcms+CAMERA-multisample",4167,1904,4682,698,714,564,393,56,59,3453
+"alsace",1506,1506,7732,973,1039,907,895,5,56,467

@@ -243,10 +243,11 @@ This is a compound-count model-selection convention. The IC methods use
 \eqn{mK} plus the number of estimated shared noise parameters as their
 complexity count; it is distinct from counting every free profile ordinate.
 
-\strong{Initialization and local updates.} A variance-matched grouped Poisson
-working fit supplies candidate components, using native banded adaptive-ridge
-IRLS (or \code{\link[autoSelect:gselect]{autoSelect::gselect()}} when requested) with criterion-checked support
-refitting and compulsory background columns. The subsequent updates use
+\strong{Initialization and local updates.} For an individual matrix the variance-
+matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
+(or \code{\link[autoSelect:gselect]{autoSelect::gselect()}} when requested). The background columns are
+compulsory. For simultaneous count fits, see \code{\link[=logconNMF]{logconNMF()}} for the
+grouped selection and background checks. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
 coefficient or profile ordinate, the conditional mean is
 \eqn{\mu_i=r_i+x_i b}, with the other components fixed in \eqn{r_i}.

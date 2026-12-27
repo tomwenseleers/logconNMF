@@ -52,7 +52,13 @@
 #'   refines the connected profiles with the remaining compounds in the offset.
 #'   Across samples it also tests one shared spectrum for similar identities
 #'   with overlapping aligned half-height intervals, refitting their neighbours.
-#'   `fit$refinement` records the before and after criteria and search work.
+#'   In a batch, the count solver also revisits the support of each profile,
+#'   estimates bounded shifts from shared peaks when `align=TRUE` and compares
+#'   one- and two-component fits for overlapping pairs. It tests whether
+#'   nearby shared spectra and the tails of recurring peaks account for
+#'   components seen in a single sample. Only changes that reduce
+#'   the original-channel criterion are accepted. `fit$refinement$batch_moves`
+#'   counts accepted proposals by type.
 #'   `alternative_X` enables a second blind PSF initialization. Supply a PSF
 #'   design, one design per sample in input order, or TRUE for blind estimation.
 #'   Joint conditional count fits pool total signal on a common time grid,
@@ -75,10 +81,14 @@
 #'   `alignment_window=NULL` derive matching windows from the narrow-peak
 #'   widths. `ridge=TRUE` checks the profile ridge across samples. The
 #'   remaining defaults are `censor=0.5`, `correlation="none"`,
-#'   `workers=NULL` and `cache=FALSE`. `initial` passes controls to
-#'   the independent initial fits and defaults to
-#'   `list(initial_relaxed=FALSE)`; single-sample fits default to a relaxed
-#'   grouped-support initialization. `workers` limits concurrent samples
+#'   `workers=NULL` and `cache=FALSE`. `initial` controls independent fits.
+#'   Conditional count batches default to [autoSelect::gselect()] for the
+#'   grouped PSF regression. A provisional estimate from quiet scans protects
+#'   an underfitted background during feature selection. All selected terms
+#'   and the background are then refitted together. To use the banded
+#'   adaptive-ridge start, set `initial=list(initial_solver=list(solver="eigen"))`.
+#'   General batches retain `initial=list(initial_relaxed=FALSE)` and single
+#'   matrices use a relaxed grouped fit. `workers` limits concurrent samples
 #'   within `ncores`. Conditional grouped regressions use a memory-aware worker cap.
 #'   Both batch solvers store original observations on disk. The general solver
 #'   can optionally cache aggregated observations with `cache=TRUE`. Supplying
@@ -217,7 +227,10 @@
 #'   either mode. `fitted()` returns one sample on its original grid. A
 #'   simultaneous fit includes consensus spectra `P`, sample-by-compound `areas`,
 #'   `compounds`, `alignment`, `paths`, `store`, `channel_groups` and
-#'   `parallel` thread allocation.
+#'   `parallel` thread allocation. Conditional batch fits report the number of
+#'   candidates per sample in `initial_selection`. Its `staged_background`
+#'   column indicates whether autoSelect repeated support selection with a
+#'   provisional background. It is `NA` for supplied fits and other starts.
 #' @examples
 #' X <- convMatrix(convKernel("gaussian", 9L), 50L)
 #' signal <- cbind(700 * X[, 16L] + 350 * X[, 35L],

@@ -18,6 +18,17 @@ xml2::xml_set_attr(xml2::xml_find_all(html,
   ".//head/meta[@property='og:title' or @name='twitter:title']"), "content", page_title)
 xml2::xml_remove(xml2::xml_find_all(html, ".//main//div[@class='page-header']"), free = FALSE)
 xml2::write_html(html, home)
+# pkgdown lowercases both the design X and the plot method's x.
+reference <- file.path(destination, "reference", "logconNMF.html")
+page <- xml2::read_html(reference)
+arg <- xml2::xml_find_all(page, ".//dt[@id='arg-x']")
+if (length(arg) == 2L) {
+  plot_arg <- arg[trimws(xml2::xml_text(arg)) == "x"]
+  xml2::xml_set_attr(plot_arg, "id", "arg-plot-x")
+  xml2::xml_set_attr(xml2::xml_find_all(plot_arg, ".//a[@href='#arg-x']"),
+                     "href", "#arg-plot-x")
+  xml2::write_html(page, reference)
+}
 pkgdown::build_search(package)
 file.copy(file.path(package, "pkgdown/extra.css"),
   file.path(destination, "extra.css"), overwrite = TRUE)

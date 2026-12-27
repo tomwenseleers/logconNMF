@@ -1,8 +1,8 @@
 Package: logconNMF
 Type: Package
 Title: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection
-Version: 0.2.1
-Date: 2026-12-25
+Version: 0.2.2
+Date: 2026-12-27
 Authors@R: c(
     person("Tom", "Wenseleers", role = c("aut", "cre"),
            email = "tom.wenseleers@kuleuven.be"),
@@ -16,7 +16,7 @@ Description: Separates overlapping ordered signals into nonnegative
 License: GPL (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: parallel, autoSelect (>= 0.1.1), autoCluster, Matrix, Rcpp, cobs, gsignal, methods, stats, graphics, grDevices, utils
+Imports: parallel, autoSelect (>= 0.1.2), autoCluster, Matrix, Rcpp, cobs, gsignal, methods, stats, graphics, grDevices, utils
 Suggests: ALS, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv
 LinkingTo: Rcpp, RcppEigen
 SystemRequirements: C++17, OpenMP (optional)

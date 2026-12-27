@@ -165,6 +165,14 @@ disk_screen <- function(data, spectra, first, second, weight, threads) {
     .Call(`_logconNMF_disk_screen`, data, spectra, first, second, weight, threads)
 }
 
+disk_refit_intervals <- function(data, spectra, price, threads) {
+    .Call(`_logconNMF_disk_refit_intervals`, data, spectra, price, threads)
+}
+
+disk_spectral_offers <- function(data, spectra, ids, price, threads) {
+    .Call(`_logconNMF_disk_spectral_offers`, data, spectra, ids, price, threads)
+}
+
 cc_cone <- function(design, y) {
     .Call(`_logconNMF_cc_cone`, design, y)
 }

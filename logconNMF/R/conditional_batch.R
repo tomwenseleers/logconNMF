@@ -37,11 +37,20 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
   infl <- max(vapply(parts, function(a) a$spec$information_factor, 0))
   price <- infl * if (is.character(lambda)) presetLambda(lambda, p = N, n = N, alpha = alpha) else lambda
   result <- conditional_run(parts, group, price, trace, ctl$cycles, ncores=ncores, reference=reference,
-                            refinement=refinement, alternative=alternate)
+                            refinement=refinement, alternative=alternate,
+                            registration=list(alignment=alignment, window=ctl$alignment_window,
+                                              edges=lapply(meta, `[[`, "edges")))
+  if (!is.null(result$alignment)) alignment <- result$alignment
   P <- result$P
   colnames(P) <- axis
   obs <- result$objective
+  initial_selection <- data.frame(
+    sample = vapply(meta, `[[`, "", "sample_id"),
+    candidates = vapply(meta, `[[`, 0L, "initial_size"),
+    staged_background = vapply(meta, `[[`, NA, "staged_background"),
+    stringsAsFactors = FALSE, row.names = NULL)
   state <- list(store = store, paths = character(length(parts)), P = P, map = seq_len(nrow(P)),
+    initial_selection = initial_selection,
     scale = rep(1, nrow(P)), serial = 0L, lambda = price, L = obs$calls, rank = nrow(P),
     alignment = alignment, history = if (!is.null(result$trace)) result$trace else data.frame(),
     control = ctl, parallel = parallel, mass = axis, channel_groups = store$channel_groups,
@@ -61,7 +70,7 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
     area <- as.numeric(Matrix::colSums(density*quadrature))
     if (length(area)) density <- density %*% Matrix::Diagonal(x = 1/area)
     sample <- list(H = as(density, "dgCMatrix"), area = area, gid = live, shape_df = f$shape_df[live],
-      aligned_time = parts[[i]]$aligned, exposure = exposure, quadrature = quadrature, raw_exposure = 1,
+      aligned_time = r(meta_i$time), exposure = exposure, quadrature = quadrature, raw_exposure = 1,
       background = readRDS(parts[[i]]$start_file)$background, alpha = f$alpha, offset = 1e-8, kind = spec$kind,
       phi = spec$dispersion, theta = spec$theta, spec = spec, censor = meta_i$censor, weights = 1,
       ncores = ncores, sample_id = meta_i$sample_id, small_width = meta_i$small_width,

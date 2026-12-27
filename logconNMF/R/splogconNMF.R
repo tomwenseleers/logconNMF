@@ -79,7 +79,7 @@ slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
   gmax <- if (is.null(arguments$group.maxit)) 4L else as.integer(arguments$group.maxit)
   tol <- if (is.null(cfg$tol)) 1e-6 else as.numeric(cfg$tol)
 
-  # Optional autoSelect::gselect() backend when explicitly requested
+  # Group support is shared across response channels. Background columns are mandatory.
   if (identical(cfg$solver, "autoSelect") || identical(cfg$engine, "autoSelect")) {
     p_sel <- p_all - length(always)
     colnames(X) <- paste0("c", seq_len(p_all))
@@ -92,9 +92,11 @@ slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
       always = if (length(always)) always else NULL,
       intercept = FALSE, nonnegative = TRUE, grouped = TRUE,
       ic = "custom", custom_penalty = rep(pen_val, p_sel),
-      exact = FALSE, ncores = ncores, tol = tol
+      exact = FALSE, ncores = ncores, tol = tol,
+      staged_background = isTRUE(arguments$staged_background)
     )
-    return(list(coefficients = gs$coefficients))
+    return(list(coefficients = gs$coefficients,
+                staged_background = isTRUE(gs$staged_background)))
   }
 
   # Matrix-free CG budget check for sparse Cholesky workspace compatibility
@@ -408,10 +410,11 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #' \eqn{mK} plus the number of estimated shared noise parameters as their
 #' complexity count; it is distinct from counting every free profile ordinate.
 #'
-#' **Initialization and local updates.** A variance-matched grouped Poisson
-#' working fit supplies candidate components, using native banded adaptive-ridge
-#' IRLS (or [autoSelect::gselect()] when requested) with criterion-checked support
-#' refitting and compulsory background columns. The subsequent updates use
+#' **Initialization and local updates.** For an individual matrix the variance-
+#' matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
+#' (or [autoSelect::gselect()] when requested). The background columns are
+#' compulsory. For simultaneous count fits, see [logconNMF()] for the
+#' grouped selection and background checks. The subsequent updates use
 #' the specified family's exact score and likelihood. For a spectral
 #' coefficient or profile ordinate, the conditional mean is
 #' \eqn{\mu_i=r_i+x_i b}, with the other components fixed in \eqn{r_i}.

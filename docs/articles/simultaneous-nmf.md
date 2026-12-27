@@ -44,7 +44,8 @@ samples <- lapply(sim$samples, function(s) {
 })
 
 t0 <- proc.time()[["elapsed"]]
-fit <- logconNMF(samples, family = quasipoisson("identity"), ncores = 4L)
+fit <- logconNMF(samples, family = quasipoisson("identity"), ncores = 4L,
+                control = list(penalty_search = TRUE))
 elapsed <- proc.time()[["elapsed"]] - t0
 
 true_rank <- sum(rowSums(sim$present) > 0)
@@ -55,13 +56,36 @@ data.frame(
   seconds = round(elapsed, 2)
 )
 #>   true_rank estimated_rank rank_exact seconds
-#> 1        10             10       TRUE    5.93
+#> 1        10             10       TRUE    7.66
 ```
 
-In **5.93 seconds**,
-[`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
-automatically recovers **10 / 10** shared compounds without specifying
-the rank or supplying reference spectra.
+The fit selected **10 components** for a true rank of **10**. The
+generating rank and spectra are used only for scoring. For each sample,
+[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+first selects candidate peaks jointly across channel groups.
+`fit$initial_selection` gives the number of candidates and shows whether
+a background estimated from quiet scans was needed. The joint fit then
+uses all channels. The optional search checks the limits of each profile
+and tests whether neighbouring peaks should share a spectrum.
+
+``` r
+
+fit$initial_selection
+#>       sample candidates staged_background
+#> 1 sample_001         23             FALSE
+#> 2 sample_002         16             FALSE
+#> 3 sample_003         22             FALSE
+#> 4 sample_004         28             FALSE
+fit$refinement$batch_moves
+#> singleton reassignment     conditional fusion      overlapping tails
+#>                      0                      0                      0
+#>        shared spectrum          area transfer      spectral transfer
+#>                      0                      0                      0
+#>      profile intervals        interval fusion         aligned fusion
+#>                     17                      0                      0
+#>     occurrence support      paired assignment
+#>                      0                      0
+```
 
 ## Inspect shared spectra, areas and per-sample profiles
 
@@ -82,15 +106,15 @@ dim(S_shared)
 # Sample-by-compound integrated peak areas (NA = compound absent)
 round(fit$areas, 0)
 #>            compound1 compound2 compound3 compound4 compound5 compound6
-#> sample_001      2173      5673      8182        NA      1355      1347
-#> sample_002      2058      5511        NA      2907       930      1095
-#> sample_003        NA      5807     12354      2341      1478       737
-#> sample_004      1717      1589      8078      5419      2053      3738
+#> sample_001      2176      5662      8192        NA      1355      1345
+#> sample_002      2057      5512        NA      2909       930      1094
+#> sample_003        NA      5807     12353      2341      1478       738
+#> sample_004      1717      1590      8073      5424      2053      3739
 #>            compound7 compound8 compound9 compound10
-#> sample_001        NA      1146      3614       1907
-#> sample_002      1516        NA      1062       1041
+#> sample_001        NA      1144      3609       1932
+#> sample_002      1515        NA      1059       1047
 #> sample_003      2892      2729        NA         NA
-#> sample_004      2351       919        NA       2029
+#> sample_004      2350       918        NA       2028
 
 # Extract sample 1 on its native scan grid
 s1 <- sampleNMF(fit, sample = 1L)
@@ -152,8 +176,8 @@ variable peak widths and missing compounds).
   initialisations.
 - **Local rank search:** For large chromatograms with dense co-elution,
   enable the post-refinement local rank search via
-  `control = list(penalty_search = TRUE)` (used by default in
-  `GCMSprime` batch benchmarks).
+  `control = list(penalty_search = TRUE)` (enabled in both batch
+  benchmarks).
 - **End-to-end GC–MS workflows:** For direct ANDI-MS `.cdf` input,
   alkane retention-index calibration, NIST/MoNA library search and
   Excel/MSP export, use the companion package
@@ -162,14 +186,14 @@ variable peak widths and missing compounds).
 ## Scalability and software benchmarks
 
 We fitted both simulated GC–MS batches through GCMSprime with logconNMF
-0.2.1, autoSelect 0.1.1 and autoCluster 0.1.0. Each chromatogram
+0.2.2, autoSelect 0.1.2 and autoCluster 0.1.0. Each chromatogram
 contained 10,000 scans and 550 channels. The same 64 GB laptop processed
 both batches.
 
 | Batch | Estimated / true rank | True positives | False positives | Median absolute area error | Seconds/sample | Peak RAM |
 |:---|---:|---:|---:|---:|---:|---:|
-| [16 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.097% | 22.19 | 6.38 GiB |
-| [100 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#rank5000) | 5,002 / 5,000 | 49,999 / 50,000 | 5 | 0.062% | 54.53 | 12.13 GiB |
+| [16 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.088% | 26.40 | 6.56 GiB |
+| [100 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#rank5000) | **5,000 / 5,000 (exact)** | 50,000 / 50,000 | 0 | 0.062% | 67.65 | 12.02 GiB |
 
 [Compare rank, GIC, area accuracy and run time under R 4.5.0 and
 4.6.2](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#r-versions).

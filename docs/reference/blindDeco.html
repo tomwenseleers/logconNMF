@@ -33,7 +33,7 @@ Set perc = 0 to retain the estimated time origin without recentering."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -315,9 +315,9 @@ offer several extensions:</p><ul><li><p><em>Optimal sparsity</em>: we do not fix
 (Kidzinski et al. 2022; Castiglione et al. 2024; Wang &amp; Carvalho 2023),
 specialised to the case where \(W\) is a Toeplitz single-atom convolutional
 dictionary matrix and where the matrix factorisation is solved via
-alternating block-coordinate descent, with each update being powered by
-a L\(_{0}\) or grouped L\(_{0}\)-penalised generalised linear model (GLM)
-fit via adaptive ridge regularised IRLS.</p>
+alternating block-coordinate descent. For a fixed kernel, <code><a href="sparseDeco.html">sparseDeco</a></code>
+calls <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">gselect</a></code> for individual or grouped
+best subset selection. The kernel update conditions on the fitted events.</p>
 <p>A classical baseline for Poisson deconvolution is the
 Richardson-Lucy algorithm (Richardson 1972; Lucy 1974). In modern
 terms, the blind deconvolution version of Richardson-Lucy
@@ -532,4 +532,3 @@ to exploit grouped-sparsity when several channels are deconvolved jointly.</p>
 
 
   </body></html>
-

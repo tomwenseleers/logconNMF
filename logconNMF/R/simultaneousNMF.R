@@ -17,6 +17,9 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   ctl$conditional <- conditional
   if (conditional && is.null(control$cycles)) ctl$cycles <- 12L
   if (conditional) {
+    # Preserve explicit linear-solver controls, including requests for CG.
+    if (!length(ctl$initial$initial_solver))
+      ctl$initial$initial_solver <- list(solver = "autoSelect")
     N <- sum(vapply(samples, function(x) length(x$time), 0L))
     ctl$dictionary_lambda <- if (is.numeric(lambda)) lambda else presetLambda(lambda, p = N, n = N, alpha = alpha)
     if (is.null(ctl$workers)) ctl$workers <- conditional_workers(samples,ncores)
@@ -170,6 +173,7 @@ sinmf_prepare_sample <- function(task) {
     small<-x$small_width
     if(is.null(small))small<-2*sqrt(2*log(100))*1.6*median(diff(time))
     if(length(small)!=1L||!is.finite(small)||small<=0)stop("small_width must be positive.")
+    staged <- if (is.null(f$staged_background)) NA else f$staged_background
     # Compact initial factors; observed means and reduced-space fits are released.
     f<-f[intersect(c("H","S","background","alpha","spec","grouped_dictionary"),names(f))]
     if(is.null(f$background))f$background<-B*E
@@ -191,6 +195,7 @@ sinmf_prepare_sample <- function(task) {
     meta<-list(n=n,m=m,time=time,edges=edges,raw_exposure=E,mass=mass,sample_id=id,
       group=if(is.null(x$group))"samples"else as.character(x$group),small_width=small,
       initial=initial,alternate_initial=alternate,weights=if(is.null(wfile))W else wfile,
+      initial_size=ncol(f$H),staged_background=staged,
       offset=if(is.null(ofile))O else ofile,censor=ctl$censor)
     saveRDS(meta,file.path(d,"metadata.rds"),compress=FALSE)
     aggregate<-if(is.null(precluster) || isTRUE(ctl$conditional))NULL else aggregateChannels(Y,precluster,mass)

@@ -179,19 +179,25 @@ sampleNMF(object, sample = 1L)
   at the higher penalty, the solver refines the connected profiles with
   the remaining compounds in the offset. Across samples it also tests
   one shared spectrum for similar identities with overlapping aligned
-  half-height intervals, refitting their neighbours. `fit$refinement`
-  records the before and after criteria and search work. `alternative_X`
-  enables a second blind PSF initialization. Supply a PSF design, one
-  design per sample in input order, or TRUE for blind estimation. Joint
-  conditional count fits pool total signal on a common time grid,
-  estimate a time-varying PSF and transfer it to each native grid. Other
-  fits estimate the alternate PSF per sample. Both runs use the primary
-  noise specification, original data and price. The general solver keeps
-  the better complete fit. The conditional count solver also exchanges
-  overlapping groups of factors between fits, across all samples, when
-  the original criterion decreases. `fit$restart` records both scores
-  and the final score. The default NULL incurs no second fit.
-  Disk-backed fits share one store of observations. See
+  half-height intervals, refitting their neighbours. In a batch, the
+  count solver also revisits the support of each profile, estimates
+  bounded shifts from shared peaks when `align=TRUE` and compares one-
+  and two-component fits for overlapping pairs. It tests whether nearby
+  shared spectra and the tails of recurring peaks account for components
+  seen in a single sample. Only changes that reduce the original-channel
+  criterion are accepted. `fit$refinement$batch_moves` counts accepted
+  proposals by type. `alternative_X` enables a second blind PSF
+  initialization. Supply a PSF design, one design per sample in input
+  order, or TRUE for blind estimation. Joint conditional count fits pool
+  total signal on a common time grid, estimate a time-varying PSF and
+  transfer it to each native grid. Other fits estimate the alternate PSF
+  per sample. Both runs use the primary noise specification, original
+  data and price. The general solver keeps the better complete fit. The
+  conditional count solver also exchanges overlapping groups of factors
+  between fits, across all samples, when the original criterion
+  decreases. `fit$restart` records both scores and the final score. The
+  default NULL incurs no second fit. Disk-backed fits share one store of
+  observations. See
   [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md)
   for one matrix. The conditional count solver uses up to 12 initial
   sweeps, stopping at a relative improvement of 0.001. For a general
@@ -206,13 +212,19 @@ sampleNMF(object, sample = 1L)
   `alignment_window=NULL` derive matching windows from the narrow-peak
   widths. `ridge=TRUE` checks the profile ridge across samples. The
   remaining defaults are `censor=0.5`, `correlation="none"`,
-  `workers=NULL` and `cache=FALSE`. `initial` passes controls to the
-  independent initial fits and defaults to
-  `list(initial_relaxed=FALSE)`; single-sample fits default to a relaxed
-  grouped-support initialization. `workers` limits concurrent samples
-  within `ncores`. Conditional grouped regressions use a memory-aware
-  worker cap. Both batch solvers store original observations on disk.
-  The general solver can optionally cache aggregated observations with
+  `workers=NULL` and `cache=FALSE`. `initial` controls independent fits.
+  Conditional count batches default to
+  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+  for the grouped PSF regression. A provisional estimate from quiet
+  scans protects an underfitted background during feature selection. All
+  selected terms and the background are then refitted together. To use
+  the banded adaptive-ridge start, set
+  `initial=list(initial_solver=list(solver="eigen"))`. General batches
+  retain `initial=list(initial_relaxed=FALSE)` and single matrices use a
+  relaxed grouped fit. `workers` limits concurrent samples within
+  `ncores`. Conditional grouped regressions use a memory-aware worker
+  cap. Both batch solvers store original observations on disk. The
+  general solver can optionally cache aggregated observations with
   `cache=TRUE`. Supplying `cache=FALSE` explicitly selects general
   likelihood updates for count data. `workers=1L` processes one
   initialization at a time. Set
@@ -338,7 +350,10 @@ in either mode. [`fitted()`](https://rdrr.io/r/stats/fitted.values.html)
 returns one sample on its original grid. A simultaneous fit includes
 consensus spectra `P`, sample-by-compound `areas`, `compounds`,
 `alignment`, `paths`, `store`, `channel_groups` and `parallel` thread
-allocation.
+allocation. Conditional batch fits report the number of candidates per
+sample in `initial_selection`. Its `staged_background` column indicates
+whether autoSelect repeated support selection with a provisional
+background. It is `NA` for supplied fits and other starts.
 
 ## Details
 

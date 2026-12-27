@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,12 @@
       <small>Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="logconnmf-022">logconNMF 0.2.2<a class="anchor" aria-label="anchor" href="#logconnmf-022"></a></h2>
+<ul><li>Simultaneous Poisson and quasi-Poisson fits with unit weights and exposures and no offset now initialise with grouped selection in autoSelect 0.1.2. <code>fit$initial_selection</code> reports the size of each dictionary and whether the fit re-estimated the background from quiet scans.</li>
+<li>With <code>control = list(penalty_search = TRUE)</code> the conditional batch solver also refines profile limits, shared spectra, alignment and the assignment of overlapping peaks. <code>fit$refinement$batch_moves</code> records accepted moves. Single-matrix and general likelihood workflows retain their existing initialisation.</li>
+<li>The full 16-sample fit recovered the exact rank of 1,000 and all 8,000 peaks with zero false positives on Windows R 4.5.0 and R 4.6.2. Median absolute area error was 0.088% on R 4.5.0. On 100 samples the fit selected 5,000 factors for 5,000 compounds and recovered all 50,000 peaks with zero false positives.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="logconnmf-021">logconNMF 0.2.1<a class="anchor" aria-label="anchor" href="#logconnmf-021"></a></h2>
 <ul><li>Repeated the full chromatogram benchmarks. The 16-sample fit recovered the exact rank of 1,000 and all 8,000 peaks with zero false positives in 22.19 s per sample on Windows R 4.5.0. The independent R 4.6.2 run took 22.47 s per sample and recovered the same compounds and peaks.</li>
@@ -207,4 +213,3 @@
 
 
   </body></html>
-

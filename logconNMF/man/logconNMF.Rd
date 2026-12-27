@@ -139,7 +139,13 @@ spectrum still qualifies for removal at the higher penalty, the solver
 refines the connected profiles with the remaining compounds in the offset.
 Across samples it also tests one shared spectrum for similar identities
 with overlapping aligned half-height intervals, refitting their neighbours.
-\code{fit$refinement} records the before and after criteria and search work.
+In a batch, the count solver also revisits the support of each profile,
+estimates bounded shifts from shared peaks when \code{align=TRUE} and compares
+one- and two-component fits for overlapping pairs. It tests whether
+nearby shared spectra and the tails of recurring peaks account for
+components seen in a single sample. Only changes that reduce
+the original-channel criterion are accepted. \code{fit$refinement$batch_moves}
+counts accepted proposals by type.
 \code{alternative_X} enables a second blind PSF initialization. Supply a PSF
 design, one design per sample in input order, or TRUE for blind estimation.
 Joint conditional count fits pool total signal on a common time grid,
@@ -162,10 +168,14 @@ The default \code{rt_tolerance=NULL} and
 \code{alignment_window=NULL} derive matching windows from the narrow-peak
 widths. \code{ridge=TRUE} checks the profile ridge across samples. The
 remaining defaults are \code{censor=0.5}, \code{correlation="none"},
-\code{workers=NULL} and \code{cache=FALSE}. \code{initial} passes controls to
-the independent initial fits and defaults to
-\code{list(initial_relaxed=FALSE)}; single-sample fits default to a relaxed
-grouped-support initialization. \code{workers} limits concurrent samples
+\code{workers=NULL} and \code{cache=FALSE}. \code{initial} controls independent fits.
+Conditional count batches default to \code{\link[autoSelect:gselect]{autoSelect::gselect()}} for the
+grouped PSF regression. A provisional estimate from quiet scans protects
+an underfitted background during feature selection. All selected terms
+and the background are then refitted together. To use the banded
+adaptive-ridge start, set \code{initial=list(initial_solver=list(solver="eigen"))}.
+General batches retain \code{initial=list(initial_relaxed=FALSE)} and single
+matrices use a relaxed grouped fit. \code{workers} limits concurrent samples
 within \code{ncores}. Conditional grouped regressions use a memory-aware worker cap.
 Both batch solvers store original observations on disk. The general solver
 can optionally cache aggregated observations with \code{cache=TRUE}. Supplying
@@ -247,7 +257,10 @@ components or shared components. Use \code{\link[=coef]{coef()}}, \code{\link[=f
 either mode. \code{fitted()} returns one sample on its original grid. A
 simultaneous fit includes consensus spectra \code{P}, sample-by-compound \code{areas},
 \code{compounds}, \code{alignment}, \code{paths}, \code{store}, \code{channel_groups} and
-\code{parallel} thread allocation.
+\code{parallel} thread allocation. Conditional batch fits report the number of
+candidates per sample in \code{initial_selection}. Its \code{staged_background}
+column indicates whether autoSelect repeated support selection with a
+provisional background. It is \code{NA} for supplied fits and other starts.
 }
 \description{
 Estimate ordered, nonnegative log-concave profiles and channel loadings from

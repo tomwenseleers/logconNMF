@@ -26,33 +26,40 @@ conditional_dictionary <- function(X, Y, B, spec, groups, lambda, ncores, contro
   alpha_rows <- k + seq_len(ncol(B))
   arguments <- list(X=cbind(X, as(unclass(B), "dgCMatrix")), y=Y,
     family = stats::poisson("identity"), intercept = FALSE, nonnegative = TRUE, grouped = TRUE,
-    weights = 1/spec$dispersion, offset = 1e-8, lambda = lambda,
+    weights = 1/spec$dispersion, offset = 1e-8, lambda = lambda, staged_background = TRUE,
     always.include = alpha_rows, normalize = "none", screen = "none",
     local.search = FALSE, ncores = ncores, group.maxit = 6L)
   settings <- if (is.null(control$initial_solver)) list() else control$initial_solver
-  coef <- as.matrix(slcn_dictionary_fit(arguments, settings, !identical(control$initial_fallback, FALSE))$coefficients)
+  fit <- slcn_dictionary_fit(arguments, settings, !identical(control$initial_fallback, FALSE))
+  coef <- as.matrix(fit$coefficients)
+  # Small general GLMs allow signed mandatory columns. A count background
+  # must start feasible so its coefficients and stored mean agree.
+  if (length(alpha_rows))
+    coef[alpha_rows, ] <- pmax(coef[alpha_rows, , drop = FALSE], 0)
   s <- coef[seq_len(k), , drop = FALSE]
   live <- which(rowSums(s) > 0 & Matrix::colSums(X) > 0)
   h <- X[, live, drop = FALSE]
   size <- as.numeric(Matrix::colSums(h))
   if (length(size)) h <- h %*% Matrix::Diagonal(x = 1/size)
   list(H = as(h, "dgCMatrix"), S = s[live, , drop = FALSE] * size, alpha = coef[alpha_rows, , drop = FALSE],
-       background = B, spec = spec, grouped_dictionary = !is.null(groups))
+       background = B, spec = spec, grouped_dictionary = !is.null(groups),
+       staged_background = fit$staged_background)
 }
 
 conditional_run <- function(parts, group, price, trace = FALSE, cycles = 12L, exchanges = 2L, ncores = 1L,
-                            reference = NULL, refinement=nmf_refinement_control(list()), alternative=NULL) {
+                            reference = NULL, refinement=nmf_refinement_control(list()), alternative=NULL,
+                            registration=NULL) {
   cores <- sinmf_core_count(ncores)
   proposal <- if (!is.null(alternative))
     conditional_native(alternative, group, price, FALSE, cycles, exchanges, cores,
                        refinement=refinement, checkpoint=TRUE)
   result <- conditional_native(parts, group, price, trace || !is.null(reference), cycles, exchanges, cores,
-                               refinement=refinement, alternate=proposal)
+                               refinement=refinement, alternate=proposal, registration=registration)
   if (!is.null(reference)) {
     tic <- proc.time()[["elapsed"]]
     blind_sweeps <- sum(result$trace$block == "spectra and background")
     ref <- conditional_native(parts, group, price, TRUE, cycles, exchanges, cores, reference, refinement, proposal,
-                              minimum_sweeps=blind_sweeps)
+                              minimum_sweeps=blind_sweeps, registration=registration)
     result$reference_trace <- ref$trace
     result$reference_seconds <- proc.time()[["elapsed"]] - tic
   }

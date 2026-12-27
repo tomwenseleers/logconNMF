@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ Simultaneous NMF   /   Multiset MCR in R
 Log-concave NMF.<br><span>Automatic rank selection.</span>
 </h1>
 <p class="l0-lead">
-Separate overlapping peaks or transients in one matrix or across samples. From 550 channels, logconNMF recovered <strong>exactly 1,000 shared components</strong> in 16 simulated GC–MS runs.
+Separate overlapping peaks or transients in one matrix or across samples. From 550 ion channels, logconNMF recovered the exact number of compounds in both simulated GC–MS batches, <strong>1,000 in 16 samples</strong> and <strong>5,000 in 100 samples</strong>.
 </p>
 <div class="l0-actions">
 <a class="btn btn-primary" href="#fit-two-matrices-in-r">Try it in R <span aria-hidden="true">↓</span></a> <a class="btn btn-outline-light" href="articles/benchmarks.html">See the benchmarks</a>
@@ -96,12 +96,12 @@ Separate overlapping peaks or transients in one matrix or across samples. From 5
 </div>
 <p><span id="automatic-rank-recovery-on-full-chromatograms"></span> <span id="id_100-sample-scalability-benchmark"></span> <span id="cross-sample-compound-grouping"></span></p>
 <div class="ln-results">
-<p><a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples   ·   88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.097% median absolute peak area error</span> <span>22.2 s per sample   ·   6.4 GiB peak RAM</span></a> <a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples   ·   550 million measurements</span> <strong>5,002 / 5,000</strong> <span>Estimated / true rank</span> <b>49,999 of 50,000 peaks, only 5 false positives</b> <span>0.062% median absolute peak area error</span> <span>54.5 s per sample   ·   12.1 GiB peak RAM</span></a></p>
+<p><a href="articles/benchmarks.html#benchmark-scales"><span class="ln-run">16 samples   ·   88 million measurements</span> <strong>1,000 / 1,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 8,000 peaks, zero false positives</b> <span>0.088% median absolute peak area error</span> <span>26.4 s per sample   ·   6.6 GiB peak RAM</span></a> <a href="articles/benchmarks.html#rank5000"><span class="ln-run">100 samples   ·   550 million measurements</span> <strong>5,000 / 5,000 <em>Exact rank</em></strong> <span>Estimated / true rank</span> <b>All 50,000 peaks, zero false positives</b> <span>0.062% median absolute peak area error</span> <span>67.7 s per sample   ·   12.0 GiB peak RAM</span></a></p>
 </div>
 <p><a href="articles/log-concave-nmf.html">GC–MS</a> · <a href="articles/calcium-imaging.html">Two-photon calcium imaging</a> · <a href="articles/hplc-dad.html">HPLC–DAD</a> · <a href="articles/simultaneous-nmf.html">Fit a batch</a></p>
-<p>We ran both simulations through <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> on a 64 GB laptop. Each sample contained 10,000 scans × 550 channels. In the 16-sample fit, each factor matched one compound across all eight of its occurrences. For 4,999 of 5,000 compounds, the 100-sample fit assigned all ten occurrences to the same factor. The remaining compound was detected in nine of its ten injections. The two extra factors closely matched mixtures of neighbouring compounds. <a href="articles/benchmarks.html#cross-sample-compound-grouping">How we scored recovery</a></p>
+<p>We ran both simulations through <a href="https://tomwenseleers.github.io/GCMSprime/" class="external-link">GCMSprime</a> on a 64 GB laptop. Each sample contained 10,000 scans × 550 channels. In the 16-sample fit, each factor matched one compound across all eight of its occurrences. In the 100-sample fit, <strong>5,000 of 5,000 compounds</strong> each matched one factor in precisely the ten samples in which they occurred. <a href="articles/benchmarks.html#cross-sample-compound-grouping">How we scored recovery</a></p>
 <div class="section level2">
-<h2 id="how-can-550-channels-resolve-1000-components">How can 550 channels resolve 1,000 components?<a class="anchor" aria-label="anchor" href="#how-can-550-channels-resolve-1000-components"></a>
+<h2 id="how-can-550-channels-resolve-5000-components">How can 550 channels resolve 5,000 components?<a class="anchor" aria-label="anchor" href="#how-can-550-channels-resolve-5000-components"></a>
 </h2>
 <p>Stack the matrices vertically and their ordinary matrix rank is at most 550. Yet each channel can contain hundreds of peaks. In logconNMF, <strong>rank counts the components selected under the shape constraints</strong>. Each component has one channel signature and can produce at most one log-concave peak per sample. The timing of the peaks can distinguish sources with similar signatures.</p>
 <details><summary>
@@ -144,15 +144,14 @@ Peak profiles and area recovery in the 16-sample benchmark
 </h3>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Select candidates jointly across channels</strong> by fitting shifted copies of an <a href="articles/estimate-psf.html">estimated or supplied response</a> with native banded grouped L₀ adaptive-ridge screening (or <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a> via <code><a href="reference/sparseDeco.html">sparseDeco()</a></code> / <code><a href="reference/blindDeco.html">blindDeco()</a></code>), optionally accelerated by <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a> channel preclustering.</li>
+<strong>Select candidates jointly across channels.</strong> In a batch of count matrices, <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link">autoSelect</a> fits shifted copies of an <a href="articles/estimate-psf.html">estimated or supplied response</a> to each sample. The grouped L₀ regression uses up to 32 channel sums from <a href="https://tomwenseleers.github.io/autoCluster/" class="external-link">autoCluster</a>. If the baseline is too low, it repeats selection using a background estimated from quiet scans.</li>
 <li>
-<strong>Match candidates across samples</strong> and alternate updates of the shared loadings and individual log-concave profiles. Local updates and disk-backed storage limit memory use.</li>
+<strong>Match candidates across samples.</strong> After alignment, alternate between one set of shared loadings and a log-concave profile for each occurrence. These updates use all original channels on each sample’s own scan grid.</li>
 <li>
-<strong>Update the active set</strong> by adding, dropping or merging components when the penalised deviance decreases on the original channels, supporting unified <code>ic = "prediction"</code> (minimax predictive risk) and <code>ic = "support"</code> (FWER-calibrated support recovery) alongside <code>"gic"</code>, <code>"bic"</code>, <code>"ebic"</code>, <code>"mbic"</code>, and <code>"aic"</code>. The batch benchmarks enabled the optional <a href="reference/logconNMF.html">local search</a> with <code>control = list(penalty_search = TRUE)</code>.</li>
+<strong>Select the rank.</strong> Add, drop or merge components when the penalised deviance decreases. Both benchmarks used the <a href="articles/algorithm.html#optional-support-search-after-factor-refinement">local search</a> (<code>control = list(penalty_search = TRUE)</code>). It checks profile limits, refines alignment from shared peaks and tests whether overlapping signals need one component or two.</li>
 </ol>
-<p><span id="optimality-gap-to-ground-truth-initialised-solution"></span> <span id="convergence-behaviour"></span></p>
 <details><summary>
-The count objective and convergence over eight sweeps
+The count objective and convergence over 11 sweeps
 </summary><p>For the conditional Poisson and quasi-Poisson fits, the selection objective up to a constant is</p>
 <p><span class="math display">
 J = \sum_s D_{\mathrm{Pois}}(Y_s,\mu_s)/\phi_s
@@ -160,8 +159,8 @@ J = \sum_s D_{\mathrm{Pois}}(Y_s,\mu_s)/\phi_s
 \left[\sum_k(\lVert p_k\rVert_0-1)+\sum_{s,k}d(q_{sk})\right].
 </span></p>
 <p>The first term measures lack of fit, allowing for overdispersion. Each shared loading vector costs one parameter fewer than its number of positive entries. A present profile costs the dimension of its fitted piecewise-linear log profile, including amplitude. An absent profile costs nothing. This favours sparse channel loadings and sparse occurrence across samples. <a href="articles/algorithm.html#conditional-count-objective">Count objective</a> · <a href="articles/algorithm.html#common-rank-objective">Other noise models and penalties</a></p>
-<p>In a separate 16-sample run, the GIC decreased monotonically over eight sweeps. The final score differed by <strong>0.29%</strong> from that of a fit started from the true profiles and identities and refined for eight sweeps. This measures agreement between two starts of a nonconvex optimisation.</p>
-<p><a href="reference/figures/full-benchmark-gic-gap.png"><img src="reference/figures/full-benchmark-gic-gap.png" alt="GIC during eight alternating sweeps of the blind fit on 16 chromatograms."></a></p>
+<p>In a separate 16-sample run, the GIC decreased monotonically over 11 sweeps. The final score differed by <strong>0.50%</strong> from that of a fit started from the true profiles and identities and refined for 11 sweeps. This measures agreement between two starts of a nonconvex optimisation.</p>
+<p><a href="reference/figures/full-benchmark-gic-gap.png"><img src="reference/figures/full-benchmark-gic-gap.png" alt="GIC during 11 alternating sweeps of the blind fit on 16 chromatograms."></a></p>
 <p><a href="articles/benchmarks.html#convergence-behaviour">Convergence results</a> · <a href="https://tomwenseleers.github.io/logconNMF/benchmark-gic-trace.csv">Block-level GIC trace</a></p>
 </details><p><span id="choose-a-workflow"></span></p>
 </div>
@@ -252,7 +251,7 @@ Starting values, tensor fits and commercial GC–MS software
 <span>  type <span class="op">=</span> <span class="st">"win.binary"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tomwenseleers.github.io/logconNMF/">logconNMF</a></span><span class="op">)</span></span></code></pre></div>
-<p><strong>logconNMF 0.2.1</strong> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.1.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.1.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.1.tar.gz">Source</a></p>
+<p><strong>logconNMF 0.2.2</strong> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.2.zip">R 4.5 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.2.zip">R 4.6 ZIP</a> · <a href="https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.2.tar.gz">Source</a></p>
 <p><span id="building-from-source"></span></p>
 <p><strong>Build from source</strong></p>
 <p>Install the development versions from GitHub with a C++17 compiler. Windows source builds require <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>.</p>

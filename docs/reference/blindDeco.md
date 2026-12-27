@@ -266,10 +266,13 @@ Methodologically this could be referred to as *generalised / deviance
 matrix factorisation* (Kidzinski et al. 2022; Castiglione et al. 2024;
 Wang & Carvalho 2023), specialised to the case where \\W\\ is a Toeplitz
 single-atom convolutional dictionary matrix and where the matrix
-factorisation is solved via alternating block-coordinate descent, with
-each update being powered by a L\\\_{0}\\ or grouped
-L\\\_{0}\\-penalised generalised linear model (GLM) fit via adaptive
-ridge regularised IRLS.
+factorisation is solved via alternating block-coordinate descent. For a
+fixed kernel,
+[`sparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
+calls
+[`gselect`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+for individual or grouped best subset selection. The kernel update
+conditions on the fitted events.
 
 A classical baseline for Poisson deconvolution is the Richardson-Lucy
 algorithm (Richardson 1972; Lucy 1974). In modern terms, the blind

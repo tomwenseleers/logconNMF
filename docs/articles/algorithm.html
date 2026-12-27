@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,12 +105,11 @@ rank-selection acceptance rules implemented in <code>logconNMF</code>.
 It accompanies the <a href="estimate-psf.html">PSF estimation</a>, <a href="log-concave-nmf.html">single-sample</a> and <a href="simultaneous-nmf.html">multi-sample</a> tutorials as well as the
 <a href="benchmarks.html">Benchmarks</a> and non-chromatographic <a href="calcium-imaging.html">calcium-imaging</a> and <a href="hplc-dad.html">HPLC-DAD</a> applications.</p>
 <div class="section level3">
-<h3 id="solver-overview-conditional-count-vs-general-identity-link-paths">Solver overview: conditional count vs general identity-link
-paths<a class="anchor" aria-label="anchor" href="#solver-overview-conditional-count-vs-general-identity-link-paths"></a>
+<h3 id="solver-overview">Solver overview<a class="anchor" aria-label="anchor" href="#solver-overview"></a>
 </h3>
-<p><code><a href="../reference/logconNMF.html">logconNMF()</a></code> dispatches automatically between two exact
-original-channel solvers depending on the noise family, weights,
-exposure and offset:</p>
+<p><code><a href="../reference/logconNMF.html">logconNMF()</a></code> selects a solver from the noise family,
+weights, exposure and offset. Both solvers score the fitted factors on
+the original channels.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -225,8 +224,35 @@ fixed basis and remain unpenalized. The fitted noise parameters add a
 constant charge to the reported information criterion for that
 dataset.</p>
 <div class="section level3">
+<h3 id="grouped-selection-of-initial-peaks">Grouped selection of initial peaks<a class="anchor" aria-label="anchor" href="#grouped-selection-of-initial-peaks"></a>
+</h3>
+<p>For simultaneous Poisson and quasi-Poisson fits with unit weights and
+exposures and zero offset, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> selects
+rows of the coefficient matrix in a nonnegative identity-link
+regression. Each row represents a candidate peak in one sample. The
+regression uses up to <span class="math inline">q=32</span> channel sums
+by default. With base price <span class="math inline">\lambda_s</span>
+for the sample, the cost of adding a row is <span class="math inline">(\sqrt{q/2}+\sqrt{\lambda_s})^2</span> for <span class="math inline">q&gt;1</span> and <span class="math inline">\lambda_s</span> for one channel. The background
+columns are compulsory.</p>
+<p>If the PSF is narrower than a broad signal, a series of small fitted
+peaks can take the place of the background. To check for this, fit the
+background basis to the row totals and iteratively exclude positive
+excesses with dispersion-scaled Poisson deviance above <span class="math inline">\log n_s</span>. In the remaining scans, compare the
+observed totals with the background from the first grouped fit. If their
+median one-sided deviance also exceeds <span class="math inline">\log
+n_s</span>, repeat selection with a provisional channel-specific
+background fitted on these quiet scans. Then refit all active
+coefficients together. This changes the starting dictionary and can
+increase its preliminary score. Subsequent rank decisions use the
+original-channel objective.</p>
+</div>
+<div class="section level3">
 <h3 id="calibrating-the-adaptive-ridge-and-scoring-a-support">Calibrating the adaptive ridge and scoring a support<a class="anchor" aria-label="anchor" href="#calibrating-the-adaptive-ridge-and-scoring-a-support"></a>
 </h3>
+<p>The banded adaptive-ridge start remains available for single
+matrices, general likelihood fits and explicit
+<code>initial_solver = list(solver = "eigen")</code> requests. The
+quarter factor below applies to its ridge subproblems.</p>
 <p>For one orthogonal Gaussian coordinate, write the dispersion-scaled
 loss as <span class="math inline">h(b-z)^2</span>, with curvature <span class="math inline">h&gt;0</span> and unpenalized estimate <span class="math inline">z</span>. Including the coordinate saves <span class="math inline">hz^2</span> units of deviance and costs <span class="math inline">\lambda c</span>, where <span class="math inline">c</span> is its dimension charge. The adaptive-ridge
 subproblem adds <span class="math inline">a b^2/b_{\rm old}^2</span>. A
@@ -245,7 +271,7 @@ the same quadratic and the group threshold <span class="math inline">h\lVert z\r
 per group uses <span class="math inline">c=1</span>. A charge per
 coefficient in an unrestricted group of size <span class="math inline">m</span> uses <span class="math inline">c=m</span>.
 This calculation assumes equal curvature within the block. The
-nonnegative PSF dictionary fit shares row starts across ions and fits
+adaptive-ridge PSF fit shares row starts across ions and fits
 adaptive-ridge subproblems with ion-specific information. Its selection
 is approximate for correlated PSFs and heterogeneous ions.</p>
 <p>For the conditional NMF updates, dropping, fusing or adding factors
@@ -306,6 +332,41 @@ profiles and spectra on the original channels. The comparison includes
 all profile tails, overlapping compounds and the background. The solver
 keeps a shared identity only if the complete original-penalty GIC
 improves.</p>
+<p>With alignment enabled, the batch search first updates the drift maps
+using shared peak apices. It fits the shift as a function of time with
+log area as a covariate to allow for peak broadening, then maps each
+sample to the reference. Shifts remain within
+<code>alignment_window</code>. The observations stay on their original
+grids.</p>
+<p>For a component seen in only one sample, the solver tries to explain
+its signal using one or two nearby spectra seen in other samples. In the
+same refit it frees the profiles of recurring components whose tails
+overlap the candidate. If the single-sample spectrum has <span class="math inline">m_k</span> positive entries, removing it saves <span class="math inline">m_k-1</span> spectral parameters. The solver accepts
+the replacement only when <span class="math display">
+  \Delta D + \lambda\,\Delta d_{\rm profiles} &lt; \lambda (m_k-1).
+</span> Here <span class="math inline">D</span> is the original-channel
+quasi-deviance, and the change in profile dimension includes every
+profile affected by the refit. A compound with distinctive ions can
+therefore remain in a single sample. The search also tests whether a
+spectrum estimated in one run improves the shared spectrum after
+refitting across the batch.</p>
+<p>For one occurrence with fitted signal <span class="math inline">v_{ij}=h_i p_j</span>, let <span class="math inline">r_{ij}</span> include all other fitted contributions
+and the background. At fixed height, keeping scan <span class="math inline">i</span> saves <span class="math display">
+g_i=\frac{2}{\phi_s}\sum_j\bigl[Y_{ij}\log(1+v_{ij}/r_{ij})-v_{ij}\bigr]
+</span> units of quasi-deviance. The best nonempty subinterval of its
+current support maximises <span class="math inline">\sum_{i=a}^b
+g_i</span>. Subtracting the smallest preceding prefix sum from each
+cumulative sum finds it in linear time. The solver refits the
+log-concave profile on this interval and charges for any change in shape
+dimension. It includes both discarded tails in the comparison. Different
+samples can be processed in parallel.</p>
+<p>For similar overlapping pairs the search can pool spectra across
+disjoint sets of samples or reassign individual occurrences. A change to
+a pair has to beat both the fitted model and a local refit with the
+original assignment. If an assignment changes, the solver checks again
+whether the weakest overlapping occurrence still contributes enough to
+keep it. <code>fit$refinement$batch_moves</code> records accepted
+proposals by type.</p>
 <p><code>control=list(refinement_sweeps=100L, penalty_search=TRUE)</code>
 requests additional alternating sweeps followed by one proposal at four
 times the original price. The stronger price can remove a split peak
@@ -337,13 +398,14 @@ distinguishable spectra.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Form a spectral dictionary.</strong> Calibrate the PSF, form
-its banded design and fit a nonnegative grouped L0 regression across
-channels. For a single sample the independent log-concave fit supplies
-local starts. Repeated acquisitions can share a PSF estimated from
-pooled, count-conserving total-ion traces. Channel aggregation
-accelerates the initial regression. Estimate the original-ion
-intensities by nonnegative least squares. The sparse Gram matrix records
-which initial profiles overlap.</li>
+its banded design and fit a nonnegative grouped L₀ regression with
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for each sample in a batch. For a
+single sample the independent log-concave fit supplies local starts.
+Repeated acquisitions can share a PSF estimated from pooled,
+count-conserving total-ion traces. Channel aggregation accelerates the
+initial regression. Estimate the original-ion intensities by nonnegative
+least squares. The sparse Gram matrix records which initial profiles
+overlap.</li>
 <li>
 <strong>Locate candidate occurrences.</strong> With several samples,
 interpolate each peak’s 1%-height onset on its native scan grid.
@@ -421,10 +483,10 @@ same objective differences.</p>
 </h3>
 <p>The blind fit recovered <strong>all 1,000 compounds and all 8,000
 peaks</strong>, with median profile cosine <strong>0.999994</strong> and
-median absolute area error <strong>0.097%</strong>. In a separate run,
-GIC decreased monotonically over eight sweeps. The final value differed
-by <strong>0.29%</strong> from that of a fit started from the true
-profiles and identities and refined for eight sweeps. See the <a href="benchmarks.html#convergence-behaviour">full chromatogram
+median absolute area error <strong>0.088%</strong>. In a separate run,
+GIC decreased monotonically over 11 sweeps. The final value differed by
+<strong>0.50%</strong> from that of a fit started from the true profiles
+and identities and refined for 11 sweeps. See the <a href="benchmarks.html#convergence-behaviour">full chromatogram
 benchmark</a>.</p>
 <p>When simulation profiles and shared identities are available,
 <code>truth.profiles</code> starts a second fit from those profiles.
@@ -570,19 +632,18 @@ coefficients at one candidate position. Independent selection instead
 uses <span class="math inline">\sum_{rj}\mathbf1\{C_{rj}\ne0\}</span>.
 Background terms are compulsory and unpenalized in the coefficient
 updates.</p>
-<p>Native banded adaptive-ridge IRLS (for factorization initialization)
-and <a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::gselect()</code></a>
-(for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>) solve these
-sparse-selection objectives with optional relaxed refitting. Harmonised
-penalty presets support unified <code>ic = "prediction"</code> (minimax
-predictive risk <span class="math inline">\lambda = 2 + \log p</span>)
-and <code>ic = "support"</code> (FWER-calibrated <span class="math inline">\chi^2_1</span> quantile <span class="math inline">q_{\chi^2_1}(1-\alpha/p)</span> at nominal <span class="math inline">\alpha = 0.05</span>), alongside classic GIC <span class="math inline">\lambda_{\rm IC}=\log p\,\log\log n</span>, AIC
+<p><a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::gselect()</code></a>
+supplies the default grouped regression for the simultaneous count
+solver and for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
+The banded adaptive-ridge start remains the default for single matrices
+and general likelihood fits. Harmonised penalty presets support unified
+<code>ic = "prediction"</code> (minimax predictive risk <span class="math inline">\lambda = 2 + \log p</span>) and
+<code>ic = "support"</code> (FWER-calibrated <span class="math inline">\chi^2_1</span> quantile <span class="math inline">q_{\chi^2_1}(1-\alpha/p)</span> at nominal <span class="math inline">\alpha = 0.05</span>), alongside classic GIC <span class="math inline">\lambda_{\rm IC}=\log p\,\log\log n</span>, AIC
 (<span class="math inline">2</span>), BIC (<span class="math inline">\log n</span>), EBIC, and MBIC. The high-dimensional
 GIC scale follows <a href="https://doi.org/10.1111/rssb.12001" class="external-link">Fan &amp;
-Tang (2013)</a>. The working adaptive ridge uses a quarter of the
-selection scale with the appropriate dispersion factor. The grouped
-candidate fit supplies a support for the factorization; its final <a href="#rank-selection">rank-selection criterion</a> has an explicit
-original-channel compound charge.</p>
+Tang (2013)</a>. The grouped candidate fit supplies an initial support.
+The final <a href="#rank-selection">rank-selection criterion</a> has an
+explicit original-channel compound charge.</p>
 <p>The sparse pulse-train formulation was inspired by <a href="https://doi.org/10.1016/j.aca.2011.05.030" class="external-link">de Rooi &amp; Eilers
 (2011)</a>. Our extensions add the information-criterion regularization
 preset, grouped selection approximating BSGS, and Poisson or
@@ -1362,7 +1423,8 @@ variance-matched Poisson working weights</p>
 w^{\rm pilot}_{ij}=w_{ij}\,
 \frac{\widetilde\mu_{ij}}{\operatorname{Var}(Y_{ij}\mid\widetilde\mu_{ij},\nu)}.
 </span></p>
-<p>It fits grouped nonnegative banded adaptive-ridge IRLS (or
+<p>For the general identity-link solver this pilot uses grouped
+nonnegative banded adaptive-ridge IRLS (or
 <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when
 <code>initial_solver = list(solver = "autoSelect")</code> is requested)
 on the PSF design with compulsory background, using the unadjusted <span class="math inline">\lambda_{\rm IC}</span>. The starting search and
@@ -1780,15 +1842,14 @@ processes and temporary storage require additional memory.</p>
 <div class="section level2">
 <h2 id="methodological-foundations-and-implementation">Methodological foundations and implementation<a class="anchor" aria-label="anchor" href="#methodological-foundations-and-implementation"></a>
 </h2>
-<p>Sparse pulse-train regression builds on de Rooi &amp; Eilers, with
-native banded adaptive-ridge IRLS for initialization and
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for fixed- and blind-PSF
-deconvolution (<code><a href="../reference/sparseDeco.html">sparseDeco()</a></code>, <code><a href="../reference/blindDeco.html">blindDeco()</a></code>).
-Eilers’ work motivates positive shape-constrained profiles; generalized
-and deviance matrix factorization provide the likelihood framework.
-Bregman and size-adjusted Poisson clustering
-(<code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>) supply spectral and channel
-geometries.</p>
+<p>Sparse pulse-train regression builds on de Rooi &amp; Eilers. The
+conditional batch initializer uses <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>,
+as do <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
+Single-sample fits retain the banded adaptive-ridge start. Eilers’ work
+motivates positive shape-constrained profiles; generalized and deviance
+matrix factorization provide the likelihood framework. Bregman and
+size-adjusted Poisson clustering (<code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>)
+supply spectral and channel geometries.</p>
 <p>The likelihood-based hard shape solves, complete original-channel
 rank moves, windowed kernel checkpoints and simultaneous
 normalization/acceptance rules above describe the logconNMF algorithms.

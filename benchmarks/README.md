@@ -17,6 +17,28 @@ the dependency on GCMSprime for drawing them.
   The timer excludes simulation and the evaluation against the generating spectra.
 - The [window controls](../NMFbenchmarks/BENCHMARK.md) compare one and sixteen
   injections with the same local MCR and tensor methods.
-- The [16-sample comparison](https://github.com/tomwenseleers/GCMSprime/tree/master/GCMSbenchmark/inst/benchmarks/results)
-  includes the Windows R 4.6.2 rerun, a separate GIC trace and the peak-level
-  scores used to draw the figures.
+
+## Full chromatograms
+
+For both batches use GCMSprime 0.2.1, logconNMF 0.2.2, autoSelect 0.1.2
+and autoCluster 0.1.0. See the [16-sample R example](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html)
+and the [100-sample protocol](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000).
+Use the same simulated CDFs and independent standard to reproduce the scores.
+Each run used a total of 16 threads with ten independent PSF windows,
+eight sample workers and `batch = list(workers = 8L, coupling = list(penalty_search = TRUE))`.
+The 100-sample fit used `options(logconNMF.stripe_MiB = 4096L)`.
+The timed fits use only the chromatograms and the standard. Score the
+exported factors after fitting. The [GIC trace](results/gic-trace.csv)
+uses a separate 16-sample run.
+
+- [Both batches](results/batch-summary.csv) and [accepted proposals](results/batch-search.csv)
+- [16 samples on two R versions](results/batch16-gcmsprime-r-versions.csv),
+  [software comparison](results/batch16-benchmark.csv) and
+  [cross-sample groups](results/batch16-group-recovery.csv)
+- [100-sample timing](results/batch100-timing.csv) and
+  [validation](results/batch100-validation.csv)
+
+In `batch-summary.csv`, `complete_no_extra` counts a compound only if one
+factor recovered exactly its set of true injections and no other compound
+received credit for that factor. `median_pct` and the other area errors use
+matched peaks. The raw 100-sample validation file reports errors as fractions.

@@ -74,9 +74,9 @@
 #' (Kidzinski et al. 2022; Castiglione et al. 2024; Wang & Carvalho 2023), 
 #' specialised to the case where \eqn{W} is a Toeplitz single-atom convolutional 
 #' dictionary matrix and where the matrix factorisation is solved via
-#' alternating block-coordinate descent, with each update being powered by 
-#' a L\eqn{_{0}} or grouped L\eqn{_{0}}-penalised generalised linear model (GLM)
-#' fit via adaptive ridge regularised IRLS.
+#' alternating block-coordinate descent. For a fixed kernel, \code{\link{sparseDeco}}
+#' calls \code{\link[autoSelect]{gselect}} for individual or grouped
+#' best subset selection. The kernel update conditions on the fitted events.
 #'
 #' A classical baseline for Poisson deconvolution is the
 #' Richardson-Lucy algorithm (Richardson 1972; Lucy 1974). In modern

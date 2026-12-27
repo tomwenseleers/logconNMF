@@ -569,6 +569,35 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// disk_refit_intervals
+int disk_refit_intervals(List data, NumericMatrix spectra, double price, int threads);
+RcppExport SEXP _logconNMF_disk_refit_intervals(SEXP dataSEXP, SEXP spectraSEXP, SEXP priceSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type spectra(spectraSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(disk_refit_intervals(data, spectra, price, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// disk_spectral_offers
+List disk_spectral_offers(List data, NumericMatrix spectra, IntegerVector ids, double price, int threads);
+RcppExport SEXP _logconNMF_disk_spectral_offers(SEXP dataSEXP, SEXP spectraSEXP, SEXP idsSEXP, SEXP priceSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type spectra(spectraSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type ids(idsSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(disk_spectral_offers(data, spectra, ids, price, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cc_cone
 NumericVector cc_cone(const Eigen::Map<Eigen::MatrixXd>& design, const Eigen::Map<Eigen::VectorXd>& y);
 RcppExport SEXP _logconNMF_cc_cone(SEXP designSEXP, SEXP ySEXP) {
@@ -1267,6 +1296,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_disk_support", (DL_FUNC) &_logconNMF_disk_support, 5},
     {"_logconNMF_span_bounds", (DL_FUNC) &_logconNMF_span_bounds, 2},
     {"_logconNMF_disk_screen", (DL_FUNC) &_logconNMF_disk_screen, 6},
+    {"_logconNMF_disk_refit_intervals", (DL_FUNC) &_logconNMF_disk_refit_intervals, 4},
+    {"_logconNMF_disk_spectral_offers", (DL_FUNC) &_logconNMF_disk_spectral_offers, 5},
     {"_logconNMF_cc_cone", (DL_FUNC) &_logconNMF_cc_cone, 2},
     {"_logconNMF_cc_scan_unmix", (DL_FUNC) &_logconNMF_cc_scan_unmix, 7},
     {"_logconNMF_cc_gram_nnls", (DL_FUNC) &_logconNMF_cc_gram_nnls, 3},

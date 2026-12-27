@@ -877,3 +877,164 @@ NumericMatrix disk_screen(List data,NumericMatrix spectra,IntegerMatrix first,In
       }});
     return out;
 }
+
+
+// A thread owns a sample's tile cache. Within a sample, visit profiles in
+// order so an accepted interval changes the offset for the next update.
+static std::vector<DiskSample> local_samples(List data, const View &p) {
+    std::vector<DiskSample> samples;
+    for (SEXP s : data) {
+        samples.emplace_back(Environment(s));
+        const auto &x = samples.back();
+        if (x.h->cols.size() != size_t(p.rows) || x.t.size() != size_t(x.h->n) ||
+            x.y->m != p.cols || x.mu->m != p.cols || x.bg->m != p.cols ||
+            x.y->n != x.h->n || x.mu->n != x.h->n || x.bg->n != x.h->n || !(x.phi > 0))
+            stop("Incompatible count data, profiles and shared spectra.");
+    }
+    return samples;
+}
+
+// At fixed heights the gain is additive over scans. A prefix minimum
+// identifies the maximum-gain nonempty subinterval in one pass. The
+// update is conditional on the original ions, including the two tails.
+static bool trim_interval(DiskSample &x, int k, const std::vector<int> &ions,
+                          const Vec &p, double price) {
+    Span &s = x.h->cols[k];
+    const int n = s.v.size(), m = ions.size();
+    if (n < 2 || m == 0) return false;
+    Window full(n, m);
+    Vec old(full.y.size());
+    long double sum = 0;
+    double floor = 0, best = -std::numeric_limits<double>::infinity();
+    int pos = 0, first = 0, last = n;
+    for (int i = 0; i < n; ++i) {
+        long double g = 0;
+        for (int j = 0; j < m; ++j) {
+            const size_t a = size_t(i) * m + j;
+            const double v = s.v[i] * p[j];
+            old[a] = x.mu->get(s.lo+i, ions[j]);
+            full.o[a] = std::max(old[a] - v, x.bg->get(s.lo+i, ions[j]));
+            full.y[a] = x.y->get(s.lo+i, ions[j]);
+            g += full.y[a] * std::log1p(v / full.o[a]) - v;
+        }
+        sum += 2. * double(g) / x.phi;
+        const double total = double(sum);
+        if (total - floor > best) {
+            first = pos;
+            last = i + 1;
+            best = total - floor;
+        }
+        if (total < floor) {
+            floor = total;
+            pos = i + 1;
+        }
+    }
+    if (first == 0 && last == n) return false;
+    Window w(last - first, m);
+    std::copy_n(full.o.begin() + size_t(first)*m, w.o.size(), w.o.begin());
+    std::copy_n(full.y.begin() + size_t(first)*m, w.y.size(), w.y.begin());
+    Vec t(x.t.begin()+s.lo, x.t.begin()+s.end());
+    Vec h(s.v.begin()+first, s.v.begin()+last);
+    double gain = 0;
+    const Vec fit = w.update(Vec(t.begin()+first, t.begin()+last), p, h, x.phi, price, gain);
+    if (!(logcon_counts::maximum(fit) > 0)) return false;
+    Vec next(n);
+    std::copy(fit.begin(), fit.end(), next.begin()+first);
+    long double delta = 0;
+    for (int j = 0; j < m; ++j)
+        for (int i = 0; i < n; ++i) {
+            const size_t a = size_t(i)*m + j;
+            full.o[a] += next[i]*p[j];
+            delta += loss_delta(full.y[a], old[a], full.o[a]);
+        }
+    const int df = logcon_counts::face(t, next) - logcon_counts::face(t, s.v);
+    if (!(2. / x.phi * double(delta) + price * df < -1e-5)) return false;
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < m; ++j)
+            x.mu->put(s.lo+i, ions[j], full.o[size_t(i)*m+j]);
+    s.replace(s.lo, next);
+    return true;
+}
+
+// [[Rcpp::export]]
+int disk_refit_intervals(List data, NumericMatrix spectra, double price, int threads) {
+    View p(spectra);
+    auto samples = local_samples(data, p);
+    std::vector<std::vector<int>> ions(p.rows);
+    std::vector<Vec> signatures(p.rows);
+    for (int j = 0; j < p.cols; ++j)
+        for (int k = 0; k < p.rows; ++k)
+            if (p(k,j) > 0) {
+                ions[k].push_back(j);
+                signatures[k].push_back(p(k,j));
+            }
+    std::vector<int> accepted(samples.size());
+    parallel_blocks(samples.size(), threads, [&](int si) {
+        for (int k = 0; k < p.rows; ++k)
+            if (trim_interval(samples[si], k, ions[k], signatures[k], price)) ++accepted[si];
+    });
+    return std::accumulate(accepted.begin(), accepted.end(), 0);
+}
+
+// A sample-specific spectrum is a proposal for a joint fit. It is never
+// written to the model. Return candidates in sample and factor order.
+// [[Rcpp::export]]
+List disk_spectral_offers(List data, NumericMatrix spectra, IntegerVector ids,
+                          double price, int threads) {
+    View p(spectra);
+    auto samples = local_samples(data, p);
+    auto active = indexes(ids);
+    for (int k : active) if (k < 0 || k >= p.rows) stop("Invalid component index.");
+    struct Offer { int k; double gain, mass; Vec q; };
+    std::vector<std::vector<Offer>> out(samples.size());
+    parallel_blocks(samples.size(), threads, [&](int si) {
+        auto &x = samples[si];
+        for (int k : active) {
+            const auto &s = x.h->cols[k];
+            const int n = s.v.size();
+            if (!n) continue;
+            const int m = p.cols;
+            Vec y(size_t(n)*m), off(y.size()), mu(y.size()), h(n), q(m);
+            for (int i = 0; i < n; ++i) {
+                h[i] = s.v[i] / x.phi;
+                for (int j = 0; j < m; ++j) {
+                    const size_t a = size_t(j)*n+i;
+                    mu[a] = x.mu->get(s.lo+i, j);
+                    y[a] = x.y->get(s.lo+i, j);
+                    off[a] = std::max(mu[a] - s.v[i]*p(k,j), x.bg->get(s.lo+i, j));
+                }
+            }
+            const double total = std::accumulate(h.begin(), h.end(), 0.);
+            Vec response(n), offset(n);
+            long double gain = 0, mass = 0;
+            int df = -1;
+            for (int j = 0; j < m; ++j) {
+                const size_t start = size_t(j)*n;
+                for (int i = 0; i < n; ++i) {
+                    response[i] = y[start+i] / x.phi;
+                    offset[i] = off[start+i] / x.phi;
+                }
+                q[j] = logcon_counts::solve_ion(response.data(), offset.data(), h.data(),
+                                               n, total, p(k,j), price, false).value;
+                if (q[j] > 0) ++df;
+                mass += q[j];
+                for (int i = 0; i < n; ++i)
+                    gain += loss_delta(y[start+i], off[start+i] + s.v[i]*q[j], mu[start+i]);
+            }
+            const double change = 2. / x.phi * double(gain) - price * df;
+            if (mass > 0 && change > 0) {
+                for (double &v : q) v /= double(mass);
+                out[si].push_back({k+1, change, double(mass), std::move(q)});
+            }
+        }
+    });
+    size_t size = 0;
+    for (const auto &v : out) size += v.size();
+    List ans(size);
+    size_t at = 0;
+    for (size_t si = 0; si < out.size(); ++si)
+        for (const auto &item : out[si])
+            ans[at++] = List::create(_["si"] = int(si+1), _["k"] = item.k, _["gain"] = item.gain,
+                                     _["ratio"] = item.mass, _["q"] = item.q);
+    return ans;
+}
