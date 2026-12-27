@@ -228,7 +228,7 @@ J = \sum_s D_{\mathrm{Pois}}(Y_s,\mu_s)/\phi_s
 </tbody>
 </table>
 <p>Other NMF methods also select rank. <a href="https://doi.org/10.1109/TPAMI.2012.240" class="external-link">Automatic relevance determination</a> prunes an initially oversized model. <a href="https://doi.org/10.1162/NECO_a_00980" class="external-link">Squires et al.</a> selected rank 150 by minimum description length on a simulated 1,000 × 2,000 matrix. Neither formulation uses the one-peak-per-sample constraint to count components across a batch.</p>
-<p>In a <a href="articles/benchmarks.html#mcr-window">150-scan window across 16 samples</a>, the calibrated fit selected 18 factors, including neighbouring tails. It recovered 120 of 120 interior peaks at <strong>0.182% median absolute area error</strong>. Given the 15-component interior rank, MCR-ALS 2.0 recovered 120 of 120 at <strong>1.99%</strong> error.</p>
+<p>In a <a href="articles/benchmarks.html#mcr-window">150-scan window across 16 samples</a>, the calibrated fit selected 18 factors, including neighbouring tails. It recovered 120 of 120 interior peaks at <strong>0.158% median absolute area error</strong>. Given the 15-component interior rank, MCR-ALS 2.0 recovered 120 of 120 at <strong>1.99%</strong> error.</p>
 <details><summary>
 Starting values, tensor fits and commercial GC–MS software
 </summary><p>With 19 starting components and a background supplied by GCMSprime, MCR-ALS 2.0 recovered 120 of 120 interior peaks, CP recovered 115 and flexible PARAFAC2 recovered 120. The corresponding median absolute area errors were 1.21%, 8.62% and 17.05%. These tests isolate refinement from the initial selection of components.</p>

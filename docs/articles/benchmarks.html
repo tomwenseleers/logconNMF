@@ -717,7 +717,7 @@ manual</a> · <a href="https://mcrals.wordpress.com/download/mcr-als-2-0-toolbox
 <td align="right">0.782 [0.270, 2.32]</td>
 <td align="right">0.0647–10.17</td>
 <td align="right">99.94%</td>
-<td align="right">4.95</td>
+<td align="right">4.82</td>
 </tr>
 <tr class="even">
 <td align="left">Covariance, data-only</td>
@@ -842,10 +842,10 @@ the acid factor. GCMSprime chose rank 8 automatically and assigned
 <td align="right">120/120</td>
 <td align="right">20</td>
 <td align="right">0</td>
-<td align="right">0.182 [0.0963, 0.456]</td>
-<td align="right">0.00573–4.64</td>
-<td align="right">99.85%</td>
-<td align="right">20.56</td>
+<td align="right">0.158 [0.0556, 0.347]</td>
+<td align="right">0.000331–3.85</td>
+<td align="right">99.76%</td>
+<td align="right">33.04</td>
 </tr>
 <tr class="even">
 <td align="left">Covariance, data-only</td>
@@ -930,13 +930,13 @@ respectively.</p>
 <p>GCMSprime selected <strong>18 factors</strong>. It matched
 <strong>120/120</strong> interior peaks and 20 identifiable tails,
 leaving <strong>0 unassigned</strong>. Median absolute area error was
-<strong>0.182%</strong> for the matched interior peaks. The median
-fitted acid area was <strong>99.85%</strong> of truth. For the eight
-peaks in sample 002 the joint fit gave a median error of
-<strong>0.306%</strong>, compared with <strong>0.782%</strong> in the
-single-sample fit. Given the interior count, R ALS and MCR-ALS 2.0 gave
-joint-fit errors of 4.09% and 1.74% for the matched peaks of this
-injection. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Reference
+<strong>0.158%</strong> for the matched interior peaks. The median
+fitted acid area was <strong>99.76%</strong> of truth. In sample 002,
+fitting that injection alone gave a lower median error
+(<strong>0.782%</strong>) than fitting them jointly with the other 15
+injections (<strong>1.04%</strong>). Given the interior count, R ALS and
+MCR-ALS 2.0 gave joint-fit errors of 4.09% and 1.74% for the matched
+peaks of this injection. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Reference
 fits, settings and timing scopes</a></p>
 <div class="float">
 <img src="figures/window-acid-mcr.png" alt="Fitted and true shark-fin profiles for the same injection, analysed alone and jointly using a calibrated PSF for GCMSprime and data-only starts at the supplied interior ranks for the two MCR methods."><div class="figcaption">Fitted and true shark-fin profiles for the same
@@ -945,21 +945,21 @@ GCMSprime and data-only starts at the supplied interior ranks for the
 two MCR methods.</div>
 </div>
 <p>The acid in sample 002 illustrates the change in recovered area from
-a single injection to a joint fit. GCMSprime recovered 99.94% and
-100.71% of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0
-210.77% and 102.40%, respectively. The tables summarise the acid ratio
-across the positive injections in each fit. We matched shared spectra to
-interior identities one-to-one at cosine ≥0.70, then called an
-occurrence above 1% of that factor’s largest area across the selected
-injections. In the single sample this includes each positive factor. An
-extra call counted as a real tail if both its spectral and temporal
-cosines reached 0.70 against a distinct outside-window compound
-contributing at least one count. Area accuracy is scored on
-true-positive interior occurrences. Acid area recovery is scored across
-all injections in which the acid was present. Timings are single serial
-measurements on the benchmark laptop (R 4.5.0, ALS 0.0.7, MATLAB R2025b,
-four MATLAB computational threads). They include rank diagnostics for
-automatic runs and process startup for MATLAB. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Per-occurrence
+a single injection to a joint fit. GCMSprime recovered 99.94% and 96.83%
+of its true area, R ALS 66.61% and 110.33%, and MCR-ALS 2.0 210.77% and
+102.40%, respectively. The tables summarise the acid ratio across the
+positive injections in each fit. We matched shared spectra to interior
+identities one-to-one at cosine ≥0.70, then called an occurrence above
+1% of that factor’s largest area across the selected injections. In the
+single sample this includes each positive factor. An extra call counted
+as a real tail if both its spectral and temporal cosines reached 0.70
+against a distinct outside-window compound contributing at least one
+count. Area accuracy is scored on true-positive interior occurrences.
+Acid area recovery is scored across all injections in which the acid was
+present. Timings are single serial measurements on the benchmark laptop
+(R 4.5.0, ALS 0.0.7, MATLAB R2025b, four MATLAB computational threads).
+They include rank diagnostics for automatic runs and process startup for
+MATLAB. <a href="https://github.com/tomwenseleers/logconNMF/tree/master/NMFbenchmarks/inst/benchmarks" class="external-link">Per-occurrence
 results and solver-only timings</a></p>
 </div>
 <div class="section level3">

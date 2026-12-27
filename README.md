@@ -221,7 +221,7 @@ components across a batch.
 
 In a [150-scan window across 16 samples](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#mcr-window),
 the calibrated fit selected 18 factors, including neighbouring tails.
-It recovered 120 of 120 interior peaks at **0.182% median absolute area error**.
+It recovered 120 of 120 interior peaks at **0.158% median absolute area error**.
 Given the 15-component interior rank, MCR-ALS 2.0 recovered 120 of
 120 at **1.99%** error.
 
