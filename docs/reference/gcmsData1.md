@@ -19,15 +19,21 @@ data(gcmsData1)
 A numeric matrix with 119 rows (time slices) and 670 columns (m/z
 values).
 
-Rows
+- Rows:
 
-: Individual full-scan acquisitions (time scans). Row names give the
+  Individual full-scan acquisitions (time scans). Row names give the
   scan mid-point in minutes (26.80 \<= RT \<= 27.20).
 
-Columns
+- Columns:
 
-: Unit-mass channels, m/z 30:699. Column names are the integer m/z
+  Unit-mass channels, m/z 30:699. Column names are the integer m/z
   values.
+
+- Alkane standard:
+
+  `attr(gcmsData1, "alkanes_TIC")` contains the total ion chromatogram
+  of a C9 to C40 alkane standard from the same batch. The names give
+  retention times in minutes, from 2.00 to 62.50.
 
 ## Source
 

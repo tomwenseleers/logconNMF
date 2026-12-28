@@ -12,13 +12,9 @@ A numeric matrix with 119 rows (time slices) and 670 columns (m/z values).
               (26.80 <= RT <= 27.20).}
   \item{Columns}{Unit-mass channels, m/z 30:699.
                 Column names are the integer m/z values.}
-Additional attribute:
-\itemize{
-  \item \code{attr(gcmsData1, "alkanes_TIC")}: named numeric vector with
-        the total ion chromatogram of a C9 to C40 alkane ladder standard run
-        in the same sample batch; names give the retention time in minutes;
-        the total ion trace for the entire chromatogram is included.
-}
+  \item{Alkane standard}{\code{attr(gcmsData1, "alkanes_TIC")} contains the
+    total ion chromatogram of a C9 to C40 alkane standard from the same
+    batch. The names give retention times in minutes, from 2.00 to 62.50.}
 }
 }
 \source{

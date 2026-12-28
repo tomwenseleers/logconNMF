@@ -3,10 +3,14 @@
 A 6 min segment (RT 19.00-25.00 min) of a GC/MS chromatogram recorded
 from the SPME-headspace of beer. Data were acquired on a Thermo ISQ
 single-quad coupled to a 30 m x 0.25 mm x 0.25 um RXi-5Sil MS column
-using a DVB/Carboxen/PDMS (50/30 um) fibre. Many volatiles co-elute in
-this interval, including by a prominent, triangular, "shark-fin"
-octanoic-acid peak whose apex lies at RT 21.50 min. For details see
-Schreurs et al. Nature Communications 2024.
+using a DVB/Carboxen/PDMS (50/30 um) fibre. A broad, asymmetric peak
+attributed to octanoic acid overlaps several other volatiles. In the
+[reference
+analysis](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html),
+the fitted profile peaks at 22.30 min. Individual ion traces also
+contain contributions from co-eluting compounds and can peak at
+different times. See Schreurs et al. (2024) for the experimental
+details.
 
 ## Usage
 
@@ -19,15 +23,21 @@ data(gcmsData2)
 A numeric matrix with 1764 rows (time slices) and 518 columns (m/z
 values).
 
-Rows
+- Rows:
 
-: Individual full-scan acquisitions (time scans). Row names give the
+  Individual full-scan acquisitions (time scans). Row names give the
   scan mid-point in minutes (19.00 \<= RT \<= 25.00).
 
-Columns
+- Columns:
 
-: Unit-mass channels, m/z 33:550. Column names are the integer m/z
+  Unit-mass channels, m/z 33:550. Column names are the integer m/z
   values.
+
+- Alkane standard:
+
+  `attr(gcmsData2, "alkanes_TIC")` contains the total ion chromatogram
+  of a C7 to C22 alkane standard from the same batch. The names give
+  retention times in minutes, from 6.00 to 50.87.
 
 ## Source
 

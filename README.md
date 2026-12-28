@@ -266,7 +266,7 @@ install.packages(
 library(logconNMF)
 ```
 
-**logconNMF 0.2.3** · [R 4.5 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.3.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.3.zip) · [Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.3.tar.gz)
+**logconNMF 0.2.4** · [R 4.5 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.4.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.4.zip) · [Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.4.tar.gz)
 
 <span id="building-from-source"></span>
 

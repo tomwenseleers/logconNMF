@@ -19,7 +19,7 @@ see Van Oystaeyen et al. Science 2014."><meta property="og:image" content="https
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,12 +86,10 @@ see Van Oystaeyen et al. Science 2014.</p>
 <dd><p>Unit-mass channels, m/z 30:699.
                 Column names are the integer m/z values.</p></dd>
 
-Additional attribute:
-
-   <code>attr(gcmsData1, "alkanes_TIC")</code>: named numeric vector with
-        the total ion chromatogram of a C9 to C40 alkane ladder standard run
-        in the same sample batch; names give the retention time in minutes;
-        the total ion trace for the entire chromatogram is included.
+  <dt>Alkane standard</dt>
+<dd><p><code>attr(gcmsData1, "alkanes_TIC")</code> contains the
+    total ion chromatogram of a C9 to C40 alkane standard from the same
+    batch. The names give retention times in minutes, from 2.00 to 62.50.</p></dd>
 
 
 </dl></div>

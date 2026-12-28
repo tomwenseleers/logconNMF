@@ -55,7 +55,7 @@ data.frame(
   seconds = round(elapsed, 2)
 )
 #>   true_rank estimated_rank rank_exact seconds
-#> 1        10             10       TRUE    2.84
+#> 1        10             10       TRUE    3.52
 ```
 
 The fit selected **10 components** for a true rank of **10**. The

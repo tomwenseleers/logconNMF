@@ -145,7 +145,7 @@ knitr::kable(summary_tbl, align = "lrrrrrr")
 | compound5 | Compound 5 | 0.55 | 7.48 | 7.48 | 1.0000 | 0.9998 | 1.52 |
 | compound6 | Compound 6 | 0.18 | 8.33 | 8.33 | 0.9999 | 0.9998 | 1.38 |
 
-In **1.02 seconds**,
+In **1.23 seconds**,
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
 recovers the exact chemical rank (**6 / 6**), exact apex retention times
 for all six co-eluting analytes, minimum elution-profile cosine

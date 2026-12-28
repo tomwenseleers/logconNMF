@@ -544,12 +544,12 @@ fit <- splogconNMF(X, Y, background = B, family = poisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 fit
 #> Sparse log-concave NMF (poisson)
-#> 5 compounds; 8 channels; 0.14 s
+#> 5 compounds; 8 channels; 0.19 s
 #> dispersion = 1; theta = 1; lag-one correlation = 0
 #> GIC = 15440.6559
 c(compounds = fit$rank, GIC = GIC(fit), seconds = fit$seconds[["total"]])
 #> compounds       GIC   seconds
-#>      5.00  15440.66      0.14
+#>      5.00  15440.66      0.19
 # Broad profiles with nearly identical shapes can share complementary ion sets.
 # A conservative fusion pass runs on all original channels after preclustering.
 fit$contained_fusion

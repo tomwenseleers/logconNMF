@@ -1,5 +1,5 @@
 Package: logconNMF
-Version: 0.2.3
+Version: 0.2.4
 Depends: R (>= 4.1.0)
 Imports: parallel, autoSelect (>= 0.1.3), autoCluster (>= 0.1.1),
         Matrix, Rcpp, cobs, gsignal, methods, stats, graphics,
@@ -8,4 +8,4 @@ LinkingTo: Rcpp, RcppEigen
 Suggests: ALS, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv
 License: GPL (>= 2)
 Archs: x64
-MD5sum: c186c4215dd64b5af8e076ca1b076e24
+MD5sum: 409a5bbab30eeaeb261a0841683458a9

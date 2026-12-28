@@ -1,5 +1,13 @@
 # Changelog
 
+## logconNMF 0.2.4
+
+- Correct the description of the broad acid peak in `gcmsData2`. The
+  fitted profile in the reference analysis peaks at 22.30 min.
+- Include the alkane calibration traces in the online format
+  descriptions of both example matrices. Data, fitting code and
+  benchmarks are unchanged.
+
 ## logconNMF 0.2.3
 
 - Reconstruct predictions in blocks when available memory is low.

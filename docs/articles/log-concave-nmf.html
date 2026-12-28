@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,8 +128,8 @@ GitHub (Windows source builds require <a href="https://cran.r-project.org/bin/wi
 <h2 id="example-1-six-co-eluting-hydrocarbons-gcmsdata1">Example 1: Six co-eluting hydrocarbons (<code>gcmsData1</code>)<a class="anchor" aria-label="anchor" href="#example-1-six-co-eluting-hydrocarbons-gcmsdata1"></a>
 </h2>
 <p>The bundled <code>gcmsData1</code> window (119 scans × 670 mass
-channels) contains six strongly overlapping cuticular hydrocarbons on a
-flat baseline. Supply a quick starting Gaussian PSF
+channels) contains six overlapping components in an ant cuticular
+extract on a flat baseline. Supply a quick starting Gaussian PSF
 (<code><a href="../reference/estimatePSF.html">estimatePSF()</a></code>), a constant background column, and fit with
 <code><a href="../reference/logconNMF.html">logconNMF()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -183,8 +183,10 @@ scans × 518 ions) mixes narrow co-eluting peaks with a broad, sharply
 asymmetric shark-fin acid peak on a drifting baseline. Replacing the
 constant column <code>B</code> with a low-dimensional B-spline basis
 handles the baseline automatically while log-concave profile refinement
-adapts to both narrow and shark-fin shapes (rank 43, quasi-GIC
-1,003,853, 30.78 s on eight threads):</p>
+adapts to both narrow and shark-fin shapes. In the <a href="benchmarks.html#single-sample-deconvolution-timings">benchmark</a>,
+the fit selected 43 components in 30.78 s on eight threads. The broadest
+fitted profile peaked at 22.30 min. At 1% of its maximum height it
+spanned 2.61 min and overlapped the apices of 21 other components.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">gcmsData2</span><span class="op">)</span></span>
 <span><span class="va">Y2</span> <span class="op">&lt;-</span> <span class="va">gcmsData2</span></span>
@@ -202,7 +204,13 @@ adapts to both narrow and shark-fin shapes (rank 43, quasi-GIC
 <span>                  control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>initial_relaxed <span class="op">=</span> <span class="cn">TRUE</span>, fusion_passes <span class="op">=</span> <span class="fl">0L</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit2</span><span class="op">$</span><span class="va">rank</span></span>
-<span><span class="va">fit2</span><span class="op">$</span><span class="va">conditional_objective</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span>  <span class="co"># 1,003,853 in the reference fit</span></span>
+<span></span>
+<span><span class="co"># Width at 1% of each component's own maximum</span></span>
+<span><span class="va">H</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">$</span><span class="va">H</span><span class="op">)</span></span>
+<span><span class="va">width</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">H</span>, <span class="fl">2L</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">t2</span><span class="op">[</span><span class="va">h</span> <span class="op">&gt;=</span> <span class="fl">0.01</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">h</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">broadest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">width</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>apex_min <span class="op">=</span> <span class="va">t2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">H</span><span class="op">[</span>, <span class="va">broadest</span><span class="op">]</span><span class="op">)</span><span class="op">]</span>, width_min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">width</span><span class="op">[</span><span class="va">broadest</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
 <img src="../reference/figures/gcms-data2-profiles-spectra.png" alt="Log-concave profiles and full-channel spectra, including the broad component"><div class="figcaption">Log-concave profiles and full-channel spectra,
 including the broad component</div>

@@ -42,7 +42,7 @@ library(logconNMF)
 ## Example 1: Six co-eluting hydrocarbons (`gcmsData1`)
 
 The bundled `gcmsData1` window (119 scans × 670 mass channels) contains six
-strongly overlapping cuticular hydrocarbons on a flat baseline. Supply a quick
+overlapping components in an ant cuticular extract on a flat baseline. Supply a quick
 starting Gaussian PSF (`estimatePSF()`), a constant background column, and fit
 with `logconNMF()`:
 
@@ -93,7 +93,11 @@ The bundled beer-headspace window (`gcmsData2`, 1,764 scans × 518 ions) mixes
 narrow co-eluting peaks with a broad, sharply asymmetric shark-fin acid peak on
 a drifting baseline. Replacing the constant column `B` with a low-dimensional
 B-spline basis handles the baseline automatically while log-concave profile
-refinement adapts to both narrow and shark-fin shapes (rank 43, quasi-GIC 1,003,853, 30.78 s on eight threads):
+refinement adapts to both narrow and shark-fin shapes. In the
+[benchmark](benchmarks.html#single-sample-deconvolution-timings), the fit
+selected 43 components in 30.78 s on eight threads. The broadest fitted
+profile peaked at 22.30 min. At 1% of its maximum height it spanned 2.61 min
+and overlapped the apices of 21 other components.
 
 ```r
 data(gcmsData2)
@@ -112,7 +116,13 @@ fit2 <- logconNMF(Y2, X = psf2$X, time = t2, background = B2,
                   control = list(initial_relaxed = TRUE, fusion_passes = 0L))
 
 fit2$rank
-fit2$conditional_objective
+GIC(fit2)  # 1,003,853 in the reference fit
+
+# Width at 1% of each component's own maximum
+H <- as.matrix(fit2$H)
+width <- apply(H, 2L, function(h) diff(range(t2[h >= 0.01 * max(h)])))
+broadest <- which.max(width)
+c(apex_min = t2[which.max(H[, broadest])], width_min = unname(width[broadest]))
 ```
 
 ![Log-concave profiles and full-channel spectra, including the broad component](../reference/figures/gcms-data2-profiles-spectra.png)
