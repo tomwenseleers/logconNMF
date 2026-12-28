@@ -40,11 +40,14 @@ slcn_temporal_order <- function(model) {
 
 slcn_initial_solver <- function(settings = list()) {
   allowed <- c("solver", "method", "precond", "tol", "maxit", "max.memory",
-               "NaturalOrdering", "engine", "max_sweeps")
+               "NaturalOrdering", "engine", "max_sweeps", "ordered")
   if (!is.list(settings) || (length(settings) && (is.null(names(settings)) ||
       anyNA(names(settings)) || any(!nzchar(names(settings))) || anyDuplicated(names(settings)) ||
       length(setdiff(names(settings), allowed)))))
     stop("Use a named initial_solver list of valid solver settings.", call. = FALSE)
+  if (!is.null(settings$ordered) && (!is.logical(settings$ordered) ||
+      length(settings$ordered)!=1L || is.na(settings$ordered)))
+    stop("initial_solver ordered must be TRUE or FALSE.", call. = FALSE)
   settings <- utils::modifyList(list(solver = "eigen", method = 1L, tol = 1e-10), settings, keep.null = TRUE)
   if (!is.character(settings$solver) || length(settings$solver) != 1L ||
       is.na(settings$solver) || !settings$solver %in% c("autoSelect", "eigen", "bigGlm", "bigglm", "glmnet", "osqp"))
@@ -93,7 +96,8 @@ slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
       intercept = FALSE, nonnegative = TRUE, grouped = TRUE,
       ic = "custom", custom_penalty = rep(pen_val, p_sel),
       exact = FALSE, ncores = ncores, tol = tol,
-      staged_background = isTRUE(arguments$staged_background)
+      staged_background = isTRUE(arguments$staged_background),
+      ordered = isTRUE(cfg$ordered)
     )
     return(list(coefficients = gs$coefficients,
                 staged_background = isTRUE(gs$staged_background)))
@@ -351,21 +355,14 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   fit, with the remaining components and background held in an offset.
 #'   `original_cleanup=TRUE` enables a final original-channel deletion, local
 #'   fusion and residual-discovery pass. Set it to `FALSE` to skip that pass.
-#'   `initial_solver` supplies named linear-solver arguments for
-#'   the initial component-selection fit, including `solver` (`"eigen"` or
-#'   `"autoSelect"`), `method` (`1L` for banded sparse Cholesky, `3L` for
-#'   matrix-free diagonally preconditioned conjugate gradients), `precond`,
-#'   `tol`, `maxit` and `max.memory` (GiB). For example,
-#'   `list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
-#'   requests Eigen conjugate gradients with diagonal preconditioning, while
-#'   `list(initial_solver=list(solver="autoSelect"))` delegates initialization
-#'   to [autoSelect::gselect()].
-#'   The default is native banded Eigen Cholesky. If that fit exceeds the
-#'   Gram/factor workspace budget, `initial_fallback=TRUE` retries with diagonally
-#'   preconditioned CG and reports the switch. The retry retains the memory
-#'   limit, data, weights, background, penalty and component-selection settings.
-#'   Other errors and failures of explicitly selected iterative solvers propagate.
-#'   Set `initial_fallback=FALSE` to require the requested solver.
+#'   `initial_solver` controls the initial component selection. It defaults
+#'   to a sparse banded Cholesky solve. Set `initial_solver=list(method=3L)`
+#'   for matrix-free conjugate gradients with diagonal preconditioning or
+#'   `initial_solver=list(solver="autoSelect")` for [autoSelect::gselect()].
+#'   The optional `max.memory` setting in the first two cases budgets the
+#'   Gram and factor workspace in GiB. If the Cholesky workspace estimate
+#'   exceeds it, the solver reports the switch to conjugate gradients.
+#'   Use `initial_fallback=FALSE` to require the requested solver.
 #' @param start Optional list `H`, `S` and `alpha`, with original dimensions.
 #'   `H` has scans in rows and compounds in columns; `S` has compounds in rows
 #'   and all original channels in columns. `alpha` contains background

@@ -1,5 +1,5 @@
 # File-backed working arrays for the original-ion conditional objective.
-# The sample owns its observation, background and mean files. Profiles retain
+# Samples reuse observed files and cache or reconstruct predictions. Profiles retain
 # contiguous support spans, while the spectrum matrix is shared across samples.
 # Sweep implementations below pass writable local buffers to the native kernels.
 cc_single_dictionary <- function(x,price) {
@@ -56,7 +56,9 @@ cc_single_dictionary <- function(x,price) {
       loss <- 0
       for (first in seq.int(1L,m,by=32L)) {
         ions <- seq.int(first,min(first+31L,m))
-        mu <- disk_stripe(x$bg$ptr,first,length(ions)) + as.matrix(sparse %*% q[,ions,drop=FALSE])
+        bg <- if (is.null(x$implicit)) disk_stripe(x$bg$ptr,first,length(ions)) else
+          x$bg[, ions, drop = FALSE]
+        mu <- bg + as.matrix(sparse %*% q[,ions,drop=FALSE])
         loss <- loss + cc_deviance(disk_stripe(x$y$ptr,first,length(ions)),mu,x$phi)
       }
       loss + price * (sum(cc_faces(x$t,h)) + sum(q>0) - nrow(q))
@@ -93,6 +95,10 @@ cc_prepare_lift <- function(part, group, price, threads) {
   x$width <- max(cc_width(x), if (length(x$t) > 1) 3 * median(diff(x$warp)) else 0)
   if (isTRUE(part$grouped_dictionary) || ncol(x$initial_p) != ncol(x$y))
     cc_lift(x, x$initial_p, group, price, threads) else x$bg <- pmax(x$z %*% x$alpha + 1e-08, 1e-08)
+  # Once the lift is complete, store local spline bases once in compressed
+  # column format. Dense user designs retain their ordinary matrix layout.
+  if (length(x$z) >= 4096L && 2 * sum(x$z != 0) < length(x$z))
+    x$z <- as(x$z, "dgCMatrix")
   x
 }
 
@@ -141,6 +147,12 @@ subscript <- function(i,n) {
   if (anyNA(i) || any(!is.finite(i)) || any(i != floor(i)) || any(i>n))
     stop("Invalid disk-array index")
   as.integer(i[i != 0L])
+}
+
+observed_disk <- function(path, y, directory, stream = FALSE) {
+  ptr <- if (is.character(path)) disk_observed(path, nrow(y), ncol(y), directory, stream)
+  if (is.null(ptr)) return(new_disk(y, directory = directory))
+  structure(list(ptr = ptr, dim = dim(y), path = path), class = "ooc_matrix")
 }
 
 new_disk <- function(a, tile=96L, directory=tempdir()) {
@@ -220,26 +232,27 @@ native_sample <- function(x,first,width,profile=FALSE,reuse=NULL) {
   a
 }
 
-cc_profile_sweep <- function(data,spectra,order,bands,price,birth,threads){
+cc_profile_sweep <- function(data,spectra,order,bands,price,birth,threads,missing_only=FALSE){
   if(!length(order))return(0)
   if(!birth)data<-data[span_participating(data,order)]
   if(!length(data))return(0)
-  direct<-profile_tile_plan(data,order,bands,birth)
+  rebuild <- !is.null(data[[1L]]$implicit)
+  direct <- if (rebuild) rep(FALSE, length(data)) else profile_tile_plan(data,order,bands,birth)
   delta<-if(any(direct))tile_profile_sweep(data[direct],spectra,order,bands,price,birth,
-                                           min(threads,sum(direct))) else 0
+                                           min(threads,sum(direct)),missing_only) else 0
   data<-data[!direct]
   if(!length(data))return(delta)
   # Dense passes use sequential I/O within a bounded sample block.
   bytes <- max(vapply(data,function(x)16*prod(as.double(dim(x$y))),0))
-  step <- max(1L,min(threads,floor(getOption("logconNMF.profile_MiB", 1536L)*1024^2/bytes)))
+  step <- max(1L,min(threads,floor(cc_budget(data[[1L]],"profile_MiB",1536L)*1024^2/bytes)))
   pool<-vector("list",step)
   for(first in seq.int(1L,length(data),by=step)){
     ix <- seq.int(first,min(length(data),first+step-1L))
     for(j in seq_along(ix))pool[[j]]<-native_sample(data[[ix[j]]],1L,ncol(spectra),TRUE,pool[[j]])
     slab<-pool[seq_along(ix)]
-    disk_sweep_io(data[ix], slab, 1L, ncol(spectra), TRUE, FALSE, threads)
-    delta <- delta+span_profile_sweep(slab,spectra,order,bands,price,birth,min(threads,length(ix)))
-    disk_sweep_io(data[ix], slab, 1L, ncol(spectra), TRUE, TRUE, threads)
+    cc_read_sweep(data[ix], slab, 1L, ncol(spectra), TRUE, threads)
+    delta <- delta+span_profile_sweep(slab,spectra,order,bands,price,birth,min(threads,length(ix)),missing_only)
+    if (!rebuild) disk_sweep_io(data[ix], slab, 1L, ncol(spectra), TRUE, TRUE, threads)
     rm(slab)
   }
   delta
@@ -252,7 +265,7 @@ restricted_spectra<-function(data,spectra,order,price,track,threads){
   if(!length(active))return(0)
   selected<-selected[active];data<-data[active]
   n<-sum(vapply(selected,function(a)length(a$rows),0L))
-  budget<-getOption("logconNMF.stripe_MiB", 768L)*1024^2
+  budget<-cc_budget(data[[1L]],"stripe_MiB",768L)*1024^2
   m<-ncol(spectra);step<-max(1L,min(m,floor(budget/(16*n))))
   delta<-0
   for(first in seq.int(1L,m,by=step)){
@@ -262,13 +275,15 @@ restricted_spectra<-function(data,spectra,order,price,track,threads){
       s$ptr<-shape$ptr;s$phi<-x$phi;s$width<-x$width;s$t<-s$warp<-numeric()
       s$bg<-s$z<-s$alpha<-matrix(0,0L,0L)
       s$y<-disk_selected_stripe(x$y$ptr,shape$rows,first,length(columns))
-      s$mu<-disk_selected_stripe(x$mu$ptr,shape$rows,first,length(columns))
+      s$mu <- if (is.null(x$implicit))
+        disk_selected_stripe(x$mu$ptr,shape$rows,first,length(columns)) else
+        x$mu[shape$rows,columns,drop=FALSE]
       s
     },data,selected)
     p<-spectra[order,columns,drop=FALSE]
     delta<-delta+span_spectral_stripe(slab,p,seq_along(order),price,track,threads,FALSE)
     cc_write_block(spectra,order,columns,p)
-    for(i in seq_along(data))disk_store_selected(data[[i]]$mu$ptr,selected[[i]]$rows,first,slab[[i]]$mu)
+    if (is.null(data[[1L]]$implicit)) for(i in seq_along(data))disk_store_selected(data[[i]]$mu$ptr,selected[[i]]$rows,first,slab[[i]]$mu)
     rm(slab)
   }
   delta
@@ -276,19 +291,34 @@ restricted_spectra<-function(data,spectra,order,price,track,threads){
 
 cc_spectrum_sweep <- function(data,spectra,order,price,track,threads,background=TRUE){
   m <- ncol(spectra)
+  # One writer per ion. A mapped view can be used in place, avoiding
+  # three full reads and two full writes per alternating sweep.
+  if(length(order) && length(data) &&
+     all(vapply(data, function(x) isTRUE(attr(x$y$ptr,"mapped")) &&
+       isTRUE(attr(x$mu$ptr,"mapped")) && isTRUE(attr(x$bg$ptr,"mapped")), TRUE))) {
+    slab<-lapply(data, function(x) {
+       a<-native_sample(x,1L,m)
+       a$y<-x$y$ptr; a$mu<-x$mu$ptr; a$bg<-x$bg$ptr
+       a
+    })
+    delta<-span_spectral_stripe(slab,spectra,order,price,track,threads,background)
+    if(background)for(j in seq_along(data))data[[j]]$alpha<-slab[[j]]$alpha
+    span_normalize(data,spectra,order)
+    return(delta)
+  }
   n <- sum(vapply(data,function(x)length(x$t),0L))
-  budget <- getOption("logconNMF.stripe_MiB", 768L)*1024^2
+  budget <- cc_budget(data[[1L]],"stripe_MiB",768L)*1024^2
   step <- max(1L,min(m,floor(budget/(24*n))))
   delta <- if(!background)restricted_spectra(data,spectra,order,price,track,threads) else 0
   slab<-vector("list",length(data))
   if(background)for(first in seq.int(1L,m,by=step)){
     cols <- seq.int(first,min(m,first+step-1L))
     for(j in seq_along(data))slab[[j]]<-native_sample(data[[j]],first,length(cols),reuse=slab[[j]])
-    disk_sweep_io(data, slab, first, length(cols), FALSE, FALSE, threads)
+    cc_read_sweep(data, slab, first, length(cols), FALSE, threads)
     p <- spectra[,cols,drop=FALSE]
     delta <- delta+span_spectral_stripe(slab,p,order,price,track,threads,background)
     cc_write_block(spectra,seq_len(nrow(p)),cols,p)
-    disk_sweep_io(data, slab, first, length(cols), FALSE, TRUE, threads)
+    if (is.null(data[[1L]]$implicit)) disk_sweep_io(data, slab, first, length(cols), FALSE, TRUE, threads)
     for(j in seq_along(data)){
       x <- data[[j]]
       x$alpha[,cols] <- slab[[j]]$alpha
@@ -331,6 +361,7 @@ stream_registered <- function(meta,dirs,key,groups,axis,method,align,window) {
     b<-landmarks$windows
     width<-pmax(stats::median(diff(x$time)),x$time[b[,2L]]-x$time[b[,1L]])
     list(start_file=x[[key]],observed=file.path(dirs[i],"observed.bin"),
+         initial_method=x$initial_method,
          time=x$time,spec=a$spec,windows=b,n=nrow(a$S),
          anchors=sinmf_profile_anchors(a$H,a$S,x$time,width,landmarks))
   })
@@ -363,7 +394,8 @@ dim.ooc_profiles <- function(x) x$dim
 `[.ooc_matrix` <- function(x,i,j,...,drop=TRUE) {
   rows <- if(missing(i)) seq_len(x$dim[1]) else subscript(i,x$dim[1])
   cols <- if(missing(j)) seq_len(x$dim[2]) else subscript(j,x$dim[2])
-  a <- disk_slice(x$ptr,rows,cols)
+  a <- if (is.null(x$model)) disk_slice(x$ptr,rows,cols) else
+    cc_model_slice(x$model, rows, cols, x$background)
   if(drop) base::drop(a) else a
 }
 #' @export
@@ -388,7 +420,9 @@ dim.ooc_profiles <- function(x) x$dim
 #' @rawNamespace S3method(as.matrix,ooc_profiles)
 as.matrix.ooc_profiles <- function(x,...) x[,,drop=FALSE]
 #' @rawNamespace S3method(as.matrix,ooc_matrix)
-as.matrix.ooc_matrix <- function(x,...) disk_stripe(x$ptr,1L,x$dim[2])
+as.matrix.ooc_matrix <- function(x,...) {
+  if (is.null(x$model)) disk_stripe(x$ptr,1L,x$dim[2]) else x[,,drop=FALSE]
+}
 
 
 cc_screen_transfers <- function(data,spectra,first,second,fraction,threads) disk_screen(data,spectra,first,second,fraction,threads)

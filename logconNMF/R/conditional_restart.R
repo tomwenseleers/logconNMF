@@ -52,7 +52,10 @@ cc_restart_search <- function (z, donor, selective = FALSE)
                 if (!length(rows))
                   next
                 component <- function(j) as.matrix(h[[s]][rows, j, drop = FALSE] %*% p[j, ions, drop = FALSE])
-                mu <- x$mu[rows, ions, drop = FALSE]
+                # Previously exchanged groups may still be in the provisional
+                # active set. Reconstruct from that set until the final commit.
+                mu <- if (is.null(x$implicit)) x$mu[rows, ions, drop = FALSE] else
+                  x$bg[rows, ions, drop = FALSE] + component(which(active))
                 next_mu <- pmax(mu - component(from) + component(to), 1e-08)
                 delta <- delta + cc_diff(x$y[rows, ions, drop = FALSE], next_mu, mu, x$phi)
                 updates[[s]] <- rows

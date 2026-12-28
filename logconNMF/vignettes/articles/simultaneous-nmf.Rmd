@@ -1,5 +1,5 @@
 ---
-title: "Multi-sample simultaneous log-concave NMF"
+title: "Simultaneous log-concave NMF for large multi-sample batches"
 description: "A concise guide to fitting shared spectra and sample-specific log-concave elution profiles across a batch of GC–MS chromatograms."
 output: rmarkdown::html_document
 ---
@@ -33,7 +33,7 @@ library(logconNMF)
 
 sim <- simulateGCMSSamples(
   samples = 4L, n = 240L, k = 10L,
-  presence = 0.75, drift = 0.6, width_area = 0.35, tail_area = 1.0,
+  presence = 0.75, irregular = 0.02, drift = 0.6, width_area = 0.35, tail_area = 1.0,
   family = "quasipoisson", seed = 11L
 )
 
@@ -42,8 +42,7 @@ samples <- lapply(sim$samples, function(s) {
 })
 
 t0 <- proc.time()[["elapsed"]]
-fit <- logconNMF(samples, family = quasipoisson("identity"), ncores = 4L,
-                control = list(penalty_search = TRUE))
+fit <- logconNMF(samples, family = quasipoisson("identity"), ncores = 4L)
 elapsed <- proc.time()[["elapsed"]] - t0
 
 true_rank <- sum(rowSums(sim$present) > 0)
@@ -57,11 +56,12 @@ data.frame(
 
 The fit selected **`r fit$rank` components** for a true rank of
 **`r true_rank`**. The generating rank and spectra are used only for scoring.
-For each sample, `autoSelect::gselect()` first selects candidate peaks jointly
-across channel groups. `fit$initial_selection` gives the number of candidates
-and shows whether a background estimated from quiet scans was needed.
-The joint fit then uses all channels. The optional search checks the limits
-of each profile and tests whether neighbouring peaks should share a spectrum.
+With 2% scan spacing variation, the grids are comparable. The first fit uses windows of three consecutive samples. Inspect
+`fit$initial_selection` for the number of proposals in each sample and
+the first sample of its doublet or triplet. Spectra are then estimated on the original
+channels, matched across the batch and refined jointly. The local search
+tests which peaks can share a spectrum and which occurrences are supported
+by their own scans.
 
 ```{r batch-selection}
 fit$initial_selection
@@ -110,19 +110,22 @@ for (i in seq_len(length(samples))) {
 
 ## Practical options for real batches
 
-- **Noise families, exposures and offsets:** Pass `family = poisson("identity")`, `quasipoisson("identity")`, `gaussian("identity")`, `mgcv::nb(link = "identity")`, `nb1()`, `gammaCensored()`, `gammaScale()` or `inverse.gaussian("identity")`. Each sample entry in `samples` can also carry an optional `exposure`, `offset`, `weights` or smooth `background` spline basis.
-- **Memory and parallelism:** The default conditional count solver stores original observations and fitted means in tiled disk-backed scratch files, reading only the blocks needed for each update. Set `ncores` to control the total thread budget and `control = list(workers = 4L)` to cap concurrent sample initialisations.
-- **Local rank search:** For large chromatograms with dense co-elution, enable the post-refinement local rank search via `control = list(penalty_search = TRUE)` (enabled in both batch benchmarks).
-- **End-to-end GC–MS workflows:** For direct ANDI-MS `.cdf` input, alkane retention-index calibration, NIST/MoNA library search and Excel/MSP export, use the companion package [GCMSprime](https://tomwenseleers.github.io/GCMSprime/).
+- **Noise and exposure.** Supply `poisson("identity")`, `quasipoisson("identity")`, `gaussian("identity")`, `mgcv::nb(link = "identity")`, `nb1()`, `gammaCensored()`, `gammaScale()` or `inverse.gaussian("identity")`. Each sample can also have its own `exposure`, `offset`, `weights` or smooth `background` basis.
+- **Memory.** For large batches, supply paths to RDS files in `y` and keep the sample store on a fast local disk. If memory is tight, the solver [reconstructs predictions in blocks](algorithm.html#working-storage). Check `fit$storage$mode` after fitting. Set the total thread budget with `ncores` and limit concurrent initial fits with `control = list(workers = 4L)`.
+- **Starting method.** For compatible count matrices on comparable grids, two samples form a doublet and larger batches use consecutive triplets. For individual grouped PSF regressions use `control = list(triplets = FALSE)`. Incompatible grids use individual starts automatically.
+- **Rank search.** The default doublet or triplet fit searches locally for additions, removals and mergers. Use `control = list(penalty_search = FALSE)` to skip this step or `penalty_search = TRUE` to include it explicitly with other count starts.
+- **GC–MS analysis.** [GCMSprime](https://tomwenseleers.github.io/GCMSprime/) reads ANDI-MS files, calibrates retention indices, searches spectral libraries and exports Excel and MSP results.
 
 ## Scalability and software benchmarks
 
-We fitted both simulated GC–MS batches through GCMSprime with logconNMF 0.2.2, autoSelect 0.1.2 and autoCluster 0.1.0. Each chromatogram contained 10,000 scans and 550 channels. The same 64 GB laptop processed both batches.
+We fitted both simulated GC–MS batches through GCMSprime with logconNMF 0.2.3, autoSelect 0.1.3 and autoCluster 0.1.1. Each chromatogram contained 10,000 scans and 550 channels. The same 64 GB laptop processed both batches.
 
-| Batch | Estimated / true rank | True positives | False positives | Median absolute area error | Seconds/sample | Peak RAM |
-|:--|--:|--:|--:|--:|--:|--:|
-| [16 samples](benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.088% | 26.40 | 6.56 GiB |
-| [100 samples](benchmarks.html#rank5000) | **5,000 / 5,000 (exact)** | 50,000 / 50,000 | 0 | 0.062% | 67.65 | 12.02 GiB |
+| Batch | Estimated / true rank | True positives | False positives | Median absolute area error | Seconds/sample | Peak private memory | Peak working set |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| [16 samples](benchmarks.html#benchmark-scales) | **1,000 / 1,000 (exact)** | 8,000 / 8,000 | 0 | 0.095% | 10.64 | 7.05 GiB | 6.70 GiB |
+| [100 samples](benchmarks.html#rank5000) | **5,000 / 5,000 (exact)** | 50,000 / 50,000 | 0 | 0.061% | 25.26 | 7.65 GiB | 13.83 GiB |
+
+The working set includes resident pages of the mapped files. Private memory excludes them.
 
 [Compare rank, GIC, area accuracy and run time under R 4.5.0 and 4.6.2](benchmarks.html#r-versions).
 

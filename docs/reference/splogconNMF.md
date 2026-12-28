@@ -215,24 +215,16 @@ print(x, ...)
   included in the local fit, with the remaining components and
   background held in an offset. `original_cleanup=TRUE` enables a final
   original-channel deletion, local fusion and residual-discovery pass.
-  Set it to `FALSE` to skip that pass. `initial_solver` supplies named
-  linear-solver arguments for the initial component-selection fit,
-  including `solver` (`"eigen"` or `"autoSelect"`), `method` (`1L` for
-  banded sparse Cholesky, `3L` for matrix-free diagonally preconditioned
-  conjugate gradients), `precond`, `tol`, `maxit` and `max.memory`
-  (GiB). For example,
-  `list(initial_solver=list(solver="eigen", method=3L, precond=1L))`
-  requests Eigen conjugate gradients with diagonal preconditioning,
-  while `list(initial_solver=list(solver="autoSelect"))` delegates
-  initialization to
+  Set it to `FALSE` to skip that pass. `initial_solver` controls the
+  initial component selection. It defaults to a sparse banded Cholesky
+  solve. Set `initial_solver=list(method=3L)` for matrix-free conjugate
+  gradients with diagonal preconditioning or
+  `initial_solver=list(solver="autoSelect")` for
   [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
-  The default is native banded Eigen Cholesky. If that fit exceeds the
-  Gram/factor workspace budget, `initial_fallback=TRUE` retries with
-  diagonally preconditioned CG and reports the switch. The retry retains
-  the memory limit, data, weights, background, penalty and
-  component-selection settings. Other errors and failures of explicitly
-  selected iterative solvers propagate. Set `initial_fallback=FALSE` to
-  require the requested solver.
+  The optional `max.memory` setting in the first two cases budgets the
+  Gram and factor workspace in GiB. If the Cholesky workspace estimate
+  exceeds it, the solver reports the switch to conjugate gradients. Use
+  `initial_fallback=FALSE` to require the requested solver.
 
 - start:
 
@@ -552,12 +544,12 @@ fit <- splogconNMF(X, Y, background = B, family = poisson("identity"),
   precluster = 4L, correlation = "none", ncores = 2L)
 fit
 #> Sparse log-concave NMF (poisson)
-#> 5 compounds; 8 channels; 0.16 s
+#> 5 compounds; 8 channels; 0.14 s
 #> dispersion = 1; theta = 1; lag-one correlation = 0
 #> GIC = 15440.6559
 c(compounds = fit$rank, GIC = GIC(fit), seconds = fit$seconds[["total"]])
 #> compounds       GIC   seconds
-#>      5.00  15440.66      0.16
+#>      5.00  15440.66      0.14
 # Broad profiles with nearly identical shapes can share complementary ion sets.
 # A conservative fusion pass runs on all original channels after preclustering.
 fit$contained_fusion

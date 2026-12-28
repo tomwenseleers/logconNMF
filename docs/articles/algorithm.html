@@ -31,7 +31,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -224,12 +224,64 @@ fixed basis and remain unpenalized. The fitted noise parameters add a
 constant charge to the reported information criterion for that
 dataset.</p>
 <div class="section level3">
-<h3 id="grouped-selection-of-initial-peaks">Grouped selection of initial peaks<a class="anchor" aria-label="anchor" href="#grouped-selection-of-initial-peaks"></a>
+<h3 id="grouped-selection-of-initial-peaks">Finding candidates in doublets and triplets<a class="anchor" aria-label="anchor" href="#grouped-selection-of-initial-peaks"></a>
 </h3>
-<p>For simultaneous Poisson and quasi-Poisson fits with unit weights and
-exposures and zero offset, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> selects
-rows of the coefficient matrix in a nonnegative identity-link
-regression. Each row represents a candidate peak in one sample. The
+<p>The count solver starts with a simultaneous NMF on small blocks of
+samples, also called multiset MCR in chemometrics. With two samples we
+fit the pair directly. With three or more we fit consecutive triplets.
+Only the spectrum is shared. Each occurrence has its own area, mode and
+log-concave profile. A component can occur in just one recording. If a
+larger batch ends with an incomplete triplet, we add preceding samples
+for context and retain proposals only for the remaining samples. Each
+observation enters the final likelihood once.</p>
+<p>For a block <span class="math inline">T</span>, let <span class="math inline">Y_s^*</span> be the matrix of channel sums divided
+by dispersion <span class="math inline">\phi_s</span>, and <span class="math inline">B_s^*</span> its provisional background on the same
+scale. We fit the background to quiet scans, successively excluding
+positive excesses whose scaled Poisson deviance exceeds <span class="math inline">\log n_s</span>. If this leaves too few independent
+rows we downweight large positive residuals instead. The window model
+is</p>
+<p><span class="math display">
+M_s^* = B_s^*+\sum_k h_{sk}p_k^\mathsf{T}, \qquad
+p_k\ge 0,\quad \mathbf{1}^\mathsf{T}p_k=1 .
+</span></p>
+<p>An <span class="math inline">h_{sk}</span> can be zero or log-concave
+on one interval. Within the window the solver seeks to decrease</p>
+<p><span class="math display">
+\sum_{s\in T}D_{\rm P}(Y_s^*,M_s^*)+
+\lambda_T\sum_{k\ {\rm active}}
+\left(\|p_k\|_0-1+\sum_{s\in T}d(h_{sk})\right),
+</span></p>
+<p>where <span class="math inline">D_{\rm P}</span> is Poisson deviance
+and <span class="math inline">d</span> counts the fitted profile degrees
+of freedom, with <span class="math inline">d(0)=0</span>. For <span class="math inline">n</span> scans per sample and <span class="math inline">b=|T|</span>, the starting penalty is
+<code>presetLambda("support", p = b*n, n = b*n)</code>. A doublet uses
+<span class="math inline">2n</span> observations and a triplet uses
+<span class="math inline">3n</span>. The final fit uses the requested
+criterion and the full batch size.</p>
+<p>Within each 128-scan interval, include 28 scans of context on either
+side. Smooth the positive Pearson residuals with weights <span class="math inline">(1,2,1)/4</span>, using a variance floor of one in
+dispersion-adjusted counts. Local maxima of at least six nominate
+starting positions. Test them in decreasing order, at least three scans
+apart within a round. A proposal can move within 14 scans of its
+starting position. Two rounds of proposals each include three
+alternating sweeps. Retain the component in the interval containing the
+largest fitted apex in dispersion-adjusted counts. Restore the original
+count scale before fitting on all channels.</p>
+<p>Doublets and triplets require compatible count matrices, equal grid
+lengths of at least nine scans, spacing within 10% of the first grid’s
+median step and corresponding times within 14 steps of that grid. These
+are initialisation checks. Final profiles use the original measured
+times. Supplied designs, fits, weights, offsets or explicit solver
+choices retain the individual start. Use
+<code>control = list(triplets = FALSE)</code> to request it.</p>
+</div>
+<div class="section level3">
+<h3 id="individual-grouped-psf-starts">Individual grouped PSF starts<a class="anchor" aria-label="anchor" href="#individual-grouped-psf-starts"></a>
+</h3>
+<p>For count batches with incompatible grids,
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> selects rows of a nonnegative
+identity-link regression on shifted copies of the point spread function
+(PSF). Each row represents a candidate peak in one sample. The
 regression uses up to <span class="math inline">q=32</span> channel sums
 by default. With base price <span class="math inline">\lambda_s</span>
 for the sample, the cost of adding a row is <span class="math inline">(\sqrt{q/2}+\sqrt{\lambda_s})^2</span> for <span class="math inline">q&gt;1</span> and <span class="math inline">\lambda_s</span> for one channel. The background
@@ -247,33 +299,15 @@ increase its preliminary score. Subsequent rank decisions use the
 original-channel objective.</p>
 </div>
 <div class="section level3">
-<h3 id="calibrating-the-adaptive-ridge-and-scoring-a-support">Calibrating the adaptive ridge and scoring a support<a class="anchor" aria-label="anchor" href="#calibrating-the-adaptive-ridge-and-scoring-a-support"></a>
+<h3 id="single-matrices-and-general-likelihoods">Single matrices and general likelihoods<a class="anchor" aria-label="anchor" href="#single-matrices-and-general-likelihoods"></a>
 </h3>
-<p>The banded adaptive-ridge start remains available for single
-matrices, general likelihood fits and explicit
-<code>initial_solver = list(solver = "eigen")</code> requests. The
-quarter factor below applies to its ridge subproblems.</p>
-<p>For one orthogonal Gaussian coordinate, write the dispersion-scaled
-loss as <span class="math inline">h(b-z)^2</span>, with curvature <span class="math inline">h&gt;0</span> and unpenalized estimate <span class="math inline">z</span>. Including the coordinate saves <span class="math inline">hz^2</span> units of deviance and costs <span class="math inline">\lambda c</span>, where <span class="math inline">c</span> is its dimension charge. The adaptive-ridge
-subproblem adds <span class="math inline">a b^2/b_{\rm old}^2</span>. A
-nonzero fixed point satisfies <span class="math inline">b^2-zb+a/h=0</span>, so its existence threshold is
-<span class="math inline">hz^2=4a</span>. Setting <span class="math inline">a=\lambda c/4</span> therefore reproduces the
-support threshold. Above threshold the smaller nonzero root separates
-the basins of zero and the larger root (in absolute value). A small warm
-start can still converge to zero. Initial fitted means or linear
-predictors change the first working response and curvature. They supply
-no multiplicative correction to the penalty. <a href="https://doi.org/10.1371/journal.pone.0148620" class="external-link">Frommlet and Nuel
+<p>For a single matrix or a general likelihood fit, the banded solver
+uses a variance-matched Poisson working regression with compulsory
+background terms. It updates the channel coefficients by adaptive ridge
+regression. For an orthogonal coordinate with loss <span class="math inline">h(b-z)^2</span> and <span class="math inline">z&gt;0</span>, adding <span class="math inline">a
+b^2/b_{\rm old}^2</span> gives the nonzero fixed-point equation <span class="math inline">b^2-zb+a/h=0</span>. The threshold <span class="math inline">hz^2=4a</span> motivates setting <span class="math inline">a=\lambda/4</span> for this start. Correlated
+predictors and unequal channel weights make this an approximation. <a href="https://doi.org/10.1371/journal.pone.0148620" class="external-link">Frommlet and Nuel
 (2016)</a></p>
-<p>For a block with loss <span class="math inline">h\lVert
-b-z\rVert_2^2</span> and ridge term <span class="math inline">a\lVert
-b\rVert_2^2/\lVert b_{\rm old}\rVert_2^2</span>, taking lengths gives
-the same quadratic and the group threshold <span class="math inline">h\lVert z\rVert_2^2&gt;\lambda c</span>. A charge
-per group uses <span class="math inline">c=1</span>. A charge per
-coefficient in an unrestricted group of size <span class="math inline">m</span> uses <span class="math inline">c=m</span>.
-This calculation assumes equal curvature within the block. The
-adaptive-ridge PSF fit shares row starts across ions and fits
-adaptive-ridge subproblems with ion-specific information. Its selection
-is approximate for correlated PSFs and heterogeneous ions.</p>
 <p>For the conditional NMF updates, dropping, fusing or adding factors
 changes the objective by <span class="math inline">\Delta D+\lambda_{\rm
 eff}\Delta d</span> on the original ions. Here <span class="math inline">d</span> is the dimension given above. These
@@ -284,7 +318,7 @@ factors would give a different criterion and change the price paid for
 previously selected dimensions.</p>
 </div>
 <div class="section level3">
-<h3 id="optional-support-search-after-factor-refinement">Optional support search after factor refinement<a class="anchor" aria-label="anchor" href="#optional-support-search-after-factor-refinement"></a>
+<h3 id="optional-support-search-after-factor-refinement">Local support search after factor refinement<a class="anchor" aria-label="anchor" href="#optional-support-search-after-factor-refinement"></a>
 </h3>
 <p>For two fitted count models evaluated on the same observations, let
 <span class="math inline">D_0,D_1</span> be the original-channel
@@ -296,15 +330,19 @@ Deleting the last occurrence also saves the dimension of its shared
 spectrum. The same comparison applies after refitting overlapping
 compounds with their neighbours and the background included in the
 mean.</p>
-<p>For a count fit, <code>control = list(penalty_search = TRUE)</code>
-requests a local search after the ordinary alternating updates. In each
-sample the screen compares a deletion with transferring the same
-intensity to one overlapping spectrum or a convex combination of two.
-For the two-spectrum proposal the mixing weight minimizes squared
-distance to the candidate’s unit-sum spectrum. The screen uses four
-times the fitted penalty to identify candidates. The solver then fits
-hard log-concave recipient profiles on the affected scans and accepts a
-move only if the original-ion GIC at the fitted penalty falls.</p>
+<p>A doublet or triplet fit includes a local search after the
+alternating updates when both <code>penalty_search</code> and
+<code>refinement_sweeps</code> are omitted. Use
+<code>control = list(penalty_search = FALSE)</code> to skip it, or
+<code>penalty_search = TRUE</code> to include it for a different count
+start. In each sample the screen compares a deletion with transferring
+the same intensity to one overlapping spectrum or a convex combination
+of two. For the two-spectrum proposal the mixing weight minimizes
+squared distance to the candidate’s unit-sum spectrum. The screen uses
+four times the fitted penalty to identify candidates. The solver then
+fits hard log-concave recipient profiles on the affected scans and
+accepts a move only if the original-ion GIC at the fitted penalty
+falls.</p>
 <p>Let <span class="math inline">\delta_s</span> denote the change in
 sample <span class="math inline">s</span>’s deviance and profile penalty
 after removing one occurrence and refitting its neighbours. Removing the
@@ -397,23 +435,25 @@ distinguishable spectra.</p>
 </h3>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Form a spectral dictionary.</strong> Calibrate the PSF, form
-its banded design and fit a nonnegative grouped L₀ regression with
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for each sample in a batch. For a
-single sample the independent log-concave fit supplies local starts.
-Repeated acquisitions can share a PSF estimated from pooled,
-count-conserving total-ion traces. Channel aggregation accelerates the
-initial regression. Estimate the original-ion intensities by nonnegative
-least squares. The sparse Gram matrix records which initial profiles
-overlap.</li>
+<strong>Find candidate profiles.</strong> Fit local simultaneous
+models to pairs or triplets when possible. For individual starts use the
+grouped PSF regression or the single-sample log-concave fit. Estimate
+the original-channel coefficients by nonnegative least squares on
+overlapping profiles.</li>
 <li>
-<strong>Locate candidate occurrences.</strong> With several samples,
-interpolate each peak’s 1%-height onset on its native scan grid.
-Reciprocal spectral matches within the retention window provide the
-anchors for monotone time maps. On that shared clock, propose local
-spectral directions that overlapping candidates cannot already explain
-by a nonnegative mixture. Retain native time coordinates for testing
-peak shape. With one sample the time map is the identity.</li>
+<strong>Align and group candidate spectra.</strong> Reciprocal
+matches provide anchors for monotone time maps. Read candidate spectra
+from disk in order of decreasing purity. We start with
+background-adjusted spectra near each apex. With two samples, both
+apices may be mixed. We therefore make a second pass in the same order
+with spectra fitted over entire profiles. This supplies additional
+candidates without counting any observation twice. For a unit-length
+spectrum <span class="math inline">u</span> form a matrix <span class="math inline">A</span> of up to eight similar accepted spectra
+whose aligned intervals overlap. Add a direction if there are no
+neighbours or <span class="math inline">\min_{w\ge0}\|u-Aw\|_2^2\ge
+1-0.98^2</span>. A mixture of existing spectra can therefore explain a
+peak without increasing the rank. Re-estimate the corresponding profiles
+in each sample. A single sample uses the identity time map.</li>
 <li>
 <strong>Alternate two conditional updates.</strong> Visit components
 in decreasing total abundance. To update one profile, put all other
@@ -483,10 +523,10 @@ same objective differences.</p>
 </h3>
 <p>The blind fit recovered <strong>all 1,000 compounds and all 8,000
 peaks</strong>, with median profile cosine <strong>0.999994</strong> and
-median absolute area error <strong>0.088%</strong>. In a separate run,
-GIC decreased monotonically over 11 sweeps. The final value differed by
-<strong>0.50%</strong> from that of a fit started from the true profiles
-and identities and refined for 11 sweeps. See the <a href="benchmarks.html#convergence-behaviour">full chromatogram
+median absolute area error <strong>0.095%</strong>. In a separate run,
+GIC decreased monotonically over 13 sweeps. The final value differed by
+<strong>0.73%</strong> from that of a fit started from the true profiles
+and identities and refined for 13 sweeps. See the <a href="benchmarks.html#convergence-behaviour">full chromatogram
 benchmark</a>.</p>
 <p>When simulation profiles and shared identities are available,
 <code>truth.profiles</code> starts a second fit from those profiles.
@@ -520,21 +560,17 @@ full-chromatogram comparison times a single blind fit. <a href="https://tomwense
 results</a>.</p>
 <p>Solver selection is automatic. Identity-link Poisson and
 quasi-Poisson data with unit weights and exposure and zero observation
-offset use the conditional count solver. Observations, backgrounds and
-fitted means are stored in tiled scratch files. Initial sample
-dictionaries are written one sample at a time. Alignment reads reference
-and sample summaries, and the shared dictionary compares candidates in
-local retention windows. Profiles are represented by their intervals of
-positive support. Each profile sweep reads the affected tiles or
-processes a bounded batch of samples. Each spectral sweep pools
-information over all samples for a block of ions. Rank search uses the
-same original-channel loss and support penalties on local windows. The
-shared spectra and compact profile supports reside in RAM. Other noise
-families, non-unit weights or exposures, nonzero offsets, and joint fits
-requesting <code>control = list(cache = FALSE)</code> use the general
-solver. Its profile update uses a local weighted least-squares
-approximation in log height and checks each proposed step against the
-original likelihood.</p>
+offset use the conditional count solver. It stores observations and
+initial dictionaries by sample, aligns the candidates and compares
+spectra in local time intervals. Profile updates use active support
+intervals. Spectral updates pool observations across samples for each
+channel. <a href="#working-storage">Storage options</a> control how the
+solver obtains the fitted means. Other noise families, non-unit weights
+or exposures, nonzero offsets, and joint fits requesting
+<code>control = list(cache = FALSE)</code> use the general solver. Its
+profile update uses a local weighted least-squares approximation in log
+height and checks each proposed step against the original
+likelihood.</p>
 </div>
 </div>
 <div class="section level2">
@@ -587,11 +623,10 @@ use the weighted log likelihood</p>
 w_{ij}\ell_\nu(y_{ij};\mu_{ij}),\qquad w_{ij}\geq0.
 </span></p>
 <p>For quasipoisson, <span class="math inline">\ell_\nu</span> denotes
-the scaled Poisson quasi-likelihood kernel defined in the <a href="#noise-models">noise-model section</a>. Observation weights are
-applied once in this definition. The seven supported identity-link
-models use their own mean-variance relationships and likelihood
-derivatives; estimation and acceptance take place on the original
-observation scale.</p>
+the scaled Poisson quasi-likelihood kernel defined in the <a href="#noise-models">noise-model section</a>. We apply observation
+weights once. Each of the eight identity-link families has its own
+mean-variance relation and likelihood derivatives. We evaluate the final
+fit on the original observation scale.</p>
 <p>Throughout, <span class="math inline">n</span> is the number of
 original observations, <span class="math inline">m</span> the original
 channel count and <span class="math inline">p</span> the number of
@@ -633,10 +668,9 @@ uses <span class="math inline">\sum_{rj}\mathbf1\{C_{rj}\ne0\}</span>.
 Background terms are compulsory and unpenalized in the coefficient
 updates.</p>
 <p><a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::gselect()</code></a>
-supplies the default grouped regression for the simultaneous count
-solver and for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
-The banded adaptive-ridge start remains the default for single matrices
-and general likelihood fits. Harmonised penalty presets support unified
+supplies the grouped regression for individual count starts in a batch
+and for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
+Harmonised penalty presets support unified
 <code>ic = "prediction"</code> (minimax predictive risk <span class="math inline">\lambda = 2 + \log p</span>) and
 <code>ic = "support"</code> (FWER-calibrated <span class="math inline">\chi^2_1</span> quantile <span class="math inline">q_{\chi^2_1}(1-\alpha/p)</span> at nominal <span class="math inline">\alpha = 0.05</span>), alongside classic GIC <span class="math inline">\lambda_{\rm IC}=\log p\,\log\log n</span>, AIC
 (<span class="math inline">2</span>), BIC (<span class="math inline">\log n</span>), EBIC, and MBIC. The high-dimensional
@@ -1335,12 +1369,12 @@ skips this pass.</p>
 <div class="section level2">
 <h2 id="fusion-aggregation-and-rank-selection">Fusion, aggregation and rank selection<a class="anchor" aria-label="anchor" href="#fusion-aggregation-and-rank-selection"></a>
 </h2>
-<p>The estimated PSF supplies candidate shapes. Grouped sparse
-deconvolution, fusion of spectrally similar overlapping components under
-log-concavity, and local likelihood refinement jointly select a
-parsimonious factorization rank. This yields a data-driven estimate of
-the underlying number of components. Its distinctive feature is the
-integration of these operations with an explicit noise-aware
+<p>For an individual matrix the estimated PSF supplies candidate shapes.
+Grouped sparse deconvolution, fusion of spectrally similar overlapping
+components under log-concavity, and local likelihood refinement jointly
+select a parsimonious factorization rank. This yields a data-driven
+estimate of the underlying number of components. Its distinctive feature
+is the integration of these operations with an explicit noise-aware
 compound-count objective.</p>
 <ol style="list-style-type: decimal">
 <li>Obtain a variance-matched grouped deconvolution start, retaining the
@@ -1601,18 +1635,23 @@ mean model is</p>
 \mu_{sij}=e_{si}\left\{J_{si}\sum_g a_{sg}h_{sg}(u_{si})p_{gj}
 +(B_sA_s)_{ij}\right\}+o_{sij}.
 </span></p>
-<p>Spectra have <span class="math inline">p_{gj}\geq0</span> and <span class="math inline">\sum_jp_{gj}=1</span>. Each detected profile
-satisfies</p>
+<p>Spectra satisfy <span class="math inline">p_{gj}\geq0</span> and
+<span class="math inline">\sum_j p_{gj}=1</span>. In the general
+likelihood solver the aligned profiles obey</p>
 <p><span class="math display">
 h_{sg}\geq0,\quad \sum_i\Delta u_{si}h_{sg}(u_{si})=1,\quad
 \frac{\log h_{sg,i+1}-\log h_{sg,i}}{u_{s,i+1}-u_{si}}
 \text{ is nonincreasing}.
 </span></p>
-<p>The Jacobian preserves integrated area under alignment. No
-interpolation or resampling is applied to observations. Local likelihood
-evaluations use their original channels, weights, offsets and
-sample-specific noise parameters.</p>
-<p>The rank-selection objective is</p>
+<p>In the <a href="#conditional-count-objective">conditional count
+solver</a>, the log-concavity constraint applies to the native profile
+<span class="math inline">J_{si}h_{sg}(u_{si})</span> as a function of
+<span class="math inline">t_{si}</span>. The bin-width adjustment
+preserves the integral. A nonlinear warp need not preserve log-concavity
+on both time scales. The observations stay on their original grids in
+both solvers.</p>
+<p>For the general identity-link solver the rank-selection objective
+is</p>
 <p><span class="math display">
 \mathcal J=-2\sum_s\ell_{\nu_s}(M_s;Y_s)
 +\kappa\lambda_{\rm IC}\{(m-1)G+L+d_\nu\}.
@@ -1692,17 +1731,19 @@ fixed. Single-sample presets use their original <span class="math inline">n,p</s
 <h2 id="alignment-and-local-updates">Alignment and local updates<a class="anchor" aria-label="anchor" href="#alignment-and-local-updates"></a>
 </h2>
 <ol style="list-style-type: decimal">
-<li>Fit samples independently, optionally initializing in 32 aggregated
-channel groups and returning to every original channel.</li>
+<li>Start from doublets or triplets for compatible counts and individual
+fits otherwise. The default uses up to 32 channel groups and returns to
+every original channel.</li>
 <li>Match high-confidence spectra to a reference sample. Use the
 1%-height peak start plus half the narrow-peak width as the timing
 anchor.</li>
 <li>Fit a robust low-dimensional drift spline, with log area ratio as a
 nuisance term for concentration-related anchor motion. Retain its drift
 component and enforce positive slope.</li>
-<li>Group spectra algebraically when their timing and area-ordered
-profile overlap are compatible. Each group has at most one occurrence
-per sample. This clustering stage performs no NMF or GLM refits.</li>
+<li>For count data, <a href="#conditional-count-objective">project
+spectra on the local dictionary</a>. For the general likelihood solver,
+group spectra by timing and profile overlap in area order, with at most
+one occurrence per sample per group.</li>
 <li>Update local concave log profiles, pool spectral scores over
 samples, and update each smooth background. Backtrack against the
 original likelihood.</li>
@@ -1721,23 +1762,22 @@ I_{gj}=\sum_{si:g\in s}w_{sij}x_{sgi}^{2}I_{\mu,sij}.
 backtracking. Renormalizing a spectrum transfers its scale into the
 occurrence amplitudes and preserves the fitted signal. Profile updates
 use the corresponding chain-rule score in log coordinates and linear
-slope constraints on actual aligned times. Native OpenMP updates give
-identical results across thread counts in the validation examples.</p>
+slope constraints on the fitting grid.</p>
 <p>The native spectral kernel evaluates each cell’s likelihood
 derivatives once and pools them over the sparse profiles in one pass
 parallelized across channels. Cached peak geometry avoids rescanning
 every profile after each algebraic merge. Shared row-wise weights and
 offsets retain one vector throughout the simultaneous fit, with
 channel-specific matrices used when required.</p>
-<p>All seven <a href="../reference/splogconNMF.html">signal families</a>
-are supported: Gaussian, Poisson, quasipoisson, NB2, NB1, censored Gamma
-and common-scale Gamma. Dispersion parameters are resolved from the
-original channels and frozen for group comparisons. NB2 additionally
-supports likelihood-improving shape updates when initialized with a
-negative <code>theta</code>.</p>
+<p>The eight <a href="../reference/splogconNMF.html">signal families</a>
+are Gaussian, Poisson, quasi-Poisson, NB2, NB1, censored Gamma,
+common-scale Gamma and inverse Gaussian. Dispersion parameters are
+resolved from the original channels and frozen for group comparisons.
+NB2 additionally supports likelihood-improving shape updates when
+initialized with a negative <code>theta</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="simultaneous-algorithm">Simultaneous algorithm and normalization<a class="anchor" aria-label="anchor" href="#simultaneous-algorithm"></a>
+<h2 id="simultaneous-algorithm">Simultaneous algorithm for the general likelihood solver<a class="anchor" aria-label="anchor" href="#simultaneous-algorithm"></a>
 </h2>
 <p>For simultaneous models use <span class="math inline">n_*=p_*=\sum_s
 n_s</span> in the IC preset, and the largest sample information
@@ -1818,38 +1858,61 @@ windows at a time with eight logical cores, set <code>ncores = 8L</code>
 and <code>control = list(workers = 4L)</code>. The code assembles the
 estimates in retention-time order before interpolating the kernel for
 each scan.</p>
-<p>In a joint Poisson or quasi-Poisson fit, each sample keeps its
-original times, ion counts and fitted means. Profile updates access only
-the relevant scan intervals when support is sparse. For denser updates
-the solver reads a block of samples at a time. When it tests a possible
-merger, it holds the proposed spectrum fixed and fits a log-concave
-profile independently in each sample, then updates the shared spectrum.
-The acceptance test uses the original ions.</p>
-<p>During a full spectral sweep, counts, fitted means and background
-each require eight bytes per scan and ion. With <span class="math inline">N</span> scans across all samples and a buffer
-budget of <span class="math inline">B</span> bytes, the solver processes
-up to <span class="math inline">\max(1,\lfloor B/(24N)\rfloor)</span>
-ions at a time. It reads independent sample files in parallel and
-accumulates the contributions to each spectrum in a fixed order. With
-one million scans the default <code>logconNMF.stripe_MiB = 768L</code>
-allows 33 ions per pass. The 100-sample benchmark used
-<code>options(logconNMF.stripe_MiB = 4096L)</code> for 178 ions per
-pass. Across 550 channels this reduces the number of passes from 17 to
-four. The budget covers the three data buffers. Factor matrices, worker
-processes and temporary storage require additional memory.</p>
+<p>Profile updates can run concurrently over samples. Spectral updates
+assign each channel to one thread, which visits the samples in a fixed
+order. A proposed merger uses the same candidate spectrum in all
+participating samples. Its acceptance depends on the total criterion
+change across the original observations.</p>
+</div>
+<div class="section level3">
+<h3 id="working-storage">Working storage<a class="anchor" aria-label="anchor" href="#working-storage"></a>
+</h3>
+<p>The count solver stores the observations by sample and keeps active
+profile intervals, spectral coefficients and sparse background bases in
+memory. For <span class="math inline">N=\sum_s n_s</span> scans and
+<span class="math inline">m</span> channels the observations, fitted
+means and fitted background require <span class="math inline">24Nm</span> bytes in double precision. The default
+<code>options(logconNMF.storage = "auto")</code> compares this figure
+with 60% of available memory before joint refinement.</p>
+<ul>
+<li>
+<strong>Cache.</strong> If the three arrays fit this allowance,
+write the fitted means and background to temporary files. On 64-bit
+Windows, memory mapping allows the operating system to keep frequently
+used pages in RAM. The solver reuses the saved observations through a
+read-only mapping.</li>
+<li>
+<strong>Recompute.</strong> Otherwise reconstruct <span class="math inline">B_s A_s</span> and <span class="math inline">H_s
+P</span> for the current block. The same profile, spectral and local
+rank updates operate on those predictions. A local refit includes the
+contributions from all unchanged neighbours as a fixed offset.</li>
+</ul>
+<p>Inspect <code>fit$storage$mode</code> after fitting. To select a mode
+explicitly, set <code>options(logconNMF.storage = "cache")</code> or
+<code>"recompute"</code>. A positive <code>logconNMF.memory_MiB</code>
+can lower the detected budget. If the system estimate is unavailable,
+the default budget is 4 GiB. Shared factors, alignment maps, area
+tables, workers and exports also use memory.</p>
+<p>With <code>options(logconNMF.map = FALSE)</code> or if mapping is
+unavailable, the solver reads and writes explicit blocks. A spectral
+update with <span class="math inline">B</span> bytes of workspace
+handles up to <span class="math inline">\max(1,\lfloor
+B/(24N)\rfloor)</span> channels at a time. At least one sample fits in
+each profile block. See <a href="../reference/logconNMF.html">the
+package help</a> for the workspace options.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="methodological-foundations-and-implementation">Methodological foundations and implementation<a class="anchor" aria-label="anchor" href="#methodological-foundations-and-implementation"></a>
 </h2>
 <p>Sparse pulse-train regression builds on de Rooi &amp; Eilers. The
-conditional batch initializer uses <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>,
-as do <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
-Single-sample fits retain the banded adaptive-ridge start. Eilers’ work
-motivates positive shape-constrained profiles; generalized and deviance
-matrix factorization provide the likelihood framework. Bregman and
-size-adjusted Poisson clustering (<code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>)
-supply spectral and channel geometries.</p>
+individual conditional start, <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and
+<code><a href="../reference/blindDeco.html">blindDeco()</a></code> use <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>. Eilers’
+work motivates positive shape-constrained profiles. Generalised and
+deviance matrix factorization provide the likelihood framework. Bregman
+and size-adjusted Poisson clustering
+(<code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code>) supply spectral and channel
+geometries.</p>
 <p>The likelihood-based hard shape solves, complete original-channel
 rank moves, windowed kernel checkpoints and simultaneous
 normalization/acceptance rules above describe the logconNMF algorithms.
@@ -1902,7 +1965,7 @@ likelihood passes read at most 32 original channels per block through a
 native binary-matrix reader. Thus aggregation accelerates the initial
 proposal and matching steps while the target criterion continues to use
 the original observations.</p>
-<p>The execution order is:</p>
+<p>The general identity-link solver uses the following order.</p>
 <ol style="list-style-type: decimal">
 <li>Learn or load the common channel map.</li>
 <li>Fit independent samples concurrently, each with its own sparse
@@ -1963,22 +2026,13 @@ nonnegative start therefore needs no further Newton solve. Nonstationary
 starts retain the same constrained updates and convergence tolerance.
 Noise-update passes are omitted when no sample has an iteratively
 estimated NB2 shape.</p>
-<p>For a multisample count fit,
-<code>options(logconNMF.scratch = path)</code> selects an existing
-writable directory for the temporary working files. The fit removes its
-scratch directory when it returns or raises an R error. Keep the sample
-store if you need to reload fitted profiles or export the results. The
-profile and spectrum workspaces default to 1,536 and 768 MiB,
-respectively. <code>logconNMF.profile_MiB</code> and
-<code>logconNMF.stripe_MiB</code> tune those budgets. A single sample or
-ion column sets the smallest block for its sweep. Peak process memory
-also includes initialisation workers, shared spectra, profiles and R
-allocations.</p>
-<p>Sparse PSF workspace checks count unique structural Gram entries and
-symbolic Cholesky fill; repeated overlaps are not counted as distinct
-entries. Unpenalized spline columns are separated before the Woodbury
-workspace check. The memory budget still applies to designs with
-genuinely large Gram matrices or factor fill.</p>
+<p>Use <code>options(logconNMF.scratch = path)</code> to choose an
+existing directory for temporary files. The solver removes these on
+exit. Keep the sample store to reload fitted profiles and export
+results. A separate <code>max.memory</code> setting in the banded solver
+estimates the Gram and factor workspace for an individual PSF fit. If
+that estimate exceeds the budget, the solver switches to matrix-free
+conjugate gradients.</p>
 <p>The likelihood distributions follow the R <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html" class="external-link">Gamma</a>
 and <a href="https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html" class="external-link">negative-binomial</a>
 parameterisations. The compound-count criterion, local log-concave

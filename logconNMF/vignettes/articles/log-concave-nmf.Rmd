@@ -66,7 +66,7 @@ fit <- logconNMF(Y, X = psf$X, time = t_scan, background = B,
 fit$rank            # 6 recovered components
 dim(fit$H)          # 119 x 6 unit-sum log-concave elution profiles
 dim(coef(fit))      # 6 x 670 integrated mass spectra
-GIC(fit)            # 214,702 (quasi-GIC, 2.01 s on 8 threads)
+GIC(fit)            # 214,702 (quasi-GIC, 1.78 s on 8 threads)
 ```
 
 When the initial peak shape is unknown or varies across retention time, omit
@@ -93,7 +93,7 @@ The bundled beer-headspace window (`gcmsData2`, 1,764 scans × 518 ions) mixes
 narrow co-eluting peaks with a broad, sharply asymmetric shark-fin acid peak on
 a drifting baseline. Replacing the constant column `B` with a low-dimensional
 B-spline basis handles the baseline automatically while log-concave profile
-refinement adapts to both narrow and shark-fin shapes (rank 43, quasi-GIC 1,003,853, 34.91 s on eight threads):
+refinement adapts to both narrow and shark-fin shapes (rank 43, quasi-GIC 1,003,853, 30.78 s on eight threads):
 
 ```r
 data(gcmsData2)

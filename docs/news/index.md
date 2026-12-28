@@ -1,5 +1,26 @@
 # Changelog
 
+## logconNMF 0.2.3
+
+- Reconstruct predictions in blocks when available memory is low.
+  Inspect `storage$mode` for the choice made at the start of conditional
+  refinement.
+- Speed up local rank search by updating overlapping profiles and
+  spectra in C++ on their active scans and ion channels.
+- Initialise compatible count batches from simultaneous log-concave fits
+  to consecutive triplets or a doublet for two samples. Group aligned
+  spectra on the original channels and refine the whole batch with local
+  rank search by default. `initial_selection` records the start used for
+  each sample.
+- Read candidate spectra from disk, map the original observations
+  read-only on 64-bit Windows where possible and store sparse spline
+  bases compactly. Temporary views release observation pages after each
+  bulk read in low-memory mode. `options(logconNMF.map = FALSE)` selects
+  block I/O.
+- Retain individual grouped PSF starts for incompatible grids or
+  `control = list(triplets = FALSE)`. Preserve single-matrix fits and
+  the family-specific likelihoods for other response distributions.
+
 ## logconNMF 0.2.2
 
 - Simultaneous Poisson and quasi-Poisson fits with unit weights and

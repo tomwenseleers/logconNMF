@@ -5,6 +5,7 @@ cc_region_state <- function(z,ids){
   a <- new.env(parent=emptyenv());a$p <- z$p[ids,,drop=FALSE];rownames(a$p) <- as.character(ids)
   a$bands <- cbind(rep(Inf,length(ids)),rep(-Inf,length(ids)))
   a$price <- z$price;a$threads <- z$threads;a$trace<-FALSE;a$history<-list()
+  a$storage <- z$storage
   other <- setdiff(seq_len(nrow(z$p)),ids)
   a$data <- lapply(z$data,function(x){
     s<-new.env(parent=emptyenv())
@@ -21,20 +22,24 @@ cc_region_state <- function(z,ids){
     }
     s$h<-select_h(x$h,ids)
     local_other<-intersect(other,live)
-    background<-pmax(s$z %*% s$alpha+1e-8,1e-8)
-    if(length(local_other)){
-      fixed<-as.matrix(h[,local_other,drop=FALSE] %*% z$p[local_other,,drop=FALSE])
-      s$fixed<-new_disk(fixed,directory=x$directory)
-      background<-background+fixed
-    }
-    bind_matrix(s,"bg",background)
-    bind_matrix(s,"mu",as.matrix(s$bg)+as.matrix(as_sparse(s$h)%*%a$p))
+    # The proposal's factors and background coefficients are independent.
+    # Only the two reconstructible scratch arrays are shared with the parent.
+    if (length(local_other))
+      s$fixed <- list(h = x$h, cols = local_other, p = z$p)
+    if (is.null(x$implicit)) {
+      bind_matrix(s, "bg", x$bg)
+      bind_matrix(s, "mu", x$mu)
+      cc_rebuild_means(s, a$p)
+    } else cc_bind_predictions(s, NULL, a)
     s
   })
   a
 }
 
 cc_refine_region <- function(z, ids, selective) {
+  # Recompute the parent means on acceptance, rejection and early exit.
+  # This saves up to three complete sets of scan-by-channel files.
+  on.exit(for (x in z$data) cc_rebuild_means(x, z$p))
   a <- cc_region_state(z, ids)
   score <- function() cc_dimension(a$data, a$p, cc_D(a$data), a$price)
   input <- score()
@@ -67,8 +72,6 @@ cc_refine_region <- function(z, ids, selective) {
     x$h[, ids] <- 0
     x$h[, live] <- y$h
     x$alpha <- y$alpha
-    x$bg <- pmax(x$z %*% x$alpha + 1e-8, 1e-8)
-    cc_means(x, z$p)
   }
   rounds
 }

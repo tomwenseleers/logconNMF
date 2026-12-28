@@ -156,21 +156,14 @@ The entire support of every updated component is included in the local
 fit, with the remaining components and background held in an offset.
 \code{original_cleanup=TRUE} enables a final original-channel deletion, local
 fusion and residual-discovery pass. Set it to \code{FALSE} to skip that pass.
-\code{initial_solver} supplies named linear-solver arguments for
-the initial component-selection fit, including \code{solver} (\code{"eigen"} or
-\code{"autoSelect"}), \code{method} (\code{1L} for banded sparse Cholesky, \code{3L} for
-matrix-free diagonally preconditioned conjugate gradients), \code{precond},
-\code{tol}, \code{maxit} and \code{max.memory} (GiB). For example,
-\code{list(initial_solver=list(solver="eigen", method=3L, precond=1L))}
-requests Eigen conjugate gradients with diagonal preconditioning, while
-\code{list(initial_solver=list(solver="autoSelect"))} delegates initialization
-to \code{\link[autoSelect:gselect]{autoSelect::gselect()}}.
-The default is native banded Eigen Cholesky. If that fit exceeds the
-Gram/factor workspace budget, \code{initial_fallback=TRUE} retries with diagonally
-preconditioned CG and reports the switch. The retry retains the memory
-limit, data, weights, background, penalty and component-selection settings.
-Other errors and failures of explicitly selected iterative solvers propagate.
-Set \code{initial_fallback=FALSE} to require the requested solver.}
+\code{initial_solver} controls the initial component selection. It defaults
+to a sparse banded Cholesky solve. Set \code{initial_solver=list(method=3L)}
+for matrix-free conjugate gradients with diagonal preconditioning or
+\code{initial_solver=list(solver="autoSelect")} for \code{\link[autoSelect:gselect]{autoSelect::gselect()}}.
+The optional \code{max.memory} setting in the first two cases budgets the
+Gram and factor workspace in GiB. If the Cholesky workspace estimate
+exceeds it, the solver reports the switch to conjugate gradients.
+Use \code{initial_fallback=FALSE} to require the requested solver.}
 
 \item{start}{Optional list \code{H}, \code{S} and \code{alpha}, with original dimensions.
 \code{H} has scans in rows and compounds in columns; \code{S} has compounds in rows

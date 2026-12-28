@@ -15,8 +15,8 @@
   log-concave elution profiles, full spectra and smooth background with
   automatic rank recovery.
 
-- [Multi-sample simultaneous log-concave
-  NMF](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md):
+- [Simultaneous log-concave NMF for large multi-sample
+  batches](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.md):
 
   A concise guide to fitting shared spectra and sample-specific
   log-concave elution profiles across a batch of GC–MS chromatograms.

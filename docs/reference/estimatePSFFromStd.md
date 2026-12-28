@@ -254,7 +254,7 @@ system.time(fit.mc <- sparseDeco(
   ncores = min(4L, parallel::detectCores(logical = FALSE))
 ))
 #>    user  system elapsed
-#>    5.17    0.08    2.79
+#>    5.74    0.08    2.97
 
 plotMat(gcmsData1,
         xlab = "Elution time (min)",

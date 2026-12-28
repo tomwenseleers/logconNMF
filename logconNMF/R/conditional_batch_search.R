@@ -139,8 +139,52 @@ cc_batch_search <- function(z, objective, registration, selective) {
   # A new assignment changes the cost of retaining the weaker member.
   if (record("paired assignment", cc_check_pairs(z, FALSE)))
     record("paired support", cc_revisit_support(z))
+  record("absent occurrences", cc_reenter(z))
   current <- cc_dimension(z$data, z$p, cc_D(z$data), z$price)
   if (current$objective > objective$objective + 1e-5 + 1e-10 * abs(objective$objective))
     stop("Batch search increased the joint objective.")
   list(objective = current, moves = moves, alignment = alignment)
+}
+
+# A weak occurrence can become supported once the batch has resolved its
+# spectrum. Admit it at the original price, then refit its local neighbours.
+cc_reenter <- function(z, steps = 24L) {
+  if (!nrow(z$p)) return(0L)
+  ord <- cc_factor_order(z, seq_len(nrow(z$p)))
+  mapped <- all(vapply(z$data, function(x)
+    isTRUE(attr(x$mu$ptr, "mapped")) && isTRUE(attr(x$y$ptr, "mapped")), TRUE))
+  before <- lapply(z$data, function(x) which(cc_column_mass(x$h)>0))
+  if (!is.null(z$data[[1L]]$implicit)) {
+    cc_profile_sweep(z$data, z$p, ord, z$bands, z$price, TRUE, z$threads, missing_only = TRUE)
+  } else if (mapped) {
+    tile_profile_sweep(z$data, z$p, ord, z$bands, z$price, TRUE,
+                       min(length(z$data), z$threads), missing_only = TRUE)
+  } else {
+    for (s in seq_along(z$data)) {
+      missing <- setdiff(ord, before[[s]])
+      cc_profile_sweep(z$data[s], z$p, missing, z$bands, z$price, TRUE, 1L)
+    }
+  }
+  added <- lapply(seq_along(z$data), function(s) {
+    ids <- setdiff(which(cc_column_mass(z$data[[s]]$h)>0), before[[s]])
+    cbind(s = rep.int(s, length(ids)), k = ids)
+  })
+  plus <- do.call(rbind, added)
+  for (j in order(plus[,2L], plus[,1L])) {
+    s <- plus[j,1L]
+    k <- plus[j,2L]
+    pos <- span_ranges(z$data[[s]]$h$ptr, 0)
+    if (!is.finite(pos[k,1L])) next
+    ids <- which(is.finite(pos[,1L]) & pos[,1L]<=pos[k,2L] & pos[,2L]>=pos[k,1L])
+    blocks <- cc_blocks(z, ids)
+    if (!length(blocks)) next
+    best <- cc_proposal(z, ids, blocks, z$p[ids,,drop=FALSE],
+                        function(b) b$h, steps, "conditional")
+    if (is.finite(best$cost) && best$cost < -1e-5) cc_commit_block(z, blocks, ids, best)
+  }
+  if (nrow(plus)) {
+    cc_trim(z)
+    z$bands <- cc_aligned_ranges(z, FALSE)
+  }
+  nrow(plus)
 }

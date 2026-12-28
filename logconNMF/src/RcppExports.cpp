@@ -35,6 +35,61 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// pool_candidates
+List pool_candidates(List raw, int channels, NumericVector left, NumericVector right, IntegerVector order, IntegerVector sample, IntegerVector index, double size);
+RcppExport SEXP _logconNMF_pool_candidates(SEXP rawSEXP, SEXP channelsSEXP, SEXP leftSEXP, SEXP rightSEXP, SEXP orderSEXP, SEXP sampleSEXP, SEXP indexSEXP, SEXP sizeSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type raw(rawSEXP);
+    Rcpp::traits::input_parameter< int >::type channels(channelsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type left(leftSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type right(rightSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type order(orderSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type sample(sampleSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type index(indexSEXP);
+    Rcpp::traits::input_parameter< double >::type size(sizeSEXP);
+    rcpp_result_gen = Rcpp::wrap(pool_candidates(raw, channels, left, right, order, sample, index, size));
+    return rcpp_result_gen;
+END_RCPP
+}
+// pool_weights
+List pool_weights(SEXP ptr, NumericMatrix spectra, NumericVector total, NumericVector left, NumericVector right, int threads);
+RcppExport SEXP _logconNMF_pool_weights(SEXP ptrSEXP, SEXP spectraSEXP, SEXP totalSEXP, SEXP leftSEXP, SEXP rightSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type ptr(ptrSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type spectra(spectraSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type left(leftSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type right(rightSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(pool_weights(ptr, spectra, total, left, right, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// pool_elution
+List pool_elution(const Eigen::Map<Eigen::MatrixXd>& y, const Eigen::Map<Eigen::MatrixXd>& offset, const Eigen::Map<Eigen::MatrixXd>& p, NumericVector aligned, NumericVector time, IntegerVector point, IntegerVector addr, NumericVector value, double width, double phi, int threads);
+RcppExport SEXP _logconNMF_pool_elution(SEXP ySEXP, SEXP offsetSEXP, SEXP pSEXP, SEXP alignedSEXP, SEXP timeSEXP, SEXP pointSEXP, SEXP addrSEXP, SEXP valueSEXP, SEXP widthSEXP, SEXP phiSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type y(ySEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd>& >::type p(pSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type aligned(alignedSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type time(timeSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type point(pointSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type addr(addrSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type value(valueSEXP);
+    Rcpp::traits::input_parameter< double >::type width(widthSEXP);
+    Rcpp::traits::input_parameter< double >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(pool_elution(y, offset, p, aligned, time, point, addr, value, width, phi, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cc_log_shape
 NumericVector cc_log_shape(NumericVector time, NumericVector h);
 RcppExport SEXP _logconNMF_cc_log_shape(SEXP timeSEXP, SEXP hSEXP) {
@@ -134,6 +189,40 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// cc_profile_block
+List cc_profile_block(List b, NumericMatrix v, NumericMatrix p, NumericMatrix m, double price, IntegerVector order, bool only_present);
+RcppExport SEXP _logconNMF_cc_profile_block(SEXP bSEXP, SEXP vSEXP, SEXP pSEXP, SEXP mSEXP, SEXP priceSEXP, SEXP orderSEXP, SEXP only_presentSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type b(bSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type v(vSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type p(pSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type m(mSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type order(orderSEXP);
+    Rcpp::traits::input_parameter< bool >::type only_present(only_presentSEXP);
+    rcpp_result_gen = Rcpp::wrap(cc_profile_block(b, v, p, m, price, order, only_present));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cc_spectrum_block
+List cc_spectrum_block(List bs, List vs, NumericMatrix p, List ms, double price, IntegerVector order, int threads);
+RcppExport SEXP _logconNMF_cc_spectrum_block(SEXP bsSEXP, SEXP vsSEXP, SEXP pSEXP, SEXP msSEXP, SEXP priceSEXP, SEXP orderSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type bs(bsSEXP);
+    Rcpp::traits::input_parameter< List >::type vs(vsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type p(pSEXP);
+    Rcpp::traits::input_parameter< List >::type ms(msSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type order(orderSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cc_spectrum_block(bs, vs, p, ms, price, order, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
 // disk_close_scratch
 void disk_close_scratch(std::string directory);
 RcppExport SEXP _logconNMF_disk_close_scratch(SEXP directorySEXP) {
@@ -142,6 +231,21 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::string >::type directory(directorySEXP);
     disk_close_scratch(directory);
     return R_NilValue;
+END_RCPP
+}
+// disk_observed
+SEXP disk_observed(std::string path, int n, int m, std::string directory, bool stream);
+RcppExport SEXP _logconNMF_disk_observed(SEXP pathSEXP, SEXP nSEXP, SEXP mSEXP, SEXP directorySEXP, SEXP streamSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type path(pathSEXP);
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< int >::type m(mSEXP);
+    Rcpp::traits::input_parameter< std::string >::type directory(directorySEXP);
+    Rcpp::traits::input_parameter< bool >::type stream(streamSEXP);
+    rcpp_result_gen = Rcpp::wrap(disk_observed(path, n, m, directory, stream));
+    return rcpp_result_gen;
 END_RCPP
 }
 // disk_make
@@ -464,8 +568,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // span_profile_sweep
-double span_profile_sweep(List data, NumericMatrix spectra, IntegerVector order, NumericMatrix bands, double price, bool birth, int threads);
-RcppExport SEXP _logconNMF_span_profile_sweep(SEXP dataSEXP, SEXP spectraSEXP, SEXP orderSEXP, SEXP bandsSEXP, SEXP priceSEXP, SEXP birthSEXP, SEXP threadsSEXP) {
+double span_profile_sweep(List data, NumericMatrix spectra, IntegerVector order, NumericMatrix bands, double price, bool birth, int threads, bool missing_only);
+RcppExport SEXP _logconNMF_span_profile_sweep(SEXP dataSEXP, SEXP spectraSEXP, SEXP orderSEXP, SEXP bandsSEXP, SEXP priceSEXP, SEXP birthSEXP, SEXP threadsSEXP, SEXP missing_onlySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -476,13 +580,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type price(priceSEXP);
     Rcpp::traits::input_parameter< bool >::type birth(birthSEXP);
     Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(span_profile_sweep(data, spectra, order, bands, price, birth, threads));
+    Rcpp::traits::input_parameter< bool >::type missing_only(missing_onlySEXP);
+    rcpp_result_gen = Rcpp::wrap(span_profile_sweep(data, spectra, order, bands, price, birth, threads, missing_only));
     return rcpp_result_gen;
 END_RCPP
 }
 // tile_profile_sweep
-double tile_profile_sweep(List data, NumericMatrix spectra, IntegerVector order, NumericMatrix bands, double price, bool birth, int threads);
-RcppExport SEXP _logconNMF_tile_profile_sweep(SEXP dataSEXP, SEXP spectraSEXP, SEXP orderSEXP, SEXP bandsSEXP, SEXP priceSEXP, SEXP birthSEXP, SEXP threadsSEXP) {
+double tile_profile_sweep(List data, NumericMatrix spectra, IntegerVector order, NumericMatrix bands, double price, bool birth, int threads, bool missing_only);
+RcppExport SEXP _logconNMF_tile_profile_sweep(SEXP dataSEXP, SEXP spectraSEXP, SEXP orderSEXP, SEXP bandsSEXP, SEXP priceSEXP, SEXP birthSEXP, SEXP threadsSEXP, SEXP missing_onlySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -493,7 +598,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type price(priceSEXP);
     Rcpp::traits::input_parameter< bool >::type birth(birthSEXP);
     Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(tile_profile_sweep(data, spectra, order, bands, price, birth, threads));
+    Rcpp::traits::input_parameter< bool >::type missing_only(missing_onlySEXP);
+    rcpp_result_gen = Rcpp::wrap(tile_profile_sweep(data, spectra, order, bands, price, birth, threads, missing_only));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -512,6 +618,35 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type background(backgroundSEXP);
     rcpp_result_gen = Rcpp::wrap(span_spectral_stripe(data, spectra, order, price, track, threads, background));
     return rcpp_result_gen;
+END_RCPP
+}
+// cc_model_slice
+NumericMatrix cc_model_slice(Environment x, IntegerVector rows, IntegerVector cols, bool background);
+RcppExport SEXP _logconNMF_cc_model_slice(SEXP xSEXP, SEXP rowsSEXP, SEXP colsSEXP, SEXP backgroundSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Environment >::type x(xSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type rows(rowsSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cols(colsSEXP);
+    Rcpp::traits::input_parameter< bool >::type background(backgroundSEXP);
+    rcpp_result_gen = Rcpp::wrap(cc_model_slice(x, rows, cols, background));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cc_stream_io
+void cc_stream_io(List samples, List buffers, int first, int width, bool profile, int threads);
+RcppExport SEXP _logconNMF_cc_stream_io(SEXP samplesSEXP, SEXP buffersSEXP, SEXP firstSEXP, SEXP widthSEXP, SEXP profileSEXP, SEXP threadsSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type samples(samplesSEXP);
+    Rcpp::traits::input_parameter< List >::type buffers(buffersSEXP);
+    Rcpp::traits::input_parameter< int >::type first(firstSEXP);
+    Rcpp::traits::input_parameter< int >::type width(widthSEXP);
+    Rcpp::traits::input_parameter< bool >::type profile(profileSEXP);
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    cc_stream_io(samples, buffers, first, width, profile, threads);
+    return R_NilValue;
 END_RCPP
 }
 // disk_deviances
@@ -595,6 +730,22 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type price(priceSEXP);
     Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
     rcpp_result_gen = Rcpp::wrap(disk_spectral_offers(data, spectra, ids, price, threads));
+    return rcpp_result_gen;
+END_RCPP
+}
+// mapped_excludes_fusion
+bool mapped_excludes_fusion(List views, NumericMatrix p, int left, int right, IntegerVector channels, double price);
+RcppExport SEXP _logconNMF_mapped_excludes_fusion(SEXP viewsSEXP, SEXP pSEXP, SEXP leftSEXP, SEXP rightSEXP, SEXP channelsSEXP, SEXP priceSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type views(viewsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type p(pSEXP);
+    Rcpp::traits::input_parameter< int >::type left(leftSEXP);
+    Rcpp::traits::input_parameter< int >::type right(rightSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type channels(channelsSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    rcpp_result_gen = Rcpp::wrap(mapped_excludes_fusion(views, p, left, right, channels, price));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -1253,9 +1404,29 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// triplet_atoms
+List triplet_atoms(NumericVector y, NumericVector bg, int radius, int sweeps, int rounds, double cutoff, double price);
+RcppExport SEXP _logconNMF_triplet_atoms(SEXP ySEXP, SEXP bgSEXP, SEXP radiusSEXP, SEXP sweepsSEXP, SEXP roundsSEXP, SEXP cutoffSEXP, SEXP priceSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type bg(bgSEXP);
+    Rcpp::traits::input_parameter< int >::type radius(radiusSEXP);
+    Rcpp::traits::input_parameter< int >::type sweeps(sweepsSEXP);
+    Rcpp::traits::input_parameter< int >::type rounds(roundsSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
+    Rcpp::traits::input_parameter< double >::type price(priceSEXP);
+    rcpp_result_gen = Rcpp::wrap(triplet_atoms(y, bg, radius, sweeps, rounds, cutoff, price));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_slcn_banded_init_cpp", (DL_FUNC) &_logconNMF_slcn_banded_init_cpp, 14},
+    {"_logconNMF_pool_candidates", (DL_FUNC) &_logconNMF_pool_candidates, 8},
+    {"_logconNMF_pool_weights", (DL_FUNC) &_logconNMF_pool_weights, 6},
+    {"_logconNMF_pool_elution", (DL_FUNC) &_logconNMF_pool_elution, 11},
     {"_logconNMF_cc_log_shape", (DL_FUNC) &_logconNMF_cc_log_shape, 2},
     {"_logconNMF_cc_matrix_faces", (DL_FUNC) &_logconNMF_cc_matrix_faces, 3},
     {"_logconNMF_cc_local_profile", (DL_FUNC) &_logconNMF_cc_local_profile, 8},
@@ -1263,7 +1434,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_cc_deviance", (DL_FUNC) &_logconNMF_cc_deviance, 3},
     {"_logconNMF_cc_diff", (DL_FUNC) &_logconNMF_cc_diff, 4},
     {"_logconNMF_cc_write_block", (DL_FUNC) &_logconNMF_cc_write_block, 4},
+    {"_logconNMF_cc_profile_block", (DL_FUNC) &_logconNMF_cc_profile_block, 7},
+    {"_logconNMF_cc_spectrum_block", (DL_FUNC) &_logconNMF_cc_spectrum_block, 7},
     {"_logconNMF_disk_close_scratch", (DL_FUNC) &_logconNMF_disk_close_scratch, 1},
+    {"_logconNMF_disk_observed", (DL_FUNC) &_logconNMF_disk_observed, 5},
     {"_logconNMF_disk_make", (DL_FUNC) &_logconNMF_disk_make, 3},
     {"_logconNMF_disk_slice", (DL_FUNC) &_logconNMF_disk_slice, 3},
     {"_logconNMF_disk_write", (DL_FUNC) &_logconNMF_disk_write, 4},
@@ -1289,15 +1463,18 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_span_ranges", (DL_FUNC) &_logconNMF_span_ranges, 2},
     {"_logconNMF_cc_fusion_profiles", (DL_FUNC) &_logconNMF_cc_fusion_profiles, 5},
     {"_logconNMF_profile_tile_plan", (DL_FUNC) &_logconNMF_profile_tile_plan, 4},
-    {"_logconNMF_span_profile_sweep", (DL_FUNC) &_logconNMF_span_profile_sweep, 7},
-    {"_logconNMF_tile_profile_sweep", (DL_FUNC) &_logconNMF_tile_profile_sweep, 7},
+    {"_logconNMF_span_profile_sweep", (DL_FUNC) &_logconNMF_span_profile_sweep, 8},
+    {"_logconNMF_tile_profile_sweep", (DL_FUNC) &_logconNMF_tile_profile_sweep, 8},
     {"_logconNMF_span_spectral_stripe", (DL_FUNC) &_logconNMF_span_spectral_stripe, 7},
+    {"_logconNMF_cc_model_slice", (DL_FUNC) &_logconNMF_cc_model_slice, 4},
+    {"_logconNMF_cc_stream_io", (DL_FUNC) &_logconNMF_cc_stream_io, 6},
     {"_logconNMF_disk_deviances", (DL_FUNC) &_logconNMF_disk_deviances, 2},
     {"_logconNMF_disk_support", (DL_FUNC) &_logconNMF_disk_support, 5},
     {"_logconNMF_span_bounds", (DL_FUNC) &_logconNMF_span_bounds, 2},
     {"_logconNMF_disk_screen", (DL_FUNC) &_logconNMF_disk_screen, 6},
     {"_logconNMF_disk_refit_intervals", (DL_FUNC) &_logconNMF_disk_refit_intervals, 4},
     {"_logconNMF_disk_spectral_offers", (DL_FUNC) &_logconNMF_disk_spectral_offers, 5},
+    {"_logconNMF_mapped_excludes_fusion", (DL_FUNC) &_logconNMF_mapped_excludes_fusion, 6},
     {"_logconNMF_cc_cone", (DL_FUNC) &_logconNMF_cc_cone, 2},
     {"_logconNMF_cc_scan_unmix", (DL_FUNC) &_logconNMF_cc_scan_unmix, 7},
     {"_logconNMF_cc_gram_nnls", (DL_FUNC) &_logconNMF_cc_gram_nnls, 3},
@@ -1338,6 +1515,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_logconNMF_spolo_extract_cpp", (DL_FUNC) &_logconNMF_spolo_extract_cpp, 6},
     {"_logconNMF_difference_scale_cpp", (DL_FUNC) &_logconNMF_difference_scale_cpp, 7},
     {"_logconNMF_logcon_threads_cpp", (DL_FUNC) &_logconNMF_logcon_threads_cpp, 2},
+    {"_logconNMF_triplet_atoms", (DL_FUNC) &_logconNMF_triplet_atoms, 7},
     {NULL, NULL, 0}
 };
 

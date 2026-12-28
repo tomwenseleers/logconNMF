@@ -55,13 +55,23 @@ cc_checkpoint <- function(z) {
   snap
 }
 
+cc_rebuild_means <- function(x, p) {
+  if (!is.null(x$implicit)) return(invisible(NULL))
+  bg <- pmax(as.matrix(x$z) %*% x$alpha + 1e-8, 1e-8)
+  fixed <- x$fixed
+  if (!is.null(fixed)) {
+    h <- as_sparse(fixed$h)[, fixed$cols, drop = FALSE]
+    bg <- bg + as.matrix(h %*% fixed$p[fixed$cols, , drop = FALSE])
+  }
+  x$bg <- bg
+  cc_means(x, p)
+}
+
 cc_restore <- function(z,snap){
   z$p <- snap$p+0;z$bands <- snap$bands+0
   for(i in seq_along(z$data)){
     x <- z$data[[i]];x$h <- profiles_from(snap$h[[i]]);x$alpha <- snap$alpha[[i]]+0
-    bg <- pmax(x$z %*% x$alpha+1e-8,1e-8)
-    if(!is.null(x$fixed))bg<-bg+as.matrix(x$fixed)
-    x$bg<-bg;cc_means(x,z$p)
+    cc_rebuild_means(x, z$p)
   }
 }
 

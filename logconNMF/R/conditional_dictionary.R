@@ -11,6 +11,7 @@ cc_area_shape <- function(t, h) {
   z * (sum(h)/max(sum(z), 1e-80))
 }
 cc_means <- function(x,p) {
+  if (!is.null(x$implicit)) return(invisible(NULL))
   signal <- as.matrix(as_sparse(x$h) %*% p)
   x$mu <- pmax(as.matrix(x$bg)+signal,1e-8)
 }
@@ -55,7 +56,7 @@ cc_lift <- function (x, p, group, price, threads)
     x$init <- as_sparse(select_h(x$h, live)) %*% Matrix::Diagonal(x = 1/area[live])
     x$h <- x$mu <- NULL
 }
-cc_sample <- function(part,group,price,threads,directory=tempdir(),multiple=TRUE) {
+cc_sample <- function(part,group,price,threads,directory=tempdir(),multiple=TRUE,state=NULL) {
   input <- cc_prepare_lift(materialize_part(part),group,price,threads)
   x <- new.env(parent=emptyenv())
   x$threads <- threads
@@ -76,104 +77,71 @@ cc_sample <- function(part,group,price,threads,directory=tempdir(),multiple=TRUE
       purity[i] <- sum(r*r)/max(1,sum((r-tcrossprod(h,raw[i,]))^2)+x$phi*sum(y))
     }
     x$purity <- purity
-    x$raw <- if(nrow(raw))new_disk(raw,tile=1L,directory=directory) else raw
+    x$doublet <- identical(part$initial_method, "doublet")
+    x$raw <- if (nrow(raw)) new_disk(raw, tile=1L, directory=directory) else raw
   }
   x$initial_p <- if(nrow(p))new_disk(p,tile=1L,directory=directory) else p
-  x$y <- new_disk(input$y,directory=directory)
-  bind_matrix(x,"bg",input$bg)
-  bind_matrix(x,"mu",input$bg)
+  x$y <- observed_disk(part$observed, input$y, directory, stream = !is.null(state))
+  cc_bind_predictions(x, input$bg, state)
   x
 }
-cc_dictionary <- function(data,price,threads) {
-  if (length(data)==1L) return(cc_single_dictionary(data[[1L]],price))
-  a <- do.call(rbind,lapply(seq_along(data),function(i){
-    x<-data[[i]];g<-x$grid
-    data.frame(si=rep.int(i,nrow(g)),id=seq_len(nrow(g)),lo=x$warp[g[,1]],hi=x$warp[g[,2]],purity=x$purity)
-  }))
-  m<-ncol(data[[1]]$y)
-  if(!nrow(a)){
-    for(x in data){if(is.character(x$init))unlink(x$init);x$h<-profiles(length(x$t),0L)}
-    return(list(p=matrix(0,0,m),bands=matrix(0,0,2)))
+cc_dictionary <- function(data, price, threads) {
+  if (length(data)==1L) return(cc_single_dictionary(data[[1L]], price))
+  intervals <- lapply(data, function(x) {
+    g <- x$grid
+    cbind(lo = x$warp[g[,1]], hi = x$warp[g[,2]], purity = x$purity)
+  })
+  a <- do.call(rbind, intervals)
+  m <- ncol(data[[1L]]$y)
+  if (!nrow(a)) {
+    for (x in data) {
+      if (is.character(x$init)) unlink(x$init)
+      x$h <- profiles(length(x$t), 0L)
+    }
+    return(list(p = matrix(0, 0, m), bands = matrix(0, 0, 2)))
   }
-  cap<-min(1024L,nrow(a))
-  b<-matrix(0,cap,2L);q<-matrix(0,cap,m);u<-matrix(0,cap,m)
-  n<-0L
-  # The bin index accelerates the interval predicate. Final membership is
-  # still tested against the exact continuous endpoints, in dictionary order.
-  width<-max(median(a$hi-a$lo),.Machine$double.eps^.25)
-  origin<-min(a$lo)
-  bins<-new.env(hash=TRUE,parent=emptyenv())
-  keys<-function(l,r) as.character(seq.int(floor((l-origin)/width),floor((r-origin)/width)))
-  put<-function(i,l,r,previous=character()){
-    for(key in setdiff(keys(l,r),previous))bins[[key]]<-c(bins[[key]],i)
+  count <- vapply(intervals, nrow, 1L)
+  width <- max(median(a[,2L]-a[,1L]), .Machine$double.eps^.25)
+  # Read each spectrum directly from its file in purity order. Only accepted
+  # directions enter the in-memory dictionary. Ties follow sample/peak order.
+  pointers <- function(name) lapply(data, function(x) {
+    if (inherits(x[[name]], "ooc_matrix")) x[[name]]$ptr
+  })
+  raw <- pointers("raw")
+  ord <- order(-a[,3L])
+  if (length(data) == 2L && all(vapply(data, function(x) isTRUE(x$doublet), TRUE))) {
+    # Both apices can be mixed. Also offer the spectra fitted over whole
+    # profiles, in the same purity order. The cone test removes duplicates.
+    raw <- c(raw, pointers("initial_p"))
+    ord <- c(ord, ord + nrow(a))
+    a <- rbind(a, a)
+    count <- rep(count, 2L)
   }
-  candidates<-function(l,r){
-    ks<-keys(l,r);ids<-sort(unique(as.integer(unlist(lapply(ks,function(k)bins[[k]]),use.names=FALSE))))
-    ids[b[ids,1]<=r & b[ids,2]>=l]
+  pool <- pool_candidates(raw, m, a[,1L], a[,2L], ord,
+                          rep(seq_along(count), count), sequence(count), width)
+  n <- nrow(pool$p)
+  for (x in data) x$raw <- x$purity <- NULL
+  rm(raw)
+  for (s in seq_along(data)) {
+    x <- data[[s]]
+    if (!count[s]) {
+      if (is.character(x$init)) unlink(x$init)
+      x$h <- profiles(length(x$t), n)
+    } else {
+      b <- pool_weights(pool$pool, t(as.matrix(x$initial_p)), x$norms,
+                        intervals[[s]][,1L], intervals[[s]][,2L], threads)
+      use <- which(b$keys>0L, arr.ind=TRUE)
+      weights <- Matrix::sparseMatrix(i = use[,2L], j = b$keys[use],
+        x = b$values[use], dims = c(count[s], n))
+      h <- as(read_init_shape(x$init) %*% weights, "dgCMatrix")
+      v <- pool_elution(as.matrix(x$y), as.matrix(x$bg), pool$p, x$warp, x$t,
+                        h@p, h@i, h@x, cc_width(x), x$phi, threads)
+      x$h <- profiles_from(Matrix::sparseMatrix(i = v$i, j = v$j, x = v$x,
+                                               dims = c(length(x$t), n)))
+    }
+    x$initial_p <- x$norms <- NULL
   }
-  for(i in order(-a$purity)){
-    v<-data[[a$si[i]]]$raw[a$id[i],];unit<-v/max(sqrt(sum(v*v)),1e-80)
-    ids<-candidates(a$lo[i],a$hi[i])
-    if(length(ids)){
-      ids<-head(ids[order(-drop(u[ids,,drop=FALSE]%*%unit))],8L)
-      design<-t(u[ids,,drop=FALSE]);w<-cc_cone(design,unit)
-      if(sum((unit-design%*%w)^2)<1-.98^2){
-        j<-ids[which.max(w)]
-        if(sum(u[j,]*unit)>.98){
-          prev<-keys(b[j,1],b[j,2])
-          b[j,]<-c(min(b[j,1],a$lo[i]),max(b[j,2],a$hi[i]))
-          put(j,b[j,1],b[j,2],prev)
-        }
-        next
-      }
-    }
-    n<-n+1L
-    if(n>nrow(b)){
-      extra<-nrow(b);b<-rbind(b,matrix(0,extra,2L))
-      q<-rbind(q,matrix(0,extra,m));u<-rbind(u,matrix(0,extra,m))
-    }
-    cc_write_block(q,n,seq_len(m),matrix(v,1L))
-    cc_write_block(u,n,seq_len(m),matrix(unit,1L))
-    b[n,]<-c(a$lo[i],a$hi[i]);put(n,b[n,1],b[n,2])
-  }
-  ids<-seq_len(n);q<-q[ids,,drop=FALSE];u<-u[ids,,drop=FALSE];b<-b[ids,,drop=FALSE]
-  for(x in data)x$raw<-x$purity<-NULL
-  for(si in seq_along(data)){
-    x<-data[[si]];t<-x$t;N<-length(t);width_s<-cc_width(x)
-    at<-which(a$si==si);p<-as.matrix(x$initial_p)
-    js<-ws<-vector("list",length(at))
-    for(i in at){
-      j<-a$id[i];c<-candidates(a$lo[i],a$hi[i]);if(!length(c))next
-      c<-head(c[order(-drop(u[c,,drop=FALSE]%*%p[j,]))],8L)
-      w<-cc_cone(t(u[c,,drop=FALSE]),p[j,]/max(sqrt(sum(p[j,]^2)),1e-60))*rowSums(u[c,,drop=FALSE])
-      if(sum(w)>0){js[[j]]<-c[w>0];ws[[j]]<-x$norms[j]*w[w>0]/sum(w)}
-    }
-    co<-Matrix::sparseMatrix(i=rep(seq_along(js),lengths(js)),j=as.integer(unlist(js)),x=as.numeric(unlist(ws)),dims=c(length(at),n))
-    start<-as(read_init_shape(x$init)%*%co,"dgCMatrix")
-    bounds<-matrix(NA_real_,n,2L)
-    for(k in which(diff(start@p)>0L)){
-      ix<-seq.int(start@p[k]+1L,start@p[k+1L]);v<-start@x[ix];r<-start@i[ix[v>=.01*max(v)]]+1L
-      bounds[k,]<-c(x$warp[r[1L]]-width_s,x$warp[tail(r,1L)]+width_s)
-    }
-    h<-profiles(N,n)
-    for(left in seq.int(1L,N,by=128L)){
-      rows<-seq.int(left,min(N,left+127L));w<-x$warp[rows]
-      use<-which(bounds[,1L]<=max(w)&bounds[,2L]>min(w))
-      if(!length(use))next
-      mask<-outer(w,bounds[use,1L],">=")&outer(w,bounds[use,2L],"<")
-      v<-as.matrix(start[rows,use,drop=FALSE]);v[!mask]<-0
-      v<-cc_scan_unmix(x$y[rows,,drop=FALSE],x$bg[rows,,drop=FALSE],q[use,,drop=FALSE],v,mask,x$phi)
-      span_write(h$ptr,rows,use,v)
-    }
-    ranges<-span_ranges(h$ptr)
-    for(k in which(is.finite(ranges[,1]))){
-      r<-seq.int(ranges[k,1L],ranges[k,2L])
-      span_write(h$ptr,r,k,matrix(cc_area_shape(t[r],h[r,k]),ncol=1L))
-    }
-    x$h<-h
-    x$initial_p<-x$norms<-NULL
-  }
-  list(p=q,bands=b)
+  list(p = pool$p, bands = pool$bands)
 }
 cc_feasible <- function(t, h) {
   pos <- which(h > 0)

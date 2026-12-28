@@ -41,6 +41,7 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
     }
     double lower = 0, upper = count_sum / total;
     double x = std::min(upper, std::max(previous, 1e-4 * upper));
+    double at=0, g=0, hess=0;
     for (int step = 0; step < 25; ++step) {
         double score = -total, curvature = 0;
         for (int i = 0; i < n; ++i) {
@@ -51,6 +52,7 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
             score += ci * r;
             curvature += ci * r * r;
         }
+        at=x;g=score;hess=curvature;
         if (std::abs(score) < 1e-8 * total)
             break;
         if (score > 0)
@@ -59,6 +61,13 @@ inline Coordinate solve_ion(const double *counts, const double *offset, const do
             upper = x;
         double next = x + score / std::max(curvature, 1e-90);
         x = (lower < next && next < upper) ? next : 0.5 * (lower + upper);
+    }
+    // With nonnegative counts, the score is convex, hence above any
+    // tangent throughout [0,x]. Only use the bound for untracked updates.
+    if (!track && price >= 0.) {
+        double lower=x*(g+(at-.5*x)*hess);
+        double margin=(count_sum+x*total)*64.*(n+1.)*std::numeric_limits<double>::epsilon();
+        if(std::isfinite(lower) && lower > .5*price+margin)return {x,0.};
     }
     double gain = -x * total;
     for (int i = 0; i < n; ++i) {

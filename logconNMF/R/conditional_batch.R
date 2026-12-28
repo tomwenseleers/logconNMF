@@ -47,10 +47,12 @@ conditional_batch <- function(store, method, align, ncores, lambda, ctl, trace, 
   initial_selection <- data.frame(
     sample = vapply(meta, `[[`, "", "sample_id"),
     candidates = vapply(meta, `[[`, 0L, "initial_size"),
+    method = vapply(meta, `[[`, "", "initial_method"),
+    triplet_start = vapply(meta, `[[`, 0L, "triplet_start"),
     staged_background = vapply(meta, `[[`, NA, "staged_background"),
     stringsAsFactors = FALSE, row.names = NULL)
   state <- list(store = store, paths = character(length(parts)), P = P, map = seq_len(nrow(P)),
-    initial_selection = initial_selection,
+    initial_selection = initial_selection, storage = result$storage,
     scale = rep(1, nrow(P)), serial = 0L, lambda = price, L = obs$calls, rank = nrow(P),
     alignment = alignment, history = if (!is.null(result$trace)) result$trace else data.frame(),
     control = ctl, parallel = parallel, mass = axis, channel_groups = store$channel_groups,

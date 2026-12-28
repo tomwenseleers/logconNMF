@@ -9,7 +9,7 @@ articles:
   articles/hplc-dad: hplc-dad.html
   articles/log-concave-nmf: log-concave-nmf.html
   articles/simultaneous-nmf: simultaneous-nmf.html
-last_built: 2026-12-27T04:22Z
+last_built: 2026-12-28T03:26Z
 urls:
   reference: https://tomwenseleers.github.io/logconNMF/reference
   article: https://tomwenseleers.github.io/logconNMF/articles

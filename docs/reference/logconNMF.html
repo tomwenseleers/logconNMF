@@ -39,7 +39,7 @@ occurrence.">
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -246,8 +246,8 @@ or <code>control$correlation</code> if supplied for a simultaneous fit.</p></dd>
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a>
 </dt>
 <dd><p>Total core budget. <code>NULL</code> uses physical cores for one sample
-and logical cores for simultaneous fits. Grouped PSF regressions divide this
-budget between samples and native threads. The conditional count solver then
+and logical cores for simultaneous fits. Initialisation divides the budget
+between concurrent groups and native threads. The conditional count solver
 reuses it for sample-specific profile and background updates and disjoint
 ion columns of the shared spectra, with one BLAS thread per worker. Set
 <code>ncores=1L</code> for a serial fit.</p></dd>
@@ -268,8 +268,10 @@ full alternating sweeps throughout.
 <code>penalty_search=TRUE</code> proposes deletions at four times the fitted penalty
 and refits at the original penalty. The count solver also tests occurrence
 re-entry. The retained model must improve the original-channel criterion.
-This additional search defaults to FALSE. With zero extra sweeps and a
-single PSF dictionary, count fits first try removing a weak occurrence
+A doublet or triplet enables this search when both <code>penalty_search</code> and
+<code>refinement_sweeps</code> are omitted. Set <code>penalty_search=FALSE</code> to skip it.
+Other starts require an explicit request. With zero extra sweeps and one
+starting dictionary, count fits first try removing a weak occurrence
 and refitting up to two overlapping log-concave profiles. If a shared
 spectrum still qualifies for removal at the higher penalty, the solver
 refines the connected profiles with the remaining compounds in the offset.
@@ -305,21 +307,35 @@ The default <code>rt_tolerance=NULL</code> and
 widths. <code>ridge=TRUE</code> checks the profile ridge across samples. The
 remaining defaults are <code>censor=0.5</code>, <code>correlation="none"</code>,
 <code>workers=NULL</code> and <code>cache=FALSE</code>. <code>initial</code> controls independent fits.
-Conditional count batches default to <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for the
-grouped PSF regression. A provisional estimate from quiet scans protects
-an underfitted background during feature selection. All selected terms
-and the background are then refitted together. To use the banded
-adaptive-ridge start, set <code>initial=list(initial_solver=list(solver="eigen"))</code>.
+<code>triplets=TRUE</code> starts compatible Poisson and quasi-Poisson batches
+with simultaneous fits to consecutive triplets in local windows.
+Two samples form one doublet. Each component shares a spectrum and
+may have a different profile and area in each sample or be absent.
+In a doublet, both apices may overlap nearby peaks. The solver tests
+spectra estimated across whole profiles as additional candidates after
+grouping the apex spectra. Only the original data enter the final fit.
+A short final block in a larger batch borrows preceding samples as
+context. Each observation enters the joint likelihood once.
+A sample without a usable candidate retains its individual start.
+The joint start requires grids of equal length with at least nine scans, spacing
+within 10% of the first grid's median step and times within 14 steps of
+that grid. Supplied designs or fits, weights, offsets, alternate starts
+and explicit initial solver choices retain the individual start.
+Use <code>triplets=FALSE</code> to request it directly. The individual conditional
+count start uses <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> for grouped PSF regression,
+with a provisional quiet-scan background when needed. For a single
+matrix the default is the banded solver in <code><a href="splogconNMF.html">splogconNMF()</a></code>.
+<code>after_store</code> is an optional function of the completed sample manifest.
+It runs once on the coordinator before refinement. Leave the sample
+store intact so that the fit can still access its observations.
 General batches retain <code>initial=list(initial_relaxed=FALSE)</code> and single
 matrices use a relaxed grouped fit. <code>workers</code> limits concurrent samples
 within <code>ncores</code>. Conditional grouped regressions use a memory-aware worker cap.
 Both batch solvers store original observations on disk. The general solver
 can optionally cache aggregated observations with <code>cache=TRUE</code>. Supplying
 <code>cache=FALSE</code> explicitly selects general likelihood updates for count data.
-<code>workers=1L</code> processes one initialization at a time. Set
-<code>initial=list(initial_solver=list(solver="eigen", method=3L, precond=1L))</code>
-to request iterative component selection for every sample. The solver's
-<code>max.memory</code> budget covers Gram/factor workspace, not total process RAM.</p></dd>
+<code>workers=1L</code> processes one initialisation job at a time.
+The number of workers only affects the initial fits.</p></dd>
 
 
 <dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a>
@@ -449,9 +465,15 @@ either mode. <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="e
 simultaneous fit includes consensus spectra <code>P</code>, sample-by-compound <code>areas</code>,
 <code>compounds</code>, <code>alignment</code>, <code>paths</code>, <code>store</code>, <code>channel_groups</code> and
 <code>parallel</code> thread allocation. Conditional batch fits report the number of
-candidates per sample in <code>initial_selection</code>. Its <code>staged_background</code>
-column indicates whether autoSelect repeated support selection with a
-provisional background. It is <code>NA</code> for supplied fits and other starts.</p>
+candidates per sample in <code>initial_selection</code>. Its <code>method</code> column records
+<code>"doublet"</code>, <code>"triplet"</code>, <code>"PSF"</code> or <code>"supplied"</code>. <code>triplet_start</code> is the
+one-based index of the first sample of the doublet or triplet, or <code>NA</code>
+for an individual start.
+<code>staged_background</code> records an autoSelect retry with the quiet-scan
+background and is <code>NA</code> for starts that do not use that selection step.
+For conditional count fits, <code>storage$mode</code> records <code>"cache"</code> or
+<code>"recompute"</code> and <code>storage$mapped_observations</code> records whether
+all the observations were mapped.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a>
@@ -528,16 +550,32 @@ full original-channel likelihood. Undetected occurrences have <code>NA</code>
 areas. Noise scales are held fixed when comparing groupings. A negative
 NB2 <code>theta</code> allows bounded, likelihood-improving shape updates.</p>
 <p>The common channel map is learned from samples aggregated on common time
-bins. For conditional Poisson and quasi-Poisson updates, each injection's
-counts, background and fitted means occupy temporary tiled files. Profiles
-store their active scan intervals. Registration loads one candidate spectrum
-table alongside the reference, and rank search reads local original-ion
-windows. Spectral coefficients are shared across samples and updated in ion
-blocks. <code>options(logconNMF.scratch=...)</code> selects the scratch parent directory.
-Two optional workspace budgets, <code>logconNMF.profile_MiB</code> (1536) and
-<code>logconNMF.stripe_MiB</code> (768), control sweep blocking. A single sample
-or ion column sets the minimum block size. Process memory also includes
-initialization workers, shared factors and export objects.
+bins. The count solver lifts each candidate to the original channels,
+registers the samples and groups compatible spectra in overlapping time
+intervals. It reads candidates from disk in order of estimated purity.
+The joint fit shares one spectrum per component across the entire batch.
+An occurrence can disappear or enter during refinement.
+The conditional count fit keeps observations on disk. At the start of
+joint refinement, <code>options(logconNMF.storage="auto")</code>, the default, compares
+the space for the observations, fitted means and background with 60% of
+the available memory. If the three arrays would exceed this allowance,
+the solver reconstructs fitted means and backgrounds from the factors
+for each block. Otherwise it caches them in two temporary files.
+Select <code>"cache"</code> or <code>"recompute"</code> to force either mode. A positive
+<code>logconNMF.memory_MiB</code> option can lower the available memory used in
+this calculation. The estimate defaults to 4 GiB if unavailable.
+These are planning estimates. The factors, active intervals, workers
+and export tables need additional memory.</p>
+<p>On 64-bit Windows the solver maps files into virtual memory where
+possible. With recomputation it releases each temporary view after
+reading a block of counts. Use <code>options(logconNMF.map=FALSE)</code> for explicit reads and
+writes, also used when mapping is unavailable. The option
+<code>logconNMF.scratch</code> selects an existing directory for scratch files.
+<code>logconNMF.profile_MiB</code> and <code>logconNMF.stripe_MiB</code> target 1536 and
+768 MiB for explicit blocks in cache mode. With recomputation, the
+default spectral target is 4096 MiB and each target is capped at 15%
+of available memory, with a minimum allowance of 1 MiB. A block always
+includes at least one sample for profiles or one channel for spectra.
 The general identity-link solver retains its family-specific likelihood and
 streams original-channel blocks in multisample models. A general-family fit
 called with a single matrix uses that matrix in memory. An individual PSF

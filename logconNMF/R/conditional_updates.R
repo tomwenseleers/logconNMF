@@ -18,7 +18,9 @@ cc_history <- function(context, label, cycle, block, D) {
     block = block, channels = ncol(context$p)), fit)
 }
 cc_set_h <- function(x,rows,cols,v)span_write(x$h$ptr,rows,cols,matrix(v,length(rows),length(cols)))
-cc_set_mu <- function(x,rows,cols,m)disk_write(x$mu$ptr,rows,cols,as.matrix(m))
+cc_set_mu <- function(x,rows,cols,m) {
+  if (is.null(x$implicit)) disk_write(x$mu$ptr, rows, cols, as.matrix(m))
+}
 cc_optimize <- function(z, limit, label, active = FALSE, selective = FALSE, minimum_sweeps = 1L) {
   d <- z$data
   p <- z$p
@@ -73,51 +75,10 @@ cc_blocks<-function(z,ids,ions=seq_len(ncol(z$p)),floor_bg=TRUE){
 }
 cc_local_spectra <- function(bs, vs, ps, ms, price, threads = 1L) {
   mass <- Reduce("+", lapply(vs, colSums))
-  for (j in order(-mass)) {
-    use <- lapply(vs, function(v) which(v[, j] > 0))
-    at <- which(lengths(use) > 0)
-    if (!length(at)) {
-      ps[j, ] <- 0
-      next
-    }
-    os <- ys <- hs <- vector("list", length(at))
-    for (l in seq_along(at)) {
-      i <- at[l]
-      r <- use[[i]]
-      b <- bs[[i]]
-      v <- vs[[i]][r, j]
-      o <- pmax(ms[[i]][r, , drop = FALSE] - tcrossprod(v, ps[j, ]), b$off[r, , drop = FALSE])
-      ys[[l]] <- b$y[r, , drop = FALSE]/b$phi
-      os[[l]] <- o/b$phi
-      hs[[l]] <- v/b$phi
-    }
-    q <- cc_local_spectrum(do.call(rbind, ys), do.call(rbind, os), unlist(hs, use.names = FALSE),
-      ps[j, ], price, threads)
-    size <- sum(q)
-    for (l in seq_along(at)) {
-      i <- at[l]
-      r <- use[[i]]
-      v <- vs[[i]][r, j]
-      ms[[i]][r, ] <- os[[l]] * bs[[i]]$phi + tcrossprod(v, q)
-      vs[[i]][r, j] <- v * size
-    }
-    ps[j, ] <- q/max(size, 1e-100)
-  }
-  list(v = vs, p = ps, m = ms)
+  cc_spectrum_block(bs, vs, ps, ms, price, order(-mass), threads)
 }
 cc_coordinate_profiles <- function(b, v, p, m, price, ord = order(-colSums(v)), only_present = FALSE) {
-  for (j in ord) {
-    if (only_present && !any(v[, j] > 0))
-      next
-    ion <- which(p[j, ] > 0)
-    if (!length(ion))
-      next
-    q <- p[j, ion]
-    o <- pmax(m[, ion, drop = FALSE] - tcrossprod(v[, j], q), b$off[, ion, drop = FALSE])
-    v[, j] <- cc_local_profile(b$t, b$y[, ion, drop = FALSE], o, q, v[, j], b$phi, price)
-    m[, ion] <- o + tcrossprod(v[, j], q)
-  }
-  list(v = v, m = m)
+  cc_profile_block(b, v, p, m, price, ord, only_present)
 }
 cc_commit_block <- function(z, bs, ids, fit, ions = seq_len(ncol(z$p))) {
   cc_write_block(z$p, ids, ions, fit$p)
@@ -139,6 +100,10 @@ cc_contract <- function (z)
     live <- rowSums(p) > 0
     gain <- 0
     width <- cc_margin(z$data)
+    mapped <- all(vapply(z$data, function(x) isTRUE(attr(x$y$ptr, "mapped")) &&
+      (!is.null(x$implicit) || isTRUE(attr(x$mu$ptr, "mapped"))), TRUE))
+    if (mapped) views <- lapply(z$data, function(x)
+      list(x$h$ptr, x$y$ptr, if (is.null(x$implicit)) x$mu$ptr else x, x$phi))
     for (k in order(-mass)) {
         if (!live[k])
             next
@@ -152,8 +117,9 @@ cc_contract <- function (z)
         for (j in c[utils::head(order(-cos), 2L)]) {
             ids <- c(k, j)
             ion <- which(colSums(p[ids, , drop = FALSE]) > 0)
+            if (mapped && mapped_excludes_fusion(views,p,k,j,ion,z$price)) next
             bs <- cc_blocks(z, ids, ion, FALSE)
-            if (!length(bs) || impossible_one_component(bs, p[ids, ion, drop = FALSE], z$price))
+            if (!length(bs) || (!mapped && impossible_one_component(bs, p[ids, ion, drop = FALSE], z$price)))
                 next
             weights <- Reduce("+", lapply(bs, function(b) colSums(b$h)/b$phi))
             q <- matrix(drop(weights %*% p[ids, ion, drop = FALSE])/sum(weights), 1L)

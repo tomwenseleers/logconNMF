@@ -21,9 +21,10 @@ It found **all 8,000 and 50,000 peaks**, respectively, with zero false positives
 | Estimated / true rank | **1,000 / 1,000 (exact)** | **5,000 / 5,000 (exact)** |
 | Peaks recovered | 8,000 / 8,000 | 50,000 / 50,000 |
 | False positives | **0** | **0** |
-| Median absolute peak area error | **0.088%** | **0.062%** |
-| Seconds per sample | 26.40 | 67.65 |
-| Peak RAM | 6.56 GiB | 12.02 GiB |
+| Median absolute peak area error | **0.095%** | **0.061%** |
+| Seconds per sample | 10.64 | 25.26 |
+| Peak private memory | 7.05 GiB | 7.65 GiB |
+| Peak working set, including mapped pages | 6.70 GiB | 13.83 GiB |
 
 [GC–MS](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html) · [Two-photon calcium imaging](https://tomwenseleers.github.io/logconNMF/articles/calcium-imaging.html) · [HPLC–DAD](https://tomwenseleers.github.io/logconNMF/articles/hplc-dad.html) · [Fit a batch](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html)
 
@@ -58,7 +59,7 @@ fit with the number used to generate the data.
 <summary>Peak profiles and area recovery in the 16-sample benchmark</summary>
 
 In the [16-sample benchmark](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#benchmark-scales), the
-median cosine similarity between fitted and true profiles exceeded **0.99999**.
+median cosine similarity between fitted and true profiles was **0.999994**.
 The adjusted R² for log₁₀ peak area exceeded **0.9999**. The two examples
 below show the fitted and true profiles at different concentrations.
 
@@ -121,24 +122,26 @@ Gamma (standard/censored or common-scale), or inverse Gaussian.
 
 ### How the fit selects the rank
 
-1. **Select candidates jointly across channels.** In a batch of count
-   matrices, [autoSelect](https://tomwenseleers.github.io/autoSelect/) fits
-   shifted copies of an [estimated or supplied response](https://tomwenseleers.github.io/logconNMF/articles/estimate-psf.html) to each
-   sample. The grouped L₀ regression uses up to 32 channel sums from
-   [autoCluster](https://tomwenseleers.github.io/autoCluster/). If the
-   baseline is too low, it repeats selection using a background estimated
-   from quiet scans.
-2. **Match candidates across samples.** After alignment, alternate between
-   one set of shared loadings and a log-concave profile for each occurrence.
-   These updates use all original channels on each sample's own scan grid.
-3. **Select the rank.** Add, drop or merge components when the penalised
-   deviance decreases. Both benchmarks used the [local search](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#optional-support-search-after-factor-refinement)
-   (`control = list(penalty_search = TRUE)`). It checks profile limits,
-   refines alignment from shared peaks and tests whether overlapping signals
-   need one component or two.
+1. **Fit up to three samples together.** On comparable count matrices,
+   logconNMF fits consecutive triplets in overlapping windows. Two samples
+   form one doublet. Each component shares its loadings across samples
+   but can shift, broaden or disappear.
+   [autoCluster](https://tomwenseleers.github.io/autoCluster/) reduces the starting problem
+   to at most 32 channel groups by default.
+2. **Match spectra across the batch.** Estimate time shifts, refit on the
+   original channels and group overlapping candidates. A new component
+   is needed when neighbouring spectra cannot explain the signal together.
+3. **Refine the whole batch.** Alternate between shared spectra and
+   sample-specific log-concave profiles. The [local rank search](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#optional-support-search-after-factor-refinement)
+   tests additions, deletions and mergers against the same penalised
+   deviance on the original data.
+
+For incompatible scan grids, the count solver starts from
+individual grouped regressions with [autoSelect](https://tomwenseleers.github.io/autoSelect/).
+A single matrix can be fitted on its own.
 
 <details>
-<summary>The count objective and convergence over 11 sweeps</summary>
+<summary>The count objective and convergence over 13 sweeps</summary>
 
 For the conditional Poisson and quasi-Poisson fits, the selection objective
 up to a constant is
@@ -157,12 +160,12 @@ nothing. This favours sparse channel loadings and sparse occurrence across
 samples. [Count objective](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#conditional-count-objective) ·
 [Other noise models and penalties](https://tomwenseleers.github.io/logconNMF/articles/algorithm.html#common-rank-objective)
 
-In a separate 16-sample run, the GIC decreased monotonically over 11 sweeps.
-The final score differed by **0.50%** from that of a fit started from the true
-profiles and identities and refined for 11 sweeps.
+In a separate 16-sample run, the GIC decreased monotonically over 13 sweeps.
+The final score differed by **0.73%** from that of a fit started from the true
+profiles and identities and refined for 13 sweeps.
 This measures agreement between two starts of a nonconvex optimisation.
 
-[![GIC during 11 alternating sweeps of the blind fit on 16 chromatograms.](logconNMF/man/figures/full-benchmark-gic-gap.png)](logconNMF/man/figures/full-benchmark-gic-gap.png)
+[![GIC during 13 alternating sweeps of the blind fit on 16 chromatograms.](logconNMF/man/figures/full-benchmark-gic-gap.png)](logconNMF/man/figures/full-benchmark-gic-gap.png)
 
 [Convergence results](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html#convergence-behaviour) · [Block-level GIC trace](https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/pkgdown/assets/benchmark-gic-trace.csv)
 
@@ -172,7 +175,7 @@ This measures agreement between two starts of a nonconvex optimisation.
 
 [Install logconNMF](#installation), then simulate two recordings on the
 same two channels. The first two of three components overlap and shift
-between recordings. The fit receives candidate positions but no rank.
+between recordings. The fit receives only the data and the observation times.
 
 ```r
 library(logconNMF)
@@ -181,21 +184,22 @@ X <- convMatrix(convKernel("gaussian", 21L, list(sigma = 3)), 80L)
 counts <- rbind(c(800, 100), c(120, 600), c(500, 500))
 sample_matrix <- function(at) {
   mu <- as.matrix(X[, at] %*% counts)
-  list(y = matrix(rpois(length(mu), mu), nrow(mu)), time = 1:80, X = X)
+  list(y = matrix(rpois(length(mu), mu), nrow(mu)), time = 1:80)
 }
 samples <- list(A = sample_matrix(c(20, 27, 55)),
                 B = sample_matrix(c(21, 29, 56)))
 fit <- logconNMF(samples, family = poisson("identity"), ncores = 2L)
+fit$initial_selection
 fit$rank
 coef(fit, normalize = "l1")
 fit$areas
 ```
 
-The fit selects **three components**. The normalised coefficients are the
+The doublet fit selects **three components**. The normalised coefficients are the
 shared loadings, and `fit$areas` gives the contribution of each component
 to each sample. [Fit one matrix](https://tomwenseleers.github.io/logconNMF/articles/log-concave-nmf.html) ·
 [Fit a batch](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html) ·
-[Test an additional component](reference/refitCandidate.html)
+[Test an additional component](https://tomwenseleers.github.io/logconNMF/reference/refitCandidate.html)
 
 ## Where earlier approaches fall short
 
@@ -262,7 +266,7 @@ install.packages(
 library(logconNMF)
 ```
 
-**logconNMF 0.2.2** · [R 4.5 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.2.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.2.zip) · [Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.2.tar.gz)
+**logconNMF 0.2.3** · [R 4.5 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.5/logconNMF_0.2.3.zip) · [R 4.6 ZIP](https://tomwenseleers.github.io/logconNMF/bin/windows/contrib/4.6/logconNMF_0.2.3.zip) · [Source](https://tomwenseleers.github.io/logconNMF/src/contrib/logconNMF_0.2.3.tar.gz)
 
 <span id="building-from-source"></span>
 

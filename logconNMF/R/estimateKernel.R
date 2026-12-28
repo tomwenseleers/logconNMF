@@ -78,8 +78,8 @@ estimateKernel <- function(y,
     scale_c <- 1 / y_deconv_scalings[col]
     prior_vec <- if (has_prior) kernel_est * scale_c else rep(0, L)
     start_vec <- if (has_prior) pmax(prior_vec, max(prior_vec) * 1e-6) else rep(scale_c / L, L)
-    # Mild scale-invariant ridge toward prior stabilizes uninformative outer tails
-    # without biasing peaks away from the data MLE.
+    # Stabilise weakly identified tails with a small quadratic penalty.
+    # Its weights are fixed throughout this kernel fit.
     pen_scale <- if (has_prior) 1e-6 / max(1, scale_c) else 1e-10
     ridge_vec <- rep(pen_scale, L)
     ridge_vec[seq(1L, L, by = 2L)] <- pen_scale * 0.1

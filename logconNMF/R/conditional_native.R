@@ -15,8 +15,15 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
   scratch <- normalizePath(scratch,winslash="/",mustWork=TRUE)
   on.exit({disk_close_scratch(scratch); unlink(scratch, recursive=TRUE)}, add=TRUE)
   z <- new.env(parent = emptyenv())
-  z$data <- if (is.null(reference)) lapply(parts, cc_sample, group = group, price = price, threads = ncores, directory=scratch, multiple=length(parts)>1L) else
-    Map(function(part, ref) cc_reference_sample(part,ref,group,price,ncores,scratch),parts,reference)
+  z$storage <- cc_storage_plan(parts, length(group))
+  state <- if (z$storage$mode == "recompute") z
+  z$data <- if (is.null(reference))
+    lapply(parts, cc_sample, group = group, price = price, threads = ncores,
+           directory = scratch, multiple = length(parts) > 1L, state = state) else
+    Map(function(part, ref) cc_reference_sample(part, ref, group, price, ncores,
+                                                scratch, state), parts, reference)
+  z$storage$mapped_observations <- all(vapply(z$data, function(x)
+    isTRUE(attr(x$y$ptr, "mapped")), logical(1)))
   z$price <- price
   z$trace <- isTRUE(trace)
   z$threads <- as.integer(ncores)
@@ -106,6 +113,6 @@ conditional_native <- function(parts, group, price, trace, cycles, exchanges, nc
     list(H = as_sparse(h), alpha = x$alpha, shape_df = cc_faces(x$t, h, TRUE))
   })
   list(P = z$p[idx, , drop = FALSE], factors = factors, objective = objective, alignment = alignment,
-    refinement = report, restart = restart, trace = if (z$trace) do.call(rbind,
+    storage = z$storage, refinement = report, restart = restart, trace = if (z$trace) do.call(rbind,
     z$history) else NULL)
 }

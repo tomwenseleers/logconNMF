@@ -1,6 +1,6 @@
 "kind","method","present","recovered","mean_profile_cosine"
-"Regular","GCMSprime",8,8,0.99999843672007
-"Acid","GCMSprime",8,8,0.999960747665551
+"Regular","GCMSprime",8,8,0.999998340260766
+"Acid","GCMSprime",8,8,0.999962314749644
 "Regular","MS-DIAL",8,8,0.877453525244497
 "Acid","MS-DIAL",8,8,0.834416384679608
 "Regular","eRah",8,8,0.569303938772949

@@ -10,11 +10,24 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   ncores<-sinmf_core_count(ncores)
   defaults<-list(cycles=10L,initial_cycles=5L,rounds=3L,q=64L,rt_tolerance=NULL,
     alignment_window=NULL,ridge=TRUE,censor=.5,correlation="none",
-    initial=list(initial_relaxed=FALSE),workers=NULL,cache=FALSE)
+    initial=list(initial_relaxed=FALSE),workers=NULL,cache=FALSE,triplets=TRUE,after_store=NULL)
   if(!is.list(control)||length(control)&&(is.null(names(control))||anyDuplicated(names(control))||
       length(setdiff(names(control),names(defaults)))))stop("Use named simultaneous controls.")
   ctl<-utils::modifyList(defaults,control)
+  # Leave the callback on the coordinator and out of the saved fit.
+  after_store <- ctl$after_store
+  if (!is.null(after_store) && !is.function(after_store))
+    stop("after_store must be a function.")
+  ctl$after_store <- NULL
   ctl$conditional <- conditional
+  if (!is.logical(ctl$triplets) || length(ctl$triplets)!=1L || is.na(ctl$triplets))
+    stop("triplets must be TRUE or FALSE.")
+  ctl$triplets <- triplet_eligible(samples, ctl)
+  if (ctl$triplets && isTRUE(refinement$auto_search)) {
+    refinement$penalty_search <- TRUE
+    refinement$selective_initial <- refinement$selective
+  }
+  refinement$auto_search <- NULL
   if (conditional && is.null(control$cycles)) ctl$cycles <- 12L
   if (conditional) {
     # Preserve explicit linear-solver controls, including requests for CG.
@@ -41,6 +54,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
     if (conditional && all(vapply(samples,function(s) isTRUE(s$alternate_design),FALSE)))
       samples <- nmf_pooled_restart(samples,family,dispersion,ctl$correlation,lambda,ncores)
     store <- sinmf_prepare(samples,path,family,dispersion,theta,precluster,ncores,ctl,verbose,runtime,lambda)
+    if (!is.null(after_store)) after_store(store$manifest)
   })[["elapsed"]]
   if (conditional) {
     sinmf_close_runtime(runtime)
@@ -106,7 +120,12 @@ sinmf_prepare <- function(samples,path,family,dispersion,theta,precluster,ncores
   tasks<-lapply(seq_along(samples),function(s)list(x=samples[[s]],s=s,path=path,
     family=family,dispersion=dispersion,theta=theta,groups=groups,axis=axis,ctl=ctl,
     threads=if(is.null(runtime))ncores else runtime$budget$threads,verbose=verbose,lambda=lambda))
-  results<-sinmf_apply(runtime,tasks,sinmf_prepare_sample)
+  if (isTRUE(ctl$triplets)) {
+    jobs <- lapply(triplet_jobs(length(tasks)), function(job)
+      list(batch = tasks[job$ids], save = job$save))
+    results <- unlist(sinmf_apply(runtime, jobs, sinmf_prepare_triplet),
+                      recursive = FALSE, use.names = FALSE)
+  } else results <- sinmf_apply(runtime, tasks, sinmf_prepare_sample)
   manifest<-do.call(rbind,lapply(results,`[[`,"entry"))
   if(anyDuplicated(manifest$sample_id))stop("Use unique sample_id values.")
   saveRDS(manifest,file.path(path,"manifest.rds"),compress=FALSE)
@@ -115,7 +134,9 @@ sinmf_prepare <- function(samples,path,family,dispersion,theta,precluster,ncores
 
 sinmf_prepare_sample <- function(task) {
     x<-task$x
-    if (!is.null(x$design_file)) {
+    if (!is.null(task$triplet)) {
+      x$background <- task$triplet$background
+    } else if (!is.null(x$design_file)) {
       design <- readRDS(x$design_file)
       x$X <- design$X
       x$background <- design$background
@@ -145,6 +166,11 @@ sinmf_prepare_sample <- function(task) {
       if(is.null(x$offset))O<-sinmf_observation(f$offset,n,m,0)
       if(any(!is.finite(W)|W<0)||!any(W>0)||any(!is.finite(O)|O<0))stop("Invalid initial-fit weights/offset.")
     }
+    method <- if (!is.null(f)) "supplied" else "PSF"
+    if (!is.null(task$triplet)) {
+      method <- if (task$block_size == 2L) "doublet" else "triplet"
+      f <- task$triplet
+    }
     if(is.null(f)) {
       X<-x$X
       if(is.null(X))X<-estimatePSF(pmax(Y,0),time=time,family=family,nwindows=1L,precluster=1L,ncores=ncores)$X
@@ -163,6 +189,7 @@ sinmf_prepare_sample <- function(task) {
     if(nrow(f$H)!=n||ncol(f$S)!=expected||ncol(f$H)!=nrow(f$S)||any(!is.finite(f$S)|f$S<0)||
         any(!is.finite(f$H@x)|f$H@x<0))stop("Invalid initial factors.")
     if(is.null(f$spec))stop("Initial fits must contain resolved noise settings in spec.")
+    if (isTRUE(ctl$conditional)) f$spec <- compact_count_spec(f$spec)
     if(f$spec$kind!=0L&&any(Y<0))stop("Nonnegative observations are required by this family.")
     if(f$spec$kind%in%c(1L,3L,5L)&&any(abs(Y-round(Y))>1e-7))stop("Count models require integer observations.")
     if(f$spec$kind%in%c(4L,6L)&&any(Y>0&Y<ctl$censor))stop("Represent values below the Gamma detection limit by zero.")
@@ -195,6 +222,7 @@ sinmf_prepare_sample <- function(task) {
     meta<-list(n=n,m=m,time=time,edges=edges,raw_exposure=E,mass=mass,sample_id=id,
       group=if(is.null(x$group))"samples"else as.character(x$group),small_width=small,
       initial=initial,alternate_initial=alternate,weights=if(is.null(wfile))W else wfile,
+      initial_method=method, triplet_start=if(is.null(task$triplet)) NA_integer_ else task$triplet_start,
       initial_size=ncol(f$H),staged_background=staged,
       offset=if(is.null(ofile))O else ofile,censor=ctl$censor)
     saveRDS(meta,file.path(d,"metadata.rds"),compress=FALSE)

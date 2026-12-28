@@ -76,7 +76,7 @@ NumericMatrix logcon_scalar_terms_cpp(NumericVector y, NumericVector mu, int fam
 }
 
 // Fast damped nonnegative IRLS for small-L PSF kernel estimation (L <= 129)
-// with optional adaptive-ridge shrinkage toward a prior kernel estimate.
+// with fixed coordinate penalties towards the supplied kernel or zero.
 // Supports all 8 identity-link noise families (0..7).
 // [[Rcpp::export]]
 NumericVector slcn_kernel_fit_cpp(const Eigen::Map<Eigen::MatrixXd>& X,

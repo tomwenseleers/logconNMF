@@ -13,12 +13,12 @@ Source:
 
 Wenseleers T, Vanderaa C (2026). *logconNMF: Log-Concave Nonnegative
 Matrix Factorization with Automatic Rank Selection*. R package version
-0.2.2, <https://tomwenseleers.github.io/logconNMF/>.
+0.2.3, <https://tomwenseleers.github.io/logconNMF/>.
 
     @Manual{,
       title = {logconNMF: Log-Concave Nonnegative Matrix Factorization with Automatic Rank Selection},
       author = {Tom Wenseleers and Christophe Vanderaa},
       year = {2026},
-      note = {R package version 0.2.2},
+      note = {R package version 0.2.3},
       url = {https://tomwenseleers.github.io/logconNMF/},
     }

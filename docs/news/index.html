@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,14 @@
       <small>Source: <a href="https://github.com/tomwenseleers/logconNMF/blob/master/logconNMF/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.3" id="logconnmf-023">logconNMF 0.2.3<a class="anchor" aria-label="anchor" href="#logconnmf-023"></a></h2>
+<ul><li>Reconstruct predictions in blocks when available memory is low. Inspect <code>storage$mode</code> for the choice made at the start of conditional refinement.</li>
+<li>Speed up local rank search by updating overlapping profiles and spectra in C++ on their active scans and ion channels.</li>
+<li>Initialise compatible count batches from simultaneous log-concave fits to consecutive triplets or a doublet for two samples. Group aligned spectra on the original channels and refine the whole batch with local rank search by default. <code>initial_selection</code> records the start used for each sample.</li>
+<li>Read candidate spectra from disk, map the original observations read-only on 64-bit Windows where possible and store sparse spline bases compactly. Temporary views release observation pages after each bulk read in low-memory mode. <code>options(logconNMF.map = FALSE)</code> selects block I/O.</li>
+<li>Retain individual grouped PSF starts for incompatible grids or <code>control = list(triplets = FALSE)</code>. Preserve single-matrix fits and the family-specific likelihoods for other response distributions.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="logconnmf-022">logconNMF 0.2.2<a class="anchor" aria-label="anchor" href="#logconnmf-022"></a></h2>
 <ul><li>Simultaneous Poisson and quasi-Poisson fits with unit weights and exposures and no offset now initialise with grouped selection in autoSelect 0.1.2. <code>fit$initial_selection</code> reports the size of each dictionary and whether the fit re-estimated the background from quiet scans.</li>

@@ -13,7 +13,7 @@ and shark-fin peaks while retaining all original outcome channels."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">logconNMF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -254,21 +254,14 @@ The entire support of every updated component is included in the local
 fit, with the remaining components and background held in an offset.
 <code>original_cleanup=TRUE</code> enables a final original-channel deletion, local
 fusion and residual-discovery pass. Set it to <code>FALSE</code> to skip that pass.
-<code>initial_solver</code> supplies named linear-solver arguments for
-the initial component-selection fit, including <code>solver</code> (<code>"eigen"</code> or
-<code>"autoSelect"</code>), <code>method</code> (<code>1L</code> for banded sparse Cholesky, <code>3L</code> for
-matrix-free diagonally preconditioned conjugate gradients), <code>precond</code>,
-<code>tol</code>, <code>maxit</code> and <code>max.memory</code> (GiB). For example,
-<code>list(initial_solver=list(solver="eigen", method=3L, precond=1L))</code>
-requests Eigen conjugate gradients with diagonal preconditioning, while
-<code>list(initial_solver=list(solver="autoSelect"))</code> delegates initialization
-to <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>.
-The default is native banded Eigen Cholesky. If that fit exceeds the
-Gram/factor workspace budget, <code>initial_fallback=TRUE</code> retries with diagonally
-preconditioned CG and reports the switch. The retry retains the memory
-limit, data, weights, background, penalty and component-selection settings.
-Other errors and failures of explicitly selected iterative solvers propagate.
-Set <code>initial_fallback=FALSE</code> to require the requested solver.</p></dd>
+<code>initial_solver</code> controls the initial component selection. It defaults
+to a sparse banded Cholesky solve. Set <code>initial_solver=list(method=3L)</code>
+for matrix-free conjugate gradients with diagonal preconditioning or
+<code>initial_solver=list(solver="autoSelect")</code> for <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>.
+The optional <code>max.memory</code> setting in the first two cases budgets the
+Gram and factor workspace in GiB. If the Cholesky workspace estimate
+exceeds it, the solver reports the switch to conjugate gradients.
+Use <code>initial_fallback=FALSE</code> to require the requested solver.</p></dd>
 
 
 <dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>
@@ -537,12 +530,12 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
 <span class="r-in"><span>  precluster <span class="op">=</span> <span class="fl">4L</span>, correlation <span class="op">=</span> <span class="st">"none"</span>, ncores <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Sparse log-concave NMF (poisson)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.16 s</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 compounds; 8 channels; 0.14 s</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> dispersion = 1; theta = 1; lag-one correlation = 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> GIC = 15440.6559</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>compounds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">rank</span>, GIC <span class="op">=</span> <span class="fu"><a href="model_criteria.html">GIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, seconds <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">seconds</span><span class="op">[[</span><span class="st">"total"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> compounds       GIC   seconds </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15440.66      0.16 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      5.00  15440.66      0.14 </span>
 <span class="r-in"><span><span class="co"># Broad profiles with nearly identical shapes can share complementary ion sets.</span></span></span>
 <span class="r-in"><span><span class="co"># A conservative fusion pass runs on all original channels after preclustering.</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">contained_fusion</span></span></span>

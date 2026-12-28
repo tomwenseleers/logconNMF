@@ -6,8 +6,8 @@ test_that("the shared-spectrum sweep uses each sample's full likelihood", {
   h <- h/sum(h)
   w <- outer(seq(.5,1,length.out=n),c(1,2,1,1))
   w[8,1] <- 0
-  for(family in c("gaussian","poisson","quasipoisson","nb","nb1","Gamma","Gamma_scale")){
-    phi <- switch(family, poisson=1, nb=1, Gamma=.25, 2)
+  for(family in c("gaussian","poisson","quasipoisson","nb","nb1","Gamma","Gamma_scale","inverse.gaussian")){
+    phi <- switch(family, poisson=1, nb=1, inverse.gaussian=.02,Gamma=.25, 2)
     spec <- slcn_family(family,phi,if(family=="nb")12 else NULL)
     if(is.null(spec$theta))spec$theta <- 1
     desc <- lapply(1:2,function(i){

@@ -96,17 +96,16 @@ cc_feasible_reference <- function(H, time) {
 
 # Ion coefficients and background are estimated from observed counts. An
 # arbitrary positive rescaling of one input column therefore carries no signal.
-cc_reference_sample<-function(part,ref,group,price,threads,directory=tempdir()){
+cc_reference_sample<-function(part,ref,group,price,threads,directory=tempdir(),state=NULL){
   x<-cc_prepare_reference(materialize_part(part),ref,group,price,threads)
   x$threads<-threads
   x$directory <- directory
   x$init<-save_init_shape(x$init,directory)
   if(nrow(x$initial_p))x$initial_p<-new_disk(x$initial_p,tile=1L,directory=directory)
-  x$y<-new_disk(x$y,directory=directory)
+  x$y <- observed_disk(part$observed, x$y, directory, stream = !is.null(state))
   background<-x$bg
   rm(list=intersect(c("bg","mu"),ls(x,all.names=TRUE)),envir=x)
-  bind_matrix(x,"bg",background)
-  bind_matrix(x,"mu",background)
+  cc_bind_predictions(x, background, state)
   x
 }
 

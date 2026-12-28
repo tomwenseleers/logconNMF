@@ -132,3 +132,120 @@ void cc_write_block(NumericMatrix dest, IntegerVector rows, IntegerVector column
         for (int i = 0; i < block.nrow(); ++i)
             dest(rows[i] - 1, columns[j] - 1) = block(i, j);
 }
+
+// A trial owns its updates. Build only the active ion columns for a profile
+// and only the rows with positive signal for a spectral regression.
+// [[Rcpp::export]]
+List cc_profile_block(List b, NumericMatrix v, NumericMatrix p, NumericMatrix m, double price,
+                      IntegerVector order, bool only_present) {
+    NumericMatrix y = b["y"], off = b["off"];
+    NumericVector time = b["t"];
+    const int n = y.nrow(), channels = y.ncol(), k = v.ncol();
+    if (time.size() != n || v.nrow() != n || p.nrow() != k || p.ncol() != channels ||
+        m.nrow() != n || m.ncol() != channels || off.nrow() != n || off.ncol() != channels)
+        stop("Incompatible local profile matrices.");
+    const double phi = as<double>(b["phi"]);
+    const Vec t = values(time);
+    v = clone(v);
+    m = clone(m);
+    for (int id : order) {
+        if (id < 1 || id > k)
+            stop("Invalid profile index.");
+        const int j = id - 1;
+        Vec h(v.begin() + (size_t)n * j, v.begin() + (size_t)n * (j + 1)), q;
+        if (only_present && std::none_of(h.begin(), h.end(), [](double x) { return x > 0; }))
+            continue;
+        std::vector<int> ion;
+        for (int a = 0; a < channels; ++a)
+            if (p(j, a) > 0) {
+                ion.push_back(a);
+                q.push_back(p(j, a));
+            }
+        if (ion.empty())
+            continue;
+        Window w(n, ion.size());
+        for (int a = 0; a < w.m; ++a)
+            for (int i = 0; i < n; ++i) {
+                size_t z = (size_t)i * w.m + a;
+                w.y[z] = y(i, ion[a]);
+                w.o[z] = std::max(m(i, ion[a]) - h[i] * q[a], off(i, ion[a]));
+            }
+        double delta = 0;
+        h = w.update(t, q, h, phi, price, delta);
+        for (int i = 0; i < n; ++i)
+            v(i, j) = h[i];
+        for (int a = 0; a < w.m; ++a)
+            for (int i = 0; i < n; ++i)
+                m(i, ion[a]) = w.o[(size_t)i * w.m + a] + h[i] * q[a];
+    }
+    return List::create(_["v"] = v, _["m"] = m);
+}
+
+// [[Rcpp::export]]
+List cc_spectrum_block(List bs, List vs, NumericMatrix p, List ms, double price,
+                       IntegerVector order, int threads) {
+    const int k = p.nrow(), channels = p.ncol(), ns = bs.size();
+    if (ns != vs.size() || ns != ms.size() || threads < 1)
+        stop("Incompatible local spectrum lists.");
+    vs = clone(vs);
+    ms = clone(ms);
+    p = clone(p);
+    struct Block {
+        NumericMatrix y, off, h, mu;
+        double phi;
+        Block(List b, NumericMatrix h, NumericMatrix mu)
+            : y(b["y"]), off(b["off"]), h(h), mu(mu), phi(as<double>(b["phi"])) {}
+    };
+    std::vector<Block> blocks;
+    for (int s = 0; s < ns; ++s) {
+        blocks.emplace_back(as<List>(bs[s]), as<NumericMatrix>(vs[s]), as<NumericMatrix>(ms[s]));
+        const auto &b = blocks.back();
+        const int n = b.h.nrow();
+        if (b.h.ncol() != k || b.y.nrow() != n || b.off.nrow() != n || b.mu.nrow() != n ||
+            b.y.ncol() != channels || b.off.ncol() != channels || b.mu.ncol() != channels)
+            stop("Incompatible local spectrum matrices.");
+        vs[s] = b.h;
+        ms[s] = b.mu;
+    }
+    for (int id : order) {
+        if (id < 1 || id > k)
+            stop("Invalid spectrum index.");
+        int j = id - 1;
+        // Preserve sample and scan order in the pooled quasi-Poisson update.
+        std::vector<std::pair<int, int>> rows;
+        for (int s = 0; s < ns; ++s)
+            for (int i = 0; i < blocks[s].h.nrow(); ++i)
+                if (blocks[s].h(i, j) > 0)
+                    rows.emplace_back(s, i);
+        int n = rows.size();
+        if (!n) {
+            for (int a = 0; a < channels; ++a)
+                p(j, a) = 0;
+            continue;
+        }
+        NumericMatrix y(no_init(n, channels)), o(no_init(n, channels));
+        NumericVector h(no_init(n)), old = p(j, _);
+        for (int a = 0; a < channels; ++a)
+            for (int i = 0; i < n; ++i) {
+                const auto &b = blocks[rows[i].first];
+                const int r = rows[i].second;
+                if (!a)
+                    h[i] = b.h(r, j) / b.phi;
+                y(i, a) = b.y(r, a) / b.phi;
+                o(i, a) = std::max(b.mu(r, a) - b.h(r, j) * old[a], b.off(r, a)) / b.phi;
+            }
+        NumericVector q = cc_local_spectrum(y, o, h, old, price, threads);
+        const double size = std::accumulate(q.begin(), q.end(), 0.L);
+        for (int a = 0; a < channels; ++a) {
+            for (int i = 0; i < n; ++i) {
+                auto &b = blocks[rows[i].first];
+                const int r = rows[i].second;
+                b.mu(r, a) = o(i, a) * b.phi + b.h(r, j) * q[a];
+            }
+            p(j, a) = q[a] / std::max(size, 1e-100);
+        }
+        for (const auto &row : rows)
+            blocks[row.first].h(row.second, j) *= size;
+    }
+    return List::create(_["v"] = vs, _["p"] = p, _["m"] = ms);
+}

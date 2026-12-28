@@ -2,6 +2,18 @@
 #' @export
 conditionalSolverAvailable <- function() is.loaded("_logconNMF_span_profile_sweep", PACKAGE="logconNMF")
 
+# An R family can capture the calling environment, including data or PSF
+# workspaces. Store a clean standard identity-link family in count checkpoints.
+compact_count_spec <- function(spec) {
+  if (identical(spec$family$link, "identity") && is.null(spec$family$scalar)) {
+    if (identical(spec$family$family, "quasipoisson"))
+      spec$family <- evalq(stats::quasipoisson("identity"), baseenv())
+    if (identical(spec$family$family, "poisson"))
+      spec$family <- evalq(stats::poisson("identity"), baseenv())
+  }
+  spec
+}
+
 conditional_route <- function(family, dispersion, theta, samples) {
   unit <- function(x, v) is.null(x) || (!is.character(x) && all(is.finite(x)) && all(x == v))
   supported <- function(s) {
@@ -93,6 +105,7 @@ conditional_single <- function(fit, y, time, price, trace, reference=NULL, refin
   fit$loglik <- slcn_loglik(as.matrix(y), fit$mu, fit$spec$kind, fit$spec$dispersion,
     fit$spec$theta, 1, fit$ncores, fit$control$censor)
   fit$rank <- length(counts)
+  fit$storage <- result$storage
   fit$conditional_objective <- result$objective
   fit$refinement <- result$refinement
   fit$restart <- result$restart
