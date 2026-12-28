@@ -8,4 +8,3 @@ LinkingTo: Rcpp, RcppEigen
 Suggests: ALS, testthat (>= 3.0.0), knitr, rmarkdown, pkgdown, mgcv
 License: GPL (>= 2)
 Archs: x64
-MD5sum: 7650ad0e993f42163d4b5402eb60e954
