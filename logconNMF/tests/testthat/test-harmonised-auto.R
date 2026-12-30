@@ -88,7 +88,7 @@ test_that("autoSelect/autoCluster family interop, autoSelect init engine, and mo
   mu_true <- H_true %*% S_true + 15
   Y_nb <- matrix(rnbinom(n * m, mu = mu_true, size = 12), n, m)
 
-  fit_as_nb <- splogconNMF(X, Y_nb, family = autoSelect::select_nb(theta = 12, link = "identity"),
+  fit_as_nb <- splogconNMF(X, Y_nb, family = autoSelect::nbinom2(theta = 12, link = "identity"),
                            background = matrix(1, n, 1L),
                            ic = "prediction", correlation = "none", ncores = 1L)
   expect_equal(fit_as_nb$spec$name, "nb")

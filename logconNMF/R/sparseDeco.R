@@ -158,7 +158,7 @@ sparseDeco <- function(y,
     }
     need_exact_refit <- TRUE
   } else if (spec$name == "nb") {
-    gs_family <- autoSelect::select_nb(theta = spec$theta, link = "identity")
+    gs_family <- autoSelect::nbinom2(theta = spec$theta, link = "identity")
     gs_disp <- rep(1, m)
   } else if (spec$name == "inverse.gaussian") {
     gs_family <- stats::inverse.gaussian("identity")

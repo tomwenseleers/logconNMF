@@ -866,7 +866,7 @@ peak. A lower-quantile background fit initializes isolated-peak calibration.
 
 The NB1, common-scale Gamma, and censored Gamma models use the exact
 distributions documented in [`signal_families`](../reference/signal_families.html).
-NB2 also accepts family constructors from `autoSelect::select_nb()`,
+NB2 also accepts family constructors from `autoSelect::nbinom2()`,
 `autoCluster::cluster_nb()`, `mgcv::nb()`, and `MASS::negative.binomial()`. Their observed positive
 curvatures are differences of trigamma functions for NB1 and
 \(\psi_1(\mu/b_0)/b_0^2\) for common-scale Gamma. The latter is convex in the

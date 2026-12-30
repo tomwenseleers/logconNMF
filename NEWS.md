@@ -80,7 +80,7 @@
 - **Eight identity-link noise families:** Added `inverse.gaussian("identity")`
   across factorization, PSF estimation, noise calibration, residuals, and
   deconvolution, and added direct family interoperability with
-  `autoSelect::select_nb()`, `autoCluster::cluster_nb()`, `mgcv::nb()`, and
+  `autoSelect::nbinom2()`, `autoCluster::cluster_nb()`, `mgcv::nb()`, and
   `MASS::negative.binomial()`.
 - **Self-contained C++17 optimisations:** Added a lean OpenMP banded
   adaptive-ridge Poisson initializer (`slcn_banded_init_cpp`, with matrix-free
