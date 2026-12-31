@@ -32,7 +32,7 @@ simultaneousNMF <- function(samples, family=poisson("identity"), lambda="gic",
   if (conditional) {
     # Preserve explicit linear-solver controls, including requests for CG.
     if (!length(ctl$initial$initial_solver))
-      ctl$initial$initial_solver <- list(solver = "autoSelect")
+      ctl$initial$initial_solver <- list(solver = "autoGLM")
     N <- sum(vapply(samples, function(x) length(x$time), 0L))
     ctl$dictionary_lambda <- if (is.numeric(lambda)) lambda else presetLambda(lambda, p = N, n = N, alpha = alpha)
     if (is.null(ctl$workers)) ctl$workers <- conditional_workers(samples,ncores)

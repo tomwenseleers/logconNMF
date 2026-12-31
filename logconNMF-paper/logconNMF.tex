@@ -200,7 +200,7 @@ Inverse Gaussian & $y > 0$ & $\phi\mu^3$ & $(\mu - y)/(\phi\mu^3)$ & $(y-\mu)^2/
 \parbox{\textwidth}{\scriptsize \textsuperscript{a}$a = \mu/(\phi-1)$; $\psi$ denotes the digamma function, with exact Poisson limit as $\phi \to 1^+$. \textsuperscript{b}Recorded zeros contribute left-censored probability $\log P(Y < d; \mu)$ (default $d=0.5$).}
 \end{table*}
 
-For left-censored Gamma intensities below a detection threshold $d > 0$ (recorded as $y = 0$), the observation contributes $\log P(Y < d; \mu)$, giving exact negative log-CDF derivative $g_\mu = z^a e^{-z} / \{\Gamma(a) P(a,z) \mu\}$ with $a = 1/\phi$ and $z = d/(\phi\mu)$ (standard Gamma) and a convergent incomplete-Gamma series in $a = \mu/b_0$ for common-scale Gamma. In all eight models, dispersion or scale parameters are pooled across channels from quiescent high-order temporal differences (Section~\ref{sec:gic}) and held fixed during candidate rank comparisons so every model comparison sits on a common likelihood scale; NB2 additionally permits likelihood-improving updates in $\log\theta$ and directly accepts family constructors from \pkg{autoSelect} and \pkg{autoCluster}.
+For left-censored Gamma intensities below a detection threshold $d > 0$ (recorded as $y = 0$), the observation contributes $\log P(Y < d; \mu)$, giving exact negative log-CDF derivative $g_\mu = z^a e^{-z} / \{\Gamma(a) P(a,z) \mu\}$ with $a = 1/\phi$ and $z = d/(\phi\mu)$ (standard Gamma) and a convergent incomplete-Gamma series in $a = \mu/b_0$ for common-scale Gamma. In all eight models, dispersion or scale parameters are pooled across channels from quiescent high-order temporal differences (Section~\ref{sec:gic}) and held fixed during candidate rank comparisons so every model comparison sits on a common likelihood scale; NB2 additionally permits likelihood-improving updates in $\log\theta$ and directly accepts family constructors from \pkg{autoGLM} and \pkg{autoCluster}.
 
 \subsection{Penalized Rank-Selection Criteria and Temporal Autocorrelation}
 \label{sec:gic}
@@ -283,7 +283,7 @@ For individual starts, the point spread function (PSF) $g$ defines a design $X(g
 \begin{equation}
   \{X(g) Z P\}^\top = \sum_\ell \bigl(g_\ell P^\top\bigr)\,(Z^\top)^{(\ell)}.
 \end{equation}
-When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isolated standard peaks via log-concave rank-1 fitting or invokes \pkg{blindDeco()}, alternating sparse nonnegative grouped deconvolution (\pkg{sparseDeco()}, powered by \pkg{autoSelect::gselect()} \cite{wenseleers2026autoselect}) with native damped nonnegative IRLS kernel updates (\pkg{estimateKernel()}, $X(g) c_j = T(c_j) g$) and IC-checked geometric over-relaxation. To accommodate gradual peak broadening across long recordings, local kernels $g_1,\dots,g_R$ fitted at anchor positions $\tau_1 < \dots < \tau_R$ are interpolated in log space using smoothstep weights $a(u) = u^2(3-2u)$, $u = (t-\tau_r)/(\tau_{r+1}-\tau_r)$:
+When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isolated standard peaks via log-concave rank-1 fitting or invokes \pkg{blindDeco()}, alternating sparse nonnegative grouped deconvolution (\pkg{sparseDeco()}, powered by \pkg{autoGLM::gselect()} \cite{wenseleers2026autoglm}) with native damped nonnegative IRLS kernel updates (\pkg{estimateKernel()}, $X(g) c_j = T(c_j) g$) and IC-checked geometric over-relaxation. To accommodate gradual peak broadening across long recordings, local kernels $g_1,\dots,g_R$ fitted at anchor positions $\tau_1 < \dots < \tau_R$ are interpolated in log space using smoothstep weights $a(u) = u^2(3-2u)$, $u = (t-\tau_r)/(\tau_{r+1}-\tau_r)$:
 \begin{equation}
   \eta_t = (1-a)\log g_r + a \log g_{r+1}, \qquad
   g_t = \frac{\exp(\eta_t)}{\sum_\ell \exp(\eta_{t\ell})}.
@@ -291,7 +291,7 @@ When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isola
 \end{equation}
 Because a convex combination of concave functions is concave and normalization adds only a constant, every intermediate kernel $g_t$ automatically stays in $\mathcal{C}_{\mathrm{lc}}$ with zero slope discontinuity at anchor joins.
 
-For incompatible count grids, \pkg{autoSelect::gselect()} selects rows across aggregated channels within each sample by grouped nonnegative $L_0$ regression \cite{derooi2011deconvolution,wenseleers2026autoselect}. If the fitted background underestimates quiet scans, we repeat selection with a provisional background and refit the active set. Individual matrices and general likelihoods use a banded adaptive-ridge start \cite{frommlet2016adaptive}.
+For incompatible count grids, \pkg{autoGLM::gselect()} selects rows across aggregated channels within each sample by grouped nonnegative $L_0$ regression \cite{derooi2011deconvolution,wenseleers2026autoglm}. If the fitted background underestimates quiet scans, we repeat selection with a provisional background and refit the active set. Individual matrices and general likelihoods use a banded adaptive-ridge start \cite{frommlet2016adaptive}.
 
 Summing independent Poisson channels preserves the Poisson law. Uncorrelated counts with a common dispersion preserve their variance-to-mean ratio. For other families we use the aggregation rules in Table~\ref{tab:families}. The final criterion and rank comparisons use all $m$ original channels.
 
@@ -391,7 +391,7 @@ The count solver compares the $24Nm$ bytes for three double-precision arrays (ob
 \section{Experimental Applications and Benchmarks}
 \label{sec:experiments}
 
-We ran \pkg{logconNMF}~0.2.3, \pkg{autoSelect}~0.1.3 and \pkg{autoCluster}~0.1.1 under Windows and R~4.5.0 on an Intel Core i9-11950H laptop (8 physical cores, 16 logical processors, 64~GB RAM). Single-matrix timings cover factorization given a kernel and background basis. Full GC--MS batch timings include calibration, CDF input, initialization, joint refinement and export by \pkg{GCMSprime}~0.2.3. We timed each workflow separately and scored the results after fitting.
+We ran \pkg{logconNMF}~0.2.3, \pkg{autoGLM}~0.1.3 and \pkg{autoCluster}~0.1.1 under Windows and R~4.5.0 on an Intel Core i9-11950H laptop (8 physical cores, 16 logical processors, 64~GB RAM). Single-matrix timings cover factorization given a kernel and background basis. Full GC--MS batch timings include calibration, CDF input, initialization, joint refinement and export by \pkg{GCMSprime}~0.2.3. We timed each workflow separately and scored the results after fitting.
 
 \subsection{Single-Sample Real GC--MS Deconvolution}
 \label{sec:exp_gcms}

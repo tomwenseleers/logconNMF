@@ -28,7 +28,7 @@
 # logconNMF 0.2.2
 
 - Simultaneous Poisson and quasi-Poisson fits with unit weights and exposures
-  and no offset now initialise with grouped selection in autoSelect 0.1.2.
+  and no offset now initialise with grouped selection in autoGLM 0.1.2.
   `fit$initial_selection` reports the size of each dictionary and whether
   the fit re-estimated the background from quiet scans.
 - With `control = list(penalty_search = TRUE)` the conditional batch solver
@@ -67,7 +67,7 @@
 
 - **Harmonised `auto`-suite integration and removal of `L0glm` dependency:**
   `logconNMF` is now completely independent of `L0glm`. Sparse fixed-PSF and
-  blind deconvolution are powered by `autoSelect::gselect()` via the cleaned-up
+  blind deconvolution are powered by `autoGLM::gselect()` via the cleaned-up
   functions `sparseDeco()`, `estimateKernel()`, and `blindDeco()` (replacing the
   former `l0glm*` names), and channel preclustering delegates to
   `autoCluster::gcluster(margin = 2L, engine = "agglomerative", offset = "size")`.
@@ -80,11 +80,11 @@
 - **Eight identity-link noise families:** Added `inverse.gaussian("identity")`
   across factorization, PSF estimation, noise calibration, residuals, and
   deconvolution, and added direct family interoperability with
-  `autoSelect::nbinom2()`, `autoCluster::cluster_nb()`, `mgcv::nb()`, and
+  `autoGLM::nbinom2()`, `autoCluster::cluster_nb()`, `mgcv::nb()`, and
   `MASS::negative.binomial()`.
 - **Self-contained C++17 optimisations:** Added a lean OpenMP banded
   adaptive-ridge Poisson initializer (`slcn_banded_init_cpp`, with matrix-free
-  CG fallback and optional `initial_solver = list(solver = "autoSelect")`),
+  CG fallback and optional `initial_solver = list(solver = "autoGLM")`),
   precomputed CSR/CSC background Newton updates (`nuisance_bg.cpp`), cached
   Poisson log-factorials, IC-checked geometric over-relaxation in `blindDeco()`,
   native `temporalDispersion()`, `logconThreads()`, `GIC()`/`EBIC()`/`MBIC()`,

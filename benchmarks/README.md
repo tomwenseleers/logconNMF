@@ -7,7 +7,7 @@ reports elapsed fitting time, component counts and quasi-GIC. The
 [simultaneous-NMF tutorial](https://tomwenseleers.github.io/logconNMF/articles/simultaneous-nmf.html)
 covers automatic rank and peak-profile recovery in 16 full chromatograms and the [100-sample scalability benchmark](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000).
 
-We used GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3 and autoCluster 0.1.1 with R 4.5.0 on an Intel Core i9-11950H.
+We used GCMSprime 0.2.3, logconNMF 0.2.3, autoGLM 0.1.3 and autoCluster 0.1.1 with R 4.5.0 on an Intel Core i9-11950H.
 The two direct fits use eight OpenMP threads and one BLAS thread. They exclude
 PSF construction and plotting. Omitting `--figures` skips the plots and
 the dependency on GCMSprime for drawing them.
@@ -20,7 +20,7 @@ the dependency on GCMSprime for drawing them.
 
 ## Full chromatograms
 
-Both batches use GCMSprime 0.2.3, logconNMF 0.2.3, autoSelect 0.1.3 and autoCluster 0.1.1.
+Both batches use GCMSprime 0.2.3, logconNMF 0.2.3, autoGLM 0.1.3 and autoCluster 0.1.1.
 See the [16-sample R example](https://tomwenseleers.github.io/logconNMF/articles/benchmarks.html)
 and the [100-sample protocol](https://github.com/tomwenseleers/GCMSprime/tree/master/benchmarks/rank5000).
 Use the same simulated CDFs and independent standard to reproduce the scores.

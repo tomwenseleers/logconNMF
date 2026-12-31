@@ -50,7 +50,7 @@ slcn_initial_solver <- function(settings = list()) {
     stop("initial_solver ordered must be TRUE or FALSE.", call. = FALSE)
   settings <- utils::modifyList(list(solver = "eigen", method = 1L, tol = 1e-10), settings, keep.null = TRUE)
   if (!is.character(settings$solver) || length(settings$solver) != 1L ||
-      is.na(settings$solver) || !settings$solver %in% c("autoSelect", "eigen", "bigGlm", "bigglm", "glmnet", "osqp"))
+      is.na(settings$solver) || !settings$solver %in% c("autoGLM", "autoSelect", "eigen", "bigGlm", "bigglm", "glmnet", "osqp"))
     stop("Invalid initial_solver solver.", call. = FALSE)
   if (!is.null(settings$method) && (!is.numeric(settings$method) ||
       length(settings$method) != 1L || is.na(settings$method) || !settings$method %in% 1:6))
@@ -83,12 +83,13 @@ slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
   tol <- if (is.null(cfg$tol)) 1e-6 else as.numeric(cfg$tol)
 
   # Group support is shared across response channels. Background columns are mandatory.
-  if (identical(cfg$solver, "autoSelect") || identical(cfg$engine, "autoSelect")) {
+  if (identical(cfg$solver, "autoGLM") || identical(cfg$engine, "autoGLM") ||
+      identical(cfg$solver, "autoSelect") || identical(cfg$engine, "autoSelect")) {
     p_sel <- p_all - length(always)
     colnames(X) <- paste0("c", seq_len(p_all))
     s_eff <- max(0, lambda)
     pen_val <- if (m <= 1L) s_eff else (0.5 * m + 2.0 * sqrt(0.5 * m * s_eff) + s_eff)
-    gs <- autoSelect::gselect(
+    gs <- autoGLM::gselect(
       X = X, y = pmax(Y, 0), family = stats::poisson("identity"),
       weights = if (ncol(W) == 1L) as.numeric(W[, 1L]) else W,
       offset = if (ncol(O) == 1L) as.numeric(O[, 1L]) else O,
@@ -358,7 +359,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   `initial_solver` controls the initial component selection. It defaults
 #'   to a sparse banded Cholesky solve. Set `initial_solver=list(method=3L)`
 #'   for matrix-free conjugate gradients with diagonal preconditioning or
-#'   `initial_solver=list(solver="autoSelect")` for [autoSelect::gselect()].
+#'   `initial_solver=list(solver="autoGLM")` for [autoGLM::gselect()].
 #'   The optional `max.memory` setting in the first two cases budgets the
 #'   Gram and factor workspace in GiB. If the Cholesky workspace estimate
 #'   exceeds it, the solver reports the switch to conjugate gradients.
@@ -409,7 +410,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'
 #' **Initialization and local updates.** For an individual matrix the variance-
 #' matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
-#' (or [autoSelect::gselect()] when requested). The background columns are
+#' (or [autoGLM::gselect()] when requested). The background columns are
 #' compulsory. For simultaneous count fits, see [logconNMF()] for the
 #' grouped selection and background checks. The subsequent updates use
 #' the specified family's exact score and likelihood. For a spectral

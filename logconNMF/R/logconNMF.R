@@ -99,7 +99,7 @@
 #'   that grid. Supplied designs or fits, weights, offsets, alternate starts
 #'   and explicit initial solver choices retain the individual start.
 #'   Use `triplets=FALSE` to request it directly. The individual conditional
-#'   count start uses [autoSelect::gselect()] for grouped PSF regression,
+#'   count start uses [autoGLM::gselect()] for grouped PSF regression,
 #'   with a provisional quiet-scan background when needed. For a single
 #'   matrix the default is the banded solver in [splogconNMF()].
 #'   `after_store` is an optional function of the completed sample manifest.
@@ -265,7 +265,7 @@
 #'   `"doublet"`, `"triplet"`, `"PSF"` or `"supplied"`. `triplet_start` is the
 #'   one-based index of the first sample of the doublet or triplet, or `NA`
 #'   for an individual start.
-#'   `staged_background` records an autoSelect retry with the quiet-scan
+#'   `staged_background` records an autoGLM retry with the quiet-scan
 #'   background and is `NA` for starts that do not use that selection step.
 #'   For conditional count fits, `storage$mode` records `"cache"` or
 #'   `"recompute"` and `storage$mapped_observations` records whether

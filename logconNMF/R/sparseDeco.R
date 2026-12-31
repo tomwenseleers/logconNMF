@@ -9,7 +9,7 @@
 #' known point-spread function \eqn{g} (PSF) and errors follow an identity-link
 #' exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 #' binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-#' selection is solved via \code{\link[autoSelect]{gselect}}.
+#' selection is solved via \code{\link[autoGLM]{gselect}}.
 #'
 #' @param y Numeric vector or matrix; the observed (blurred) signal.
 #' @param family Identity-link GLM \link[stats]{family} object (or [signal_families]).
@@ -25,11 +25,11 @@
 #' @param grouped Logical; perform grouped best-subset selection across channels
 #'   when `y` is multichannel (default `TRUE`).
 #' @param control.solver Optional legacy solver control list (accepted for
-#'   backward compatibility; `tol` is forwarded to [autoSelect::gselect()]).
+#'   backward compatibility; `tol` is forwarded to [autoGLM::gselect()]).
 #' @param offset Optional known additive offset (scalar, vector, or `n x m` matrix).
 #' @param ic Optional unified alias for `IC` (`"prediction"`, `"support"`, etc.).
 #' @param alpha Nominal FWER level in `(0, 1)` when `ic = "support"` (default `0.05`).
-#' @param ... Additional controls forwarded to [autoSelect::gselect()] (such as
+#' @param ... Additional controls forwarded to [autoGLM::gselect()] (such as
 #'   `weights`, `dispersion`, `ncores`, `tol`).
 #'
 #' @return A list with `coef_spikes`, `coef_baseline`, `fitted_values`,
@@ -134,7 +134,7 @@ sparseDeco <- function(y,
   m_eff <- if (isTRUE(grouped)) m else 1L
   pen_vec <- rep(scalar_pen * m_eff, p_spk)
 
-  ## ---------- autoSelect::gselect fit ----------
+  ## ---------- autoGLM::gselect fit ----------
   gs_family <- family
   gs_weights <- wt
   gs_disp <- if (!is.null(disp)) as.numeric(disp) else spec$dispersion
@@ -158,7 +158,7 @@ sparseDeco <- function(y,
     }
     need_exact_refit <- TRUE
   } else if (spec$name == "nb") {
-    gs_family <- autoSelect::nbinom2(theta = spec$theta, link = "identity")
+    gs_family <- autoGLM::nbinom2(theta = spec$theta, link = "identity")
     gs_disp <- rep(1, m)
   } else if (spec$name == "inverse.gaussian") {
     gs_family <- stats::inverse.gaussian("identity")
@@ -170,7 +170,7 @@ sparseDeco <- function(y,
   # Preserve zero offset cleanly for Poisson identity when baseline is present
   off_in <- if (all(offset == 0) && spec$kind == 1L && k_base > 0L) matrix(1e-8, n, m) else offset
 
-  gs_fit <- autoSelect::gselect(
+  gs_fit <- autoGLM::gselect(
     X = X_full,
     y = y,
     family = gs_family,
@@ -233,7 +233,7 @@ sparseDeco <- function(y,
     dispersion = gs_fit$dispersion,
     engine = gs_fit$engine,
     gselect = gs_fit
-  ), class = c("logcon_deco_fit", "autoSelect"))
+  ), class = c("logcon_deco_fit", "autoreg"))
 
   list(coef_spikes     = beta_spk,
        coef_baseline   = beta_base,

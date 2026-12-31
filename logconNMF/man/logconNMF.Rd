@@ -186,7 +186,7 @@ within 10\% of the first grid's median step and times within 14 steps of
 that grid. Supplied designs or fits, weights, offsets, alternate starts
 and explicit initial solver choices retain the individual start.
 Use \code{triplets=FALSE} to request it directly. The individual conditional
-count start uses \code{\link[autoSelect:gselect]{autoSelect::gselect()}} for grouped PSF regression,
+count start uses \code{\link[autoGLM:gselect]{autoGLM::gselect()}} for grouped PSF regression,
 with a provisional quiet-scan background when needed. For a single
 matrix the default is the banded solver in \code{\link[=splogconNMF]{splogconNMF()}}.
 \code{after_store} is an optional function of the completed sample manifest.
@@ -278,7 +278,7 @@ candidates per sample in \code{initial_selection}. Its \code{method} column reco
 \code{"doublet"}, \code{"triplet"}, \code{"PSF"} or \code{"supplied"}. \code{triplet_start} is the
 one-based index of the first sample of the doublet or triplet, or \code{NA}
 for an individual start.
-\code{staged_background} records an autoSelect retry with the quiet-scan
+\code{staged_background} records an autoGLM retry with the quiet-scan
 background and is \code{NA} for starts that do not use that selection step.
 For conditional count fits, \code{storage$mode} records \code{"cache"} or
 \code{"recompute"} and \code{storage$mapped_observations} records whether

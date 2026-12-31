@@ -142,7 +142,7 @@ Gamma (standard/censored or common-scale), or inverse Gaussian.
    deviance on the original data.
 
 For incompatible scan grids, the count solver starts from
-individual grouped regressions with [autoSelect](https://tomwenseleers.github.io/autoSelect/).
+individual grouped regressions with [autoGLM](https://tomwenseleers.github.io/autoGLM/).
 A single matrix can be fitted on its own.
 
 <details>
@@ -267,8 +267,8 @@ Run this in a fresh R session to install the compiled package and its dependenci
 
 ```r
 install.packages(
-  c("autoSelect", "autoCluster", "logconNMF"),
-  repos = c("https://tomwenseleers.github.io/autoSelect",
+  c("autoGLM", "autoCluster", "logconNMF"),
+  repos = c("https://tomwenseleers.github.io/autoGLM",
             "https://tomwenseleers.github.io/autoCluster",
             "https://tomwenseleers.github.io/logconNMF",
             "https://cloud.r-project.org"),
@@ -288,7 +288,7 @@ Install the development versions from GitHub with a C++17 compiler. Windows sour
 ```r
 install.packages("remotes")
 remotes::install_github(c(
-  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoGLM/autoGLM",
   "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF"
 ))
@@ -296,7 +296,7 @@ library(logconNMF)
 ```
 
 For general sparse best-subset selection and fixed-PSF deconvolution, see
-[autoSelect](https://tomwenseleers.github.io/autoSelect/). For exponential-family
+[autoGLM](https://tomwenseleers.github.io/autoGLM/). For exponential-family
 clustering and channel aggregation, see
 [autoCluster](https://tomwenseleers.github.io/autoCluster/). For data without
 single-peaked profiles, see [autoGMF](https://tomwenseleers.github.io/autoGMF/)

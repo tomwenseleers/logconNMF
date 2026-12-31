@@ -82,7 +82,7 @@ test_that("batch counts use shared selection and respect explicit alignment and 
               control = list(alignment_window = 4, initial = initial, penalty_search = TRUE))
   }
   z <- run(TRUE)
-  expect_identical(z$control$initial$initial_solver$solver, "autoSelect")
+  expect_identical(z$control$initial$initial_solver$solver, "autoGLM")
   expect_identical(z$rank, 2L)
   expect_true(all(z$initial_selection$candidates >= 2L))
   expect_false(anyNA(z$initial_selection$staged_background))

@@ -83,7 +83,7 @@ channels; the final fit retains every original channel.}
 
 \item{alpha}{Nominal FWER level in `(0, 1)` when `ic = "support"` (default `0.05`).}
 
-\item{...}{Additional controls forwarded to [autoSelect::gselect()] (such as
+\item{...}{Additional controls forwarded to [autoGLM::gselect()] (such as
 `weights`, `dispersion`, `ncores`, `tol`).}
 }
 \value{
@@ -146,7 +146,7 @@ Set \code{perc = 0} to retain the estimated time origin without recentering.
 The algorithm is inspired by the L0-penalised blind deconvolution approach
 of de Rooi & Eilers (2011) for chromatographic pulse trains, and leverages
 sparse nonnegative grouped best-subset selection via
-\code{\link[autoSelect]{gselect}} together with native damped nonnegative
+\code{\link[autoGLM]{gselect}} together with native damped nonnegative
 IRLS PSF estimation. This results in the following improvements:
 \itemize{
   \item No manual tuning of the regularisation parameter is required; instead
@@ -179,7 +179,7 @@ However, relative to standard single-atom convolutional NMF we
 offer several extensions:
 \itemize{
   \item \emph{Optimal sparsity}: we do not fix the sparsity level of the
-      activations \eqn{a} in advance; instead \pkg{autoSelect} performs
+      activations \eqn{a} in advance; instead \pkg{autoGLM} performs
       best-subset or best subset of group selection through an
       L\eqn{_{0}} or grouped L\eqn{_{0}} penalty,
   \item \emph{Smoothness and shape-constraints on \eqn{g}}: we allow
@@ -198,7 +198,7 @@ Methodologically this could be referred to as
 specialised to the case where \eqn{W} is a Toeplitz single-atom convolutional 
 dictionary matrix and where the matrix factorisation is solved via
 alternating block-coordinate descent. For a fixed kernel, \code{\link{sparseDeco}}
-calls \code{\link[autoSelect]{gselect}} for individual or grouped
+calls \code{\link[autoGLM]{gselect}} for individual or grouped
 best subset selection. The kernel update conditions on the fitted events.
 
 A classical baseline for Poisson deconvolution is the

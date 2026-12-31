@@ -134,7 +134,7 @@ the individual start. Use `control = list(triplets = FALSE)` to request it.
 ### Individual grouped PSF starts
 
 For count batches with incompatible grids,
-`autoSelect::gselect()` selects rows of a nonnegative identity-link
+`autoGLM::gselect()` selects rows of a nonnegative identity-link
 regression on shifted copies of the point spread function (PSF). Each row
 represents a candidate peak in one sample. The regression uses up to
 \(q=32\) channel sums by default. With base price \(\lambda_s\) for the
@@ -488,7 +488,7 @@ all channel coefficients at one candidate position. Independent selection
 instead uses \(\sum_{rj}\mathbf1\{C_{rj}\ne0\}\). Background terms are
 compulsory and unpenalized in the coefficient updates.
 
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/) supplies
+[`autoGLM::gselect()`](https://tomwenseleers.github.io/autoGLM/) supplies
 the grouped regression for individual count starts in a batch and
 for `sparseDeco()` and `blindDeco()`.
 Harmonised penalty presets support unified
@@ -587,7 +587,7 @@ X(g)c_j=T(c_j)g,
 
 where \(T(c_j)\) contains shifted copies of the spike train. This gives a second
 nonnegative GLM. Blind estimation (`blindDeco()`) therefore alternates **two
-conditional fits**: `sparseDeco()` (via `autoSelect::gselect()`) estimates
+conditional fits**: `sparseDeco()` (via `autoGLM::gselect()`) estimates
 spike trains and background given the current kernel, and `estimateKernel()`
 estimates the kernel given those spike trains via native damped nonnegative
 IRLS. They form an alternating block-coordinate procedure for the joint
@@ -866,7 +866,7 @@ peak. A lower-quantile background fit initializes isolated-peak calibration.
 
 The NB1, common-scale Gamma, and censored Gamma models use the exact
 distributions documented in [`signal_families`](../reference/signal_families.html).
-NB2 also accepts family constructors from `autoSelect::nbinom2()`,
+NB2 also accepts family constructors from `autoGLM::nbinom2()`,
 `autoCluster::cluster_nb()`, `mgcv::nb()`, and `MASS::negative.binomial()`. Their observed positive
 curvatures are differences of trigamma functions for NB1 and
 \(\psi_1(\mu/b_0)/b_0^2\) for common-scale Gamma. The latter is convex in the
@@ -1197,7 +1197,7 @@ w^{\rm pilot}_{ij}=w_{ij}\,
 
 For the general identity-link solver this pilot uses grouped nonnegative
 banded adaptive-ridge IRLS (or
-`autoSelect::gselect()` when `initial_solver = list(solver = "autoSelect")` is
+`autoGLM::gselect()` when `initial_solver = list(solver = "autoGLM")` is
 requested) on the PSF design with compulsory background, using the unadjusted
 \(\lambda_{\rm IC}\). The starting search
 and original-channel polish use
@@ -1573,7 +1573,7 @@ options.
 ## Methodological foundations and implementation
 
 Sparse pulse-train regression builds on de Rooi & Eilers. The individual
-conditional start, `sparseDeco()` and `blindDeco()` use `autoSelect::gselect()`.
+conditional start, `sparseDeco()` and `blindDeco()` use `autoGLM::gselect()`.
 Eilers' work motivates
 positive shape-constrained profiles. Generalised and deviance matrix
 factorization provide the likelihood framework. Bregman and size-adjusted
@@ -1690,7 +1690,7 @@ store to reload fitted profiles and export results. A separate
 factor workspace for an individual PSF fit. If that estimate exceeds
 the budget, the solver switches to matrix-free conjugate gradients.
 
-The likelihood distributions follow the R [Gamma](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html) and [negative-binomial](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html) parameterisations. The compound-count criterion, local log-concave fusion and their integration with grouped PSF regression using `autoSelect` were developed for this package.
+The likelihood distributions follow the R [Gamma](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/GammaDist.html) and [negative-binomial](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/NegBinomial.html) parameterisations. The compound-count criterion, local log-concave fusion and their integration with grouped PSF regression using `autoGLM` were developed for this package.
 
 ## References
 

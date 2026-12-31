@@ -77,7 +77,7 @@ test_that("inverse.gaussian identity-link family works across NMF, noise estimat
   expect_true(is.finite(dec_ig$deviance))
 })
 
-test_that("autoSelect/autoCluster family interop, autoSelect init engine, and modern aliases work", {
+test_that("autoGLM/autoCluster family interop, autoGLM init engine, and modern aliases work", {
   set.seed(813)
   n <- 80L; m <- 3L
   k <- convKernel("gaussian", 15L, list(sigma = 2))
@@ -88,7 +88,7 @@ test_that("autoSelect/autoCluster family interop, autoSelect init engine, and mo
   mu_true <- H_true %*% S_true + 15
   Y_nb <- matrix(rnbinom(n * m, mu = mu_true, size = 12), n, m)
 
-  fit_as_nb <- splogconNMF(X, Y_nb, family = autoSelect::nbinom2(theta = 12, link = "identity"),
+  fit_as_nb <- splogconNMF(X, Y_nb, family = autoGLM::nbinom2(theta = 12, link = "identity"),
                            background = matrix(1, n, 1L),
                            ic = "prediction", correlation = "none", ncores = 1L)
   expect_equal(fit_as_nb$spec$name, "nb")
@@ -100,12 +100,12 @@ test_that("autoSelect/autoCluster family interop, autoSelect init engine, and mo
   expect_equal(fit_ac_nb$spec$name, "nb")
   expect_equal(fit_ac_nb$rank, 2L)
 
-  # Optional autoSelect initialization engine inside splogconNMF
+  # Optional autoGLM initialization engine inside splogconNMF
   Y_p <- matrix(rpois(n * m, mu_true), n, m)
   fit_init_as <- splogconNMF(X, Y_p, family = poisson("identity"),
                              background = matrix(1, n, 1L),
                              ic = "support", correlation = "none", ncores = 1L,
-                             control = list(initial_solver = list(solver = "autoSelect")))
+                             control = list(initial_solver = list(solver = "autoGLM")))
   expect_equal(fit_init_as$rank, 2L)
 
   # Clean renamed deconvolution functions exported without legacy l0glm* aliases

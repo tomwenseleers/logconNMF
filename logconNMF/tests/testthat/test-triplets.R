@@ -16,7 +16,7 @@ test_that("triplets own each sample exactly once and respect supplied fits", {
     y[[2L]][[key]] <- 1
     expect_false(triplet_eligible(y, ctl))
   }
-  expect_false(triplet_eligible(x, c(ctl, list(initial = list(initial_solver = list(solver = "autoSelect"))))))
+  expect_false(triplet_eligible(x, c(ctl, list(initial = list(initial_solver = list(solver = "autoGLM"))))))
   x[[3L]]$time[2L] <- 1.5
   expect_false(triplet_eligible(x, ctl))
   x[[3L]]$time <- 16:45

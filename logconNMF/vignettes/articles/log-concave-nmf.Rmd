@@ -26,13 +26,13 @@ spectrum on all original channels.
 
 ## Installation
 
-Install `logconNMF` together with its companion `autoSelect` and `autoCluster`
+Install `logconNMF` together with its companion `autoGLM` and `autoCluster`
 packages from GitHub (Windows source builds require [Rtools](https://cran.r-project.org/bin/windows/Rtools/)):
 
 ```r
 install.packages("remotes")
 remotes::install_github(c(
-  "tomwenseleers/autoSelect/autoSelect",
+  "tomwenseleers/autoGLM/autoGLM",
   "tomwenseleers/autoCluster/autoCluster",
   "tomwenseleers/logconNMF/logconNMF"
 ))
@@ -136,7 +136,7 @@ All eight identity-link noise models work on the original observation scale:
 | Gaussian | `gaussian("identity")` | \(\phi\) |
 | Poisson | `poisson("identity")` | \(\mu\) |
 | Quasipoisson | `quasipoisson("identity")` | \(\phi\mu\) |
-| NB2 | `mgcv::nb(link="identity")` or `autoSelect::nbinom2()` | \(\mu+\mu^2/\theta\) |
+| NB2 | `mgcv::nb(link="identity")` or `autoGLM::nbinom2()` | \(\mu+\mu^2/\theta\) |
 | NB1 | `nb1(dispersion=2, link="identity")` | \(\phi\mu\) |
 | Censored Gamma | `gammaCensored(dispersion=.2, link="identity")` | \(\phi\mu^2\) before censoring |
 | Common-scale Gamma | `gammaScale(scale=2, link="identity")` | \(\sigma\mu\) before censoring |
