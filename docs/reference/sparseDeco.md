@@ -7,7 +7,7 @@ holding shifted copies of a known point-spread function \\g\\ (PSF) and
 errors follow an identity-link exponential-family noise model (Gaussian,
 Poisson, quasi-Poisson, negative binomial, Gamma, or inverse Gaussian).
 Best-subset or best-subset-of-groups selection is solved via
-[`gselect`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
+[`autoglm`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
 
 ## Usage
 
