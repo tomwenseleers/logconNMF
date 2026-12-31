@@ -220,7 +220,7 @@ print(x, ...)
   solve. Set `initial_solver=list(method=3L)` for matrix-free conjugate
   gradients with diagonal preconditioning or
   `initial_solver=list(solver="autoSelect")` for
-  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+  [`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
   The optional `max.memory` setting in the first two cases budgets the
   Gram and factor workspace in GiB. If the Cholesky workspace estimate
   exceeds it, the solver reports the switch to conjugate gradients. Use
@@ -319,7 +319,7 @@ distinct from counting every free profile ordinate.
 **Initialization and local updates.** For an individual matrix the
 variance- matched grouped Poisson working fit uses native banded
 adaptive-ridge IRLS (or
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 when requested). The background columns are compulsory. For simultaneous
 count fits, see
 [`logconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/logconNMF.md)
@@ -522,7 +522,7 @@ Electronic Journal of Statistics 17(2), 3762–3810.
 
 [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html),
 [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md),
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html),
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html),
 [`autoCluster::gcluster()`](https://tomwenseleers.github.io/autoCluster/reference/gcluster.html)
 
 ## Examples

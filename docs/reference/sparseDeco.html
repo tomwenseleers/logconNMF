@@ -6,14 +6,14 @@ where \(X(g)\) is a Toeplitz design matrix holding shifted copies of a
 known point-spread function \(g\) (PSF) and errors follow an identity-link
 exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-selection is solved via gselect."><meta property="og:description" content="Estimates the latent, un-blurred single or multichannel spike train
+selection is solved via autoglm."><meta property="og:description" content="Estimates the latent, un-blurred single or multichannel spike train
 \(a\) from an observed signal \(y\) under the convolution model
 $$y = X(g)\,a + \varepsilon,$$
 where \(X(g)\) is a Toeplitz design matrix holding shifted copies of a
 known point-spread function \(g\) (PSF) and errors follow an identity-link
 exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-selection is solved via gselect."><meta property="og:image" content="https://tomwenseleers.github.io/logconNMF/reference/figures/logo.png"><meta property="og:image:alt" content="logconNMF hex logo with log-concave profiles and corresponding spectra"></head><body>
+selection is solved via autoglm."><meta property="og:image" content="https://tomwenseleers.github.io/logconNMF/reference/figures/logo.png"><meta property="og:image:alt" content="logconNMF hex logo with log-concave profiles and corresponding spectra"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -70,7 +70,7 @@ where \(X(g)\) is a Toeplitz design matrix holding shifted copies of a
 known point-spread function \(g\) (PSF) and errors follow an identity-link
 exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-selection is solved via <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">gselect</a></code>.</p>
+selection is solved via <code><a href="https://tomwenseleers.github.io/autoGLM/reference/autoglm.html" class="external-link">autoglm</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -144,7 +144,7 @@ when `y` is multichannel (default `TRUE`).</p></dd>
 
 <dt id="arg-control-solver">control.solver<a class="anchor" aria-label="anchor" href="#arg-control-solver"></a></dt>
 <dd><p>Optional legacy solver control list (accepted for
-backward compatibility; `tol` is forwarded to [autoSelect::gselect()]).</p></dd>
+backward compatibility; `tol` is forwarded to [autoSelect::autoglm()]).</p></dd>
 
 
 <dt id="arg-offset">offset<a class="anchor" aria-label="anchor" href="#arg-offset"></a></dt>
@@ -160,7 +160,7 @@ backward compatibility; `tol` is forwarded to [autoSelect::gselect()]).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional controls forwarded to [autoSelect::gselect()] (such as
+<dd><p>Additional controls forwarded to [autoSelect::autoglm()] (such as
 `weights`, `dispersion`, `ncores`, `tol`).</p></dd>
 
 </dl></div>

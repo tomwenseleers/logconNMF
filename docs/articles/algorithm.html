@@ -279,7 +279,7 @@ choices retain the individual start. Use
 <h3 id="individual-grouped-psf-starts">Individual grouped PSF starts<a class="anchor" aria-label="anchor" href="#individual-grouped-psf-starts"></a>
 </h3>
 <p>For count batches with incompatible grids,
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> selects rows of a nonnegative
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code> selects rows of a nonnegative
 identity-link regression on shifted copies of the point spread function
 (PSF). Each row represents a candidate peak in one sample. The
 regression uses up to <span class="math inline">q=32</span> channel sums
@@ -667,7 +667,7 @@ coefficients at one candidate position. Independent selection instead
 uses <span class="math inline">\sum_{rj}\mathbf1\{C_{rj}\ne0\}</span>.
 Background terms are compulsory and unpenalized in the coefficient
 updates.</p>
-<p><a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::gselect()</code></a>
+<p><a href="https://tomwenseleers.github.io/autoSelect/" class="external-link"><code>autoSelect::autoglm()</code></a>
 supplies the grouped regression for individual count starts in a batch
 and for <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and <code><a href="../reference/blindDeco.html">blindDeco()</a></code>.
 Harmonised penalty presets support unified
@@ -766,7 +766,7 @@ X(g)c_j=T(c_j)g,
 of the spike train. This gives a second nonnegative GLM. Blind
 estimation (<code><a href="../reference/blindDeco.html">blindDeco()</a></code>) therefore alternates <strong>two
 conditional fits</strong>: <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> (via
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>) estimates spike trains and
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code>) estimates spike trains and
 background given the current kernel, and <code><a href="../reference/estimateKernel.html">estimateKernel()</a></code>
 estimates the kernel given those spike trains via native damped
 nonnegative IRLS. They form an alternating block-coordinate procedure
@@ -1459,7 +1459,7 @@ w^{\rm pilot}_{ij}=w_{ij}\,
 </span></p>
 <p>For the general identity-link solver this pilot uses grouped
 nonnegative banded adaptive-ridge IRLS (or
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code> when
 <code>initial_solver = list(solver = "autoSelect")</code> is requested)
 on the PSF design with compulsory background, using the unadjusted <span class="math inline">\lambda_{\rm IC}</span>. The starting search and
 original-channel polish use <span class="math display">
@@ -1907,7 +1907,7 @@ package help</a> for the workspace options.</p>
 </h2>
 <p>Sparse pulse-train regression builds on de Rooi &amp; Eilers. The
 individual conditional start, <code><a href="../reference/sparseDeco.html">sparseDeco()</a></code> and
-<code><a href="../reference/blindDeco.html">blindDeco()</a></code> use <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>. Eilers’
+<code><a href="../reference/blindDeco.html">blindDeco()</a></code> use <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code>. Eilers’
 work motivates positive shape-constrained profiles. Generalised and
 deviance matrix factorization provide the likelihood framework. Bregman
 and size-adjusted Poisson clustering

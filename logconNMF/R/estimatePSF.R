@@ -116,7 +116,7 @@
 #'   `method`, noise `spec`, Gamma detection limit `censor`, aggregation diagnostics, optional `calibration`,
 #'   blind `windows`, `iterations`, `converged` and elapsed `seconds`.
 #'   The result can be passed directly as `X=psf$X` to [splogconNMF()] or
-#'   [autoGLM::gselect()]. No observed matrix is retained.
+#'   [autoGLM::autoglm()]. No observed matrix is retained.
 #' @references de Rooi, J. J. and Eilers, P. H. C. (2011).
 #'   Deconvolution of pulse trains with the L0 penalty.
 #'   *Analytica Chimica Acta* 705, 218--226. \doi{10.1016/j.aca.2011.05.030}.

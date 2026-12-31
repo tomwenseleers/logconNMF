@@ -159,7 +159,7 @@ fusion and residual-discovery pass. Set it to \code{FALSE} to skip that pass.
 \code{initial_solver} controls the initial component selection. It defaults
 to a sparse banded Cholesky solve. Set \code{initial_solver=list(method=3L)}
 for matrix-free conjugate gradients with diagonal preconditioning or
-\code{initial_solver=list(solver="autoGLM")} for \code{\link[autoGLM:gselect]{autoGLM::gselect()}}.
+\code{initial_solver=list(solver="autoGLM")} for \code{\link[autoGLM:autoglm]{autoGLM::autoglm()}}.
 The optional \code{max.memory} setting in the first two cases budgets the
 Gram and factor workspace in GiB. If the Cholesky workspace estimate
 exceeds it, the solver reports the switch to conjugate gradients.
@@ -238,7 +238,7 @@ complexity count; it is distinct from counting every free profile ordinate.
 
 \strong{Initialization and local updates.} For an individual matrix the variance-
 matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
-(or \code{\link[autoGLM:gselect]{autoGLM::gselect()}} when requested). The background columns are
+(or \code{\link[autoGLM:autoglm]{autoGLM::autoglm()}} when requested). The background columns are
 compulsory. For simultaneous count fits, see \code{\link[=logconNMF]{logconNMF()}} for the
 grouped selection and background checks. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
@@ -486,5 +486,5 @@ Wang, L. and Carvalho, L. E. (2023). Deviance matrix factorization.
 Electronic Journal of Statistics 17(2), 3762--3810. \doi{10.1214/23-EJS2174}.
 }
 \seealso{
-\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=blindDeco]{blindDeco()}}, \code{\link[autoGLM:gselect]{autoGLM::gselect()}}, \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}}
+\href{https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html}{gcmsDeco()}, \code{\link[=blindDeco]{blindDeco()}}, \code{\link[autoGLM:autoglm]{autoGLM::autoglm()}}, \code{\link[autoCluster:gcluster]{autoCluster::gcluster()}}
 }

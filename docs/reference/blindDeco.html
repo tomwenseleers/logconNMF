@@ -212,7 +212,7 @@ channels; the final fit retains every original channel.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional controls forwarded to [autoSelect::gselect()] (such as
+<dd><p>Additional controls forwarded to [autoSelect::autoglm()] (such as
 `weights`, `dispersion`, `ncores`, `tol`).</p></dd>
 
 </dl></div>
@@ -271,7 +271,7 @@ channels; the final fit retains every original channel.</p></dd>
     <p>The algorithm is inspired by the L0-penalised blind deconvolution approach
 of de Rooi &amp; Eilers (2011) for chromatographic pulse trains, and leverages
 sparse nonnegative grouped best-subset selection via
-<code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">gselect</a></code> together with native damped nonnegative
+<code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoglm</a></code> together with native damped nonnegative
 IRLS PSF estimation. This results in the following improvements:</p><ul><li><p>No manual tuning of the regularisation parameter is required; instead
         it can be preset to unified criteria (<code>"prediction"</code>,
         <code>"support"</code>) or classic information criteria (<code>"gic"</code>,
@@ -316,7 +316,7 @@ offer several extensions:</p><ul><li><p><em>Optimal sparsity</em>: we do not fix
 specialised to the case where \(W\) is a Toeplitz single-atom convolutional
 dictionary matrix and where the matrix factorisation is solved via
 alternating block-coordinate descent. For a fixed kernel, <code><a href="sparseDeco.html">sparseDeco</a></code>
-calls <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">gselect</a></code> for individual or grouped
+calls <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoglm</a></code> for individual or grouped
 best subset selection. The kernel update conditions on the fitted events.</p>
 <p>A classical baseline for Poisson deconvolution is the
 Richardson-Lucy algorithm (Richardson 1972; Lucy 1974). In modern

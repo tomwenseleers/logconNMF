@@ -257,7 +257,7 @@ fusion and residual-discovery pass. Set it to <code>FALSE</code> to skip that pa
 <code>initial_solver</code> controls the initial component selection. It defaults
 to a sparse banded Cholesky solve. Set <code>initial_solver=list(method=3L)</code>
 for matrix-free conjugate gradients with diagonal preconditioning or
-<code>initial_solver=list(solver="autoSelect")</code> for <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>.
+<code>initial_solver=list(solver="autoSelect")</code> for <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code>.
 The optional <code>max.memory</code> setting in the first two cases budgets the
 Gram and factor workspace in GiB. If the Cholesky workspace estimate
 exceeds it, the solver reports the switch to conjugate gradients.
@@ -340,7 +340,7 @@ This is a compound-count model-selection convention. The IC methods use
 complexity count; it is distinct from counting every free profile ordinate.</p>
 <p><strong>Initialization and local updates.</strong> For an individual matrix the variance-
 matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
-(or <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code> when requested). The background columns are
+(or <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code> when requested). The background columns are
 compulsory. For simultaneous count fits, see <code><a href="logconNMF.html">logconNMF()</a></code> for the
 grouped selection and background checks. The subsequent updates use
 the specified family's exact score and likelihood. For a spectral
@@ -509,7 +509,7 @@ Electronic Journal of Statistics 17(2), 3762–3810. <a href="https://doi.org/10
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="blindDeco.html">blindDeco()</a></code>, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/gselect.html" class="external-link">autoSelect::gselect()</a></code>, <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code></p></div>
+    <div class="dont-index"><p><a href="https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html" class="external-link">gcmsDeco()</a>, <code><a href="blindDeco.html">blindDeco()</a></code>, <code><a href="https://tomwenseleers.github.io/autoSelect/reference/autoglm.html" class="external-link">autoSelect::autoglm()</a></code>, <code><a href="https://tomwenseleers.github.io/autoCluster/reference/gcluster.html" class="external-link">autoCluster::gcluster()</a></code></p></div>
     </div>
 
     <div class="section level2">

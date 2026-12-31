@@ -186,7 +186,7 @@ within 10\% of the first grid's median step and times within 14 steps of
 that grid. Supplied designs or fits, weights, offsets, alternate starts
 and explicit initial solver choices retain the individual start.
 Use \code{triplets=FALSE} to request it directly. The individual conditional
-count start uses \code{\link[autoGLM:gselect]{autoGLM::gselect()}} for grouped PSF regression,
+count start uses \code{\link[autoGLM:autoglm]{autoGLM::autoglm()}} for grouped PSF regression,
 with a provisional quiet-scan background when needed. For a single
 matrix the default is the banded solver in \code{\link[=splogconNMF]{splogconNMF()}}.
 \code{after_store} is an optional function of the completed sample manifest.

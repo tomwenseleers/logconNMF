@@ -48,7 +48,7 @@ sparseDeco(
 when `y` is multichannel (default `TRUE`).}
 
 \item{control.solver}{Optional legacy solver control list (accepted for
-backward compatibility; `tol` is forwarded to [autoGLM::gselect()]).}
+backward compatibility; `tol` is forwarded to [autoGLM::autoglm()]).}
 
 \item{offset}{Optional known additive offset (scalar, vector, or `n x m` matrix).}
 
@@ -56,7 +56,7 @@ backward compatibility; `tol` is forwarded to [autoGLM::gselect()]).}
 
 \item{alpha}{Nominal FWER level in `(0, 1)` when `ic = "support"` (default `0.05`).}
 
-\item{...}{Additional controls forwarded to [autoGLM::gselect()] (such as
+\item{...}{Additional controls forwarded to [autoGLM::autoglm()] (such as
 `weights`, `dispersion`, `ncores`, `tol`).}
 }
 \value{
@@ -73,7 +73,7 @@ where \eqn{X(g)} is a Toeplitz design matrix holding shifted copies of a
 known point-spread function \eqn{g} (PSF) and errors follow an identity-link
 exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-selection is solved via \code{\link[autoGLM]{gselect}}.
+selection is solved via \code{\link[autoGLM]{autoglm}}.
 }
 \examples{
 library(logconNMF)

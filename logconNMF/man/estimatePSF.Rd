@@ -92,7 +92,7 @@ retention times \code{psf_timepoints}, sample \code{time}, fitted \code{width_sc
 \code{method}, noise \code{spec}, Gamma detection limit \code{censor}, aggregation diagnostics, optional \code{calibration},
 blind \code{windows}, \code{iterations}, \code{converged} and elapsed \code{seconds}.
 The result can be passed directly as \code{X=psf$X} to \code{\link[=splogconNMF]{splogconNMF()}} or
-\code{\link[autoGLM:gselect]{autoGLM::gselect()}}. No observed matrix is retained.
+\code{\link[autoGLM:autoglm]{autoGLM::autoglm()}}. No observed matrix is retained.
 }
 \description{
 Estimate a log-concave PSF from a calibration standard or an overlapping

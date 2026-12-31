@@ -6,7 +6,7 @@ function (PSF)** describes that response. With a known time-invariant
 PSF, shifted copies form a convolution design matrix, and
 [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 (powered by
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/))
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/))
 can estimate a sparse set of impulse locations and amplitudes directly.
 
 When the PSF is unknown,

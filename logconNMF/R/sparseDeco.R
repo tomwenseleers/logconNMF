@@ -9,7 +9,7 @@
 #' known point-spread function \eqn{g} (PSF) and errors follow an identity-link
 #' exponential-family noise model (Gaussian, Poisson, quasi-Poisson, negative
 #' binomial, Gamma, or inverse Gaussian). Best-subset or best-subset-of-groups
-#' selection is solved via \code{\link[autoGLM]{gselect}}.
+#' selection is solved via \code{\link[autoGLM]{autoglm}}.
 #'
 #' @param y Numeric vector or matrix; the observed (blurred) signal.
 #' @param family Identity-link GLM \link[stats]{family} object (or [signal_families]).
@@ -25,11 +25,11 @@
 #' @param grouped Logical; perform grouped best-subset selection across channels
 #'   when `y` is multichannel (default `TRUE`).
 #' @param control.solver Optional legacy solver control list (accepted for
-#'   backward compatibility; `tol` is forwarded to [autoGLM::gselect()]).
+#'   backward compatibility; `tol` is forwarded to [autoGLM::autoglm()]).
 #' @param offset Optional known additive offset (scalar, vector, or `n x m` matrix).
 #' @param ic Optional unified alias for `IC` (`"prediction"`, `"support"`, etc.).
 #' @param alpha Nominal FWER level in `(0, 1)` when `ic = "support"` (default `0.05`).
-#' @param ... Additional controls forwarded to [autoGLM::gselect()] (such as
+#' @param ... Additional controls forwarded to [autoGLM::autoglm()] (such as
 #'   `weights`, `dispersion`, `ncores`, `tol`).
 #'
 #' @return A list with `coef_spikes`, `coef_baseline`, `fitted_values`,
@@ -134,7 +134,7 @@ sparseDeco <- function(y,
   m_eff <- if (isTRUE(grouped)) m else 1L
   pen_vec <- rep(scalar_pen * m_eff, p_spk)
 
-  ## ---------- autoGLM::gselect fit ----------
+  ## ---------- autoGLM::autoglm fit ----------
   gs_family <- family
   gs_weights <- wt
   gs_disp <- if (!is.null(disp)) as.numeric(disp) else spec$dispersion
@@ -170,8 +170,8 @@ sparseDeco <- function(y,
   # Preserve zero offset cleanly for Poisson identity when baseline is present
   off_in <- if (all(offset == 0) && spec$kind == 1L && k_base > 0L) matrix(1e-8, n, m) else offset
 
-  gs_fit <- autoGLM::gselect(
-    X = X_full,
+  gs_fit <- autoGLM::autoglm(
+    x = X_full,
     y = y,
     family = gs_family,
     always = if (k_base > 0L) seq_len(k_base) else NULL,
@@ -232,7 +232,7 @@ sparseDeco <- function(y,
     ncores = ncores,
     dispersion = gs_fit$dispersion,
     engine = gs_fit$engine,
-    gselect = gs_fit
+    autoglm = gs_fit
   ), class = c("logcon_deco_fit", "autoreg"))
 
   list(coef_spikes     = beta_spk,

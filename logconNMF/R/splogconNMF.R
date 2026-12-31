@@ -89,8 +89,8 @@ slcn_dictionary_fit <- function(arguments, settings = list(), fallback = TRUE) {
     colnames(X) <- paste0("c", seq_len(p_all))
     s_eff <- max(0, lambda)
     pen_val <- if (m <= 1L) s_eff else (0.5 * m + 2.0 * sqrt(0.5 * m * s_eff) + s_eff)
-    gs <- autoGLM::gselect(
-      X = X, y = pmax(Y, 0), family = stats::poisson("identity"),
+    gs <- autoGLM::autoglm(
+      x = X, y = pmax(Y, 0), family = stats::poisson("identity"),
       weights = if (ncol(W) == 1L) as.numeric(W[, 1L]) else W,
       offset = if (ncol(O) == 1L) as.numeric(O[, 1L]) else O,
       always = if (length(always)) always else NULL,
@@ -359,7 +359,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   `initial_solver` controls the initial component selection. It defaults
 #'   to a sparse banded Cholesky solve. Set `initial_solver=list(method=3L)`
 #'   for matrix-free conjugate gradients with diagonal preconditioning or
-#'   `initial_solver=list(solver="autoGLM")` for [autoGLM::gselect()].
+#'   `initial_solver=list(solver="autoGLM")` for [autoGLM::autoglm()].
 #'   The optional `max.memory` setting in the first two cases budgets the
 #'   Gram and factor workspace in GiB. If the Cholesky workspace estimate
 #'   exceeds it, the solver reports the switch to conjugate gradients.
@@ -410,7 +410,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'
 #' **Initialization and local updates.** For an individual matrix the variance-
 #' matched grouped Poisson working fit uses native banded adaptive-ridge IRLS
-#' (or [autoGLM::gselect()] when requested). The background columns are
+#' (or [autoGLM::autoglm()] when requested). The background columns are
 #' compulsory. For simultaneous count fits, see [logconNMF()] for the
 #' grouped selection and background checks. The subsequent updates use
 #' the specified family's exact score and likelihood. For a spectral
@@ -580,7 +580,7 @@ slcn_run <- function(X, Y, B, spec, W, offset, scalar, ncores, control, start = 
 #'   `AIC()`, `BIC()`, `GIC()`, `EBIC()` and `MBIC()` score the returned model.
 #'   Columns of `H` and the matching rows of `S` are ordered by increasing apex
 #'   scan, also returned in `apex_scan`. Their labels identify the same compounds.
-#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [blindDeco()], [autoSelect::gselect()], [autoCluster::gcluster()]
+#' @seealso [gcmsDeco()](https://tomwenseleers.github.io/GCMSprime/reference/gcmsDeco.html), [blindDeco()], [autoGLM::autoglm()], [autoCluster::gcluster()]
 #' @references
 #'   Castiglione, C., Segers, A., Clement, L. and Risso, D. (2026).
 #'   Stochastic gradient descent estimation of generalized matrix factorization

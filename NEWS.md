@@ -67,7 +67,7 @@
 
 - **Harmonised `auto`-suite integration and removal of `L0glm` dependency:**
   `logconNMF` is now completely independent of `L0glm`. Sparse fixed-PSF and
-  blind deconvolution are powered by `autoGLM::gselect()` via the cleaned-up
+  blind deconvolution are powered by `autoGLM::autoglm()` via the cleaned-up
   functions `sparseDeco()`, `estimateKernel()`, and `blindDeco()` (replacing the
   former `l0glm*` names), and channel preclustering delegates to
   `autoCluster::gcluster(margin = 2L, engine = "agglomerative", offset = "size")`.

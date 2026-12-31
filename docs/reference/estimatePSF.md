@@ -141,7 +141,7 @@ diagnostics, optional `calibration`, blind `windows`, `iterations`,
 `X=psf$X` to
 [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md)
 or
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
 No observed matrix is retained.
 
 ## Details

@@ -134,7 +134,7 @@ the individual start. Use `control = list(triplets = FALSE)` to request it.
 ### Individual grouped PSF starts
 
 For count batches with incompatible grids,
-`autoGLM::gselect()` selects rows of a nonnegative identity-link
+`autoGLM::autoglm()` selects rows of a nonnegative identity-link
 regression on shifted copies of the point spread function (PSF). Each row
 represents a candidate peak in one sample. The regression uses up to
 \(q=32\) channel sums by default. With base price \(\lambda_s\) for the
@@ -488,7 +488,7 @@ all channel coefficients at one candidate position. Independent selection
 instead uses \(\sum_{rj}\mathbf1\{C_{rj}\ne0\}\). Background terms are
 compulsory and unpenalized in the coefficient updates.
 
-[`autoGLM::gselect()`](https://tomwenseleers.github.io/autoGLM/) supplies
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/) supplies
 the grouped regression for individual count starts in a batch and
 for `sparseDeco()` and `blindDeco()`.
 Harmonised penalty presets support unified
@@ -587,7 +587,7 @@ X(g)c_j=T(c_j)g,
 
 where \(T(c_j)\) contains shifted copies of the spike train. This gives a second
 nonnegative GLM. Blind estimation (`blindDeco()`) therefore alternates **two
-conditional fits**: `sparseDeco()` (via `autoGLM::gselect()`) estimates
+conditional fits**: `sparseDeco()` (via `autoGLM::autoglm()`) estimates
 spike trains and background given the current kernel, and `estimateKernel()`
 estimates the kernel given those spike trains via native damped nonnegative
 IRLS. They form an alternating block-coordinate procedure for the joint
@@ -1197,7 +1197,7 @@ w^{\rm pilot}_{ij}=w_{ij}\,
 
 For the general identity-link solver this pilot uses grouped nonnegative
 banded adaptive-ridge IRLS (or
-`autoGLM::gselect()` when `initial_solver = list(solver = "autoGLM")` is
+`autoGLM::autoglm()` when `initial_solver = list(solver = "autoGLM")` is
 requested) on the PSF design with compulsory background, using the unadjusted
 \(\lambda_{\rm IC}\). The starting search
 and original-channel polish use
@@ -1573,7 +1573,7 @@ options.
 ## Methodological foundations and implementation
 
 Sparse pulse-train regression builds on de Rooi & Eilers. The individual
-conditional start, `sparseDeco()` and `blindDeco()` use `autoGLM::gselect()`.
+conditional start, `sparseDeco()` and `blindDeco()` use `autoGLM::autoglm()`.
 Eilers' work motivates
 positive shape-constrained profiles. Generalised and deviance matrix
 factorization provide the likelihood framework. Bregman and size-adjusted

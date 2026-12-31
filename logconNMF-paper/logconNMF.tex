@@ -283,7 +283,7 @@ For individual starts, the point spread function (PSF) $g$ defines a design $X(g
 \begin{equation}
   \{X(g) Z P\}^\top = \sum_\ell \bigl(g_\ell P^\top\bigr)\,(Z^\top)^{(\ell)}.
 \end{equation}
-When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isolated standard peaks via log-concave rank-1 fitting or invokes \pkg{blindDeco()}, alternating sparse nonnegative grouped deconvolution (\pkg{sparseDeco()}, powered by \pkg{autoGLM::gselect()} \cite{wenseleers2026autoglm}) with native damped nonnegative IRLS kernel updates (\pkg{estimateKernel()}, $X(g) c_j = T(c_j) g$) and IC-checked geometric over-relaxation. To accommodate gradual peak broadening across long recordings, local kernels $g_1,\dots,g_R$ fitted at anchor positions $\tau_1 < \dots < \tau_R$ are interpolated in log space using smoothstep weights $a(u) = u^2(3-2u)$, $u = (t-\tau_r)/(\tau_{r+1}-\tau_r)$:
+When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isolated standard peaks via log-concave rank-1 fitting or invokes \pkg{blindDeco()}, alternating sparse nonnegative grouped deconvolution (\pkg{sparseDeco()}, powered by \pkg{autoGLM::autoglm()} \cite{wenseleers2026autoglm}) with native damped nonnegative IRLS kernel updates (\pkg{estimateKernel()}, $X(g) c_j = T(c_j) g$) and IC-checked geometric over-relaxation. To accommodate gradual peak broadening across long recordings, local kernels $g_1,\dots,g_R$ fitted at anchor positions $\tau_1 < \dots < \tau_R$ are interpolated in log space using smoothstep weights $a(u) = u^2(3-2u)$, $u = (t-\tau_r)/(\tau_{r+1}-\tau_r)$:
 \begin{equation}
   \eta_t = (1-a)\log g_r + a \log g_{r+1}, \qquad
   g_t = \frac{\exp(\eta_t)}{\sum_\ell \exp(\eta_{t\ell})}.
@@ -291,7 +291,7 @@ When the kernel is unknown, \pkg{estimatePSF()} either calibrates $g$ from isola
 \end{equation}
 Because a convex combination of concave functions is concave and normalization adds only a constant, every intermediate kernel $g_t$ automatically stays in $\mathcal{C}_{\mathrm{lc}}$ with zero slope discontinuity at anchor joins.
 
-For incompatible count grids, \pkg{autoGLM::gselect()} selects rows across aggregated channels within each sample by grouped nonnegative $L_0$ regression \cite{derooi2011deconvolution,wenseleers2026autoglm}. If the fitted background underestimates quiet scans, we repeat selection with a provisional background and refit the active set. Individual matrices and general likelihoods use a banded adaptive-ridge start \cite{frommlet2016adaptive}.
+For incompatible count grids, \pkg{autoGLM::autoglm()} selects rows across aggregated channels within each sample by grouped nonnegative $L_0$ regression \cite{derooi2011deconvolution,wenseleers2026autoglm}. If the fitted background underestimates quiet scans, we repeat selection with a provisional background and refit the active set. Individual matrices and general likelihoods use a banded adaptive-ridge start \cite{frommlet2016adaptive}.
 
 Summing independent Poisson channels preserves the Poisson law. Uncorrelated counts with a common dispersion preserve their variance-to-mean ratio. For other families we use the aggregation rules in Table~\ref{tab:families}. The final criterion and rank comparisons use all $m$ original channels.
 

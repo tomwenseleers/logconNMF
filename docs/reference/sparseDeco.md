@@ -7,7 +7,7 @@ holding shifted copies of a known point-spread function \\g\\ (PSF) and
 errors follow an identity-link exponential-family noise model (Gaussian,
 Poisson, quasi-Poisson, negative binomial, Gamma, or inverse Gaussian).
 Best-subset or best-subset-of-groups selection is solved via
-[`gselect`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+[`gselect`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
 
 ## Usage
 
@@ -82,7 +82,7 @@ sparseDeco(
 - control.solver:
 
   Optional legacy solver control list (accepted for backward
-  compatibility; \`tol\` is forwarded to \[autoSelect::gselect()\]).
+  compatibility; \`tol\` is forwarded to \[autoGLM::autoglm()\]).
 
 - offset:
 
@@ -100,7 +100,7 @@ sparseDeco(
 
 - ...:
 
-  Additional controls forwarded to \[autoSelect::gselect()\] (such as
+  Additional controls forwarded to \[autoGLM::autoglm()\] (such as
   \`weights\`, \`dispersion\`, \`ncores\`, \`tol\`).
 
 ## Value

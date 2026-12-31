@@ -231,7 +231,7 @@ sampleNMF(object, sample = 1L)
   starts and explicit initial solver choices retain the individual
   start. Use `triplets=FALSE` to request it directly. The individual
   conditional count start uses
-  [`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+  [`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
   for grouped PSF regression, with a provisional quiet-scan background
   when needed. For a single matrix the default is the banded solver in
   [`splogconNMF()`](https://tomwenseleers.github.io/logconNMF/reference/splogconNMF.md).

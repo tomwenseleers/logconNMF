@@ -142,7 +142,7 @@ blindDeco(
 
 - ...:
 
-  Additional controls forwarded to \[autoSelect::gselect()\] (such as
+  Additional controls forwarded to \[autoGLM::autoglm()\] (such as
   \`weights\`, \`dispersion\`, \`ncores\`, \`tol\`).
 
 ## Value
@@ -210,7 +210,7 @@ removal on a calibrated or directly estimated PSF.
 The algorithm is inspired by the L0-penalised blind deconvolution
 approach of de Rooi & Eilers (2011) for chromatographic pulse trains,
 and leverages sparse nonnegative grouped best-subset selection via
-[`gselect`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`gselect`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 together with native damped nonnegative IRLS PSF estimation. This
 results in the following improvements:
 
@@ -270,7 +270,7 @@ factorisation is solved via alternating block-coordinate descent. For a
 fixed kernel,
 [`sparseDeco`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 calls
-[`gselect`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`gselect`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 for individual or grouped best subset selection. The kernel update
 conditions on the fitted events.
 

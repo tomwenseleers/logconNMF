@@ -8,7 +8,7 @@ A short impulse is often recorded as a wider response: an optical blur, an
 instrument response or a chromatographic peak. Its **point spread function
 (PSF)** describes that response. With a known time-invariant PSF, shifted
 copies form a convolution design matrix, and `sparseDeco()` (powered by
-[`autoGLM::gselect()`](https://tomwenseleers.github.io/autoGLM/))
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/))
 can estimate a sparse set of impulse locations and amplitudes directly.
 
 When the PSF is unknown, `blindDeco()` alternates two conditional fits:

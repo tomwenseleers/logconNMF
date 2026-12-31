@@ -23,7 +23,7 @@
 #' The algorithm is inspired by the L0-penalised blind deconvolution approach
 #' of de Rooi & Eilers (2011) for chromatographic pulse trains, and leverages
 #' sparse nonnegative grouped best-subset selection via
-#' \code{\link[autoGLM]{gselect}} together with native damped nonnegative
+#' \code{\link[autoGLM]{autoglm}} together with native damped nonnegative
 #' IRLS PSF estimation. This results in the following improvements:
 #' \itemize{
 #'   \item No manual tuning of the regularisation parameter is required; instead
@@ -75,7 +75,7 @@
 #' specialised to the case where \eqn{W} is a Toeplitz single-atom convolutional 
 #' dictionary matrix and where the matrix factorisation is solved via
 #' alternating block-coordinate descent. For a fixed kernel, \code{\link{sparseDeco}}
-#' calls \code{\link[autoGLM]{gselect}} for individual or grouped
+#' calls \code{\link[autoGLM]{autoglm}} for individual or grouped
 #' best subset selection. The kernel update conditions on the fitted events.
 #'
 #' A classical baseline for Poisson deconvolution is the

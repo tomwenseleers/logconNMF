@@ -145,7 +145,7 @@ choices retain the individual start. Use
 ### Individual grouped PSF starts
 
 For count batches with incompatible grids,
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 selects rows of a nonnegative identity-link regression on shifted copies
 of the point spread function (PSF). Each row represents a candidate peak
 in one sample. The regression uses up to q=32 channel sums by default.
@@ -516,7 +516,7 @@ all channel coefficients at one candidate position. Independent
 selection instead uses \sum\_{rj}\mathbf1\\C\_{rj}\ne0\\. Background
 terms are compulsory and unpenalized in the coefficient updates.
 
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/)
 supplies the grouped regression for individual count starts in a batch
 and for
 [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
@@ -619,7 +619,7 @@ second nonnegative GLM. Blind estimation
 therefore alternates **two conditional fits**:
 [`sparseDeco()`](https://tomwenseleers.github.io/logconNMF/reference/sparseDeco.md)
 (via
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html))
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html))
 estimates spike trains and background given the current kernel, and
 [`estimateKernel()`](https://tomwenseleers.github.io/logconNMF/reference/estimateKernel.md)
 estimates the kernel given those spike trains via native damped
@@ -906,7 +906,7 @@ The NB1, common-scale Gamma, and censored Gamma models use the exact
 distributions documented in
 [`signal_families`](https://tomwenseleers.github.io/logconNMF/reference/signal_families.md).
 NB2 also accepts family constructors from
-[`autoSelect::select_nb()`](https://tomwenseleers.github.io/autoSelect/reference/select_nb.html),
+[`autoSelect::select_nb()`](https://tomwenseleers.github.io/autoGLM/reference/select_nb.html),
 [`autoCluster::cluster_nb()`](https://tomwenseleers.github.io/autoCluster/reference/cluster_nb.html),
 [`mgcv::nb()`](https://rdrr.io/pkg/mgcv/man/negbin.html), and
 [`MASS::negative.binomial()`](https://rdrr.io/pkg/MASS/man/negative.binomial.html).
@@ -1228,7 +1228,7 @@ w^{\rm pilot}\_{ij}=w\_{ij}\\
 
 For the general identity-link solver this pilot uses grouped nonnegative
 banded adaptive-ridge IRLS (or
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html)
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html)
 when `initial_solver = list(solver = "autoSelect")` is requested) on the
 PSF design with compulsory background, using the unadjusted
 \lambda\_{\rm IC}. The starting search and original-channel polish use
@@ -1634,7 +1634,7 @@ conditional start,
 and
 [`blindDeco()`](https://tomwenseleers.github.io/logconNMF/reference/blindDeco.md)
 use
-[`autoSelect::gselect()`](https://tomwenseleers.github.io/autoSelect/reference/gselect.html).
+[`autoGLM::autoglm()`](https://tomwenseleers.github.io/autoGLM/reference/autoglm.html).
 Eilers’ work motivates positive shape-constrained profiles. Generalised
 and deviance matrix factorization provide the likelihood framework.
 Bregman and size-adjusted Poisson clustering
